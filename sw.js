@@ -2,7 +2,7 @@
    The page is fetched from the network first, so a new version arrives as soon as there is a connection,
    and the saved copy is used offline. Icons, fonts and the Firebase library (www.gstatic.com) are served from the saved copy first.
    VERSION is stamped by tools/bundle.py, so every build replaces the old saved copy. */
-const VERSION = '79125f1377';
+const VERSION = '0b54ceed2d';
 const CACHE = 'trka-znanja-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
