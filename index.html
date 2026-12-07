@@ -180,6 +180,15 @@ input[type=text]:focus{outline:none;border-color:var(--me)}
 .raw{display:block;width:100%;min-height:140px;margin:10px 0 0;padding:8px 10px;font:13px/1.4 ui-monospace,monospace;background:var(--bg2);color:var(--ink);border:2px solid var(--edge);border-radius:12px}
 .raw[hidden]{display:none}
 .who{color:var(--me);font:800 22px/1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+/* several phones */
+[hidden]{display:none!important}
+.net{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.net::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.net.ok::before{background:var(--me)}
+.netbox{display:grid;gap:10px;margin-top:12px}
+.netbox .go{margin:0}
+.code{font:800 clamp(64px,20vw,120px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;color:var(--me);margin:0 0 12px}
+.team li.off{border-style:dashed}.team li.off span{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -198,6 +207,7 @@ input[type=text]:focus{outline:none;border-color:var(--me)}
     <div class="brand">Trka <b>znanja</b></div>
     <div class="phase" id="phase">Postavke igre</div>
     <div class="sp"></div>
+    <span class="net" id="netDot" hidden></span>
     <div class="pts"><span id="ptsLbl">Rekord</span><b id="pts">0</b></div>
     <button class="mute" id="mute" aria-pressed="false">Zvuk</button>
   </header>
@@ -209,9 +219,16 @@ input[type=text]:focus{outline:none;border-color:var(--me)}
         <div class="board" id="demoTrack"></div>
       </div>
       <h2>Ekipa</h2>
-      <div class="seg" id="nSeg"></div>
-      <div class="names" id="names"></div>
-      <p class="hint">Igrači igraju jedan za drugim na istom mobitelu, a u finalu odgovaraju zajedno.</p>
+      <div class="seg" id="whereSeg"><button data-w="one">Na jednom mobitelu</button><button data-w="net">Svatko na svom mobitelu</button></div>
+      <div id="oneBox">
+        <div class="seg" id="nSeg" style="margin-top:10px"></div>
+        <div class="names" id="names"></div>
+        <p class="hint">Igrači igraju jedan za drugim na istom mobitelu, a u finalu odgovaraju zajedno.</p>
+      </div>
+      <div class="netbox" id="netBox" hidden>
+        <input type="text" id="netName" maxlength="16" placeholder="Tvoje ime" aria-label="Tvoje ime" autocomplete="off">
+        <p class="hint" style="margin:0">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra 2 do 4 igrača. Svi trebaju internet, a mreže mogu biti različite.</p>
+      </div>
       <h2>Odgovaranje</h2>
       <div class="seg" id="modeSeg">
         <button data-m="mc">Ponuđeni odgovori</button>
@@ -221,6 +238,11 @@ input[type=text]:focus{outline:none;border-color:var(--me)}
       <h2>Izaberi lovca</h2>
       <div class="hunters" id="hunters"></div>
       <button class="go" id="startBtn" disabled>Učitavam pitanja…</button>
+      <div class="netbox" id="netGo" hidden>
+        <button class="go" id="mkRoom">Napravi sobu</button>
+        <form class="openf" id="joinForm" autocomplete="off"><input type="text" id="joinCode" maxlength="5" placeholder="Kod sobe" aria-label="Kod sobe" autocapitalize="characters" spellcheck="false"><button class="btn pri" type="submit">Uđi u sobu</button></form>
+        <p class="fb no" id="netFb" aria-live="polite"></p>
+      </div>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
       <button class="go alt" id="statsBtn">Statistika</button>
@@ -271,6 +293,19 @@ input[type=text]:focus{outline:none;border-color:var(--me)}
       <div class="meter" id="meter"></div>
       <p class="status" id="f2Status"></p>
       <div class="qcard" id="f2Q"></div>
+    </section>
+
+    <section class="scr" id="s-lobby">
+      <p class="who">Kod sobe</p>
+      <div class="code" id="lobbyCode"></div>
+      <p class="lede" id="lobbyText"></p>
+      <ul class="team" id="lobbyList"></ul>
+      <p class="hint" id="lobbySet"></p>
+      <div id="lobbyOpts" hidden><div class="seg" id="lobbyHunt"></div><div class="seg" id="lobbyMode" style="margin-top:8px"></div></div>
+      <p class="fb no" id="lobbyNote" aria-live="polite"></p>
+      <button class="go" id="lobbyGo">Kreni</button>
+      <button class="go alt" id="lobbyInvite">Pošalji poziv</button>
+      <button class="go alt" id="lobbyLeave">Izađi iz sobe</button>
     </section>
 
     <section class="scr" id="s-stats">
@@ -330,16 +365,19 @@ const LEN=8,ANSWER_S=5,CASH_S=60,FIN_S=120,PER=500,RESCUE=5000;
 const FSLOW={mc:1,open:2.1};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let Q=[],BY={},CATS=[],used=new Set(),G={},T={players:[],hist:[]},sel='barun',best=0,muted=false,AC=null,timers=[],micOff=false;
-let S={n:1,names:['','','',''],mode:'mc'};
+let S={n:1,names:['','','',''],mode:'mc',where:'one',me:''};
+/* network play state (see "Svatko na svom mobitelu" below); g is set while a network game runs */
+const NET={on:false,host:false,code:'',name:'',id:Math.random().toString(36).slice(2,10),conns:[],seq:0,seen:new Set(),queue:[],roster:[],rs:null,seenAt:{},g:null,me:-1,ph:'',last:null,lastQ:null,cs:[],mine:null,fv:null,hv:null,myCash:0,waiting:false,found:false,hiAt:0,syncAt:0};
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];if(G.clk)G.clk.stop()};
 try{best=+localStorage.getItem('tz-best')||0;muted=localStorage.getItem('tz-mute')==='1';sel=localStorage.getItem('tz-hunter')||sel;
   const s=JSON.parse(localStorage.getItem('tz-set')||'null');if(s&&Array.isArray(s.names))S=Object.assign(S,s)}catch(e){}
 const saveLS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const saveSet=()=>saveLS('tz-set',JSON.stringify(S));
-const HUNT=()=>HUNTERS.find(h=>h.id===sel);
+const HUNT=()=>HUNTERS.find(h=>h.id===(NET.g?NET.g.h:sel));
 const said=(h,m,f)=>h.m?m:f;
-const OPEN=()=>S.mode==='open';
+const MODE=()=>NET.g?NET.g.m:S.mode;
+const OPEN=()=>MODE()==='open';
 
 /* sound */
 function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
@@ -389,10 +427,10 @@ function renderQ(el,q,o,onPick,who){
   return btns;
 }
 function addTag(b,cls,txt){const s=document.createElement('span');s.className='tag '+cls;s.textContent=txt;b.appendChild(s)}
-function mark(btns,o,q,mine,hunt){
+function mark(btns,o,q,mine,hunt,lbl){
   btns.forEach((b,i)=>{b.disabled=true;const ok=o[i]===q[1];
     if(ok)b.classList.add('ok');else if(i===mine)b.classList.add('no');else b.classList.add('dim');
-    if(i===mine&&hunt!==undefined)addTag(b,'m','TI');
+    if(i===mine&&hunt!==undefined)addTag(b,'m',lbl||'TI');
     if(hunt!==undefined&&i===hunt)addTag(b,'h',HUNT().name.toUpperCase())});
 }
 const log=(q,ok)=>T.hist.push({q:q[0],a:q[1],ok});
@@ -503,10 +541,11 @@ function fbShow(fb,ok,passed,q){fb.className='fb '+(ok?'ok':'no');fb.textContent
 function fastQ(el,q,dead,onRes,who){
   const t0=performance.now(),ms=()=>performance.now()-t0;
   if(OPEN()){
-    renderOpen(el,q,(c,fb)=>{if(dead())return;const ok=!!c&&c.some(t=>isRight(t,q));fbShow(fb,ok,!c,q);log(q,ok);ok?sOk():sBad();onRes(ok,true,ms(),!c)},who);
+    tell({t:'cq',q:q.slice(0,5),o:null});
+    renderOpen(el,q,(c,fb)=>{if(dead())return;const ok=!!c&&c.some(t=>isRight(t,q));fbShow(fb,ok,!c,q);log(q,ok);ok?sOk():sBad();onRes(ok,true,ms(),!c,{txt:c?String(c[0]):''})},who);
   }else{
-    const o=opts(q,3);
-    const btns=renderQ(el,q,o,i=>{if(dead())return;const ok=o[i]===q[1];mark(btns,o,q,i);log(q,ok);ok?sOk():sBad();onRes(ok,false,ms(),false)},who);
+    const o=opts(q,3);tell({t:'cq',q:q.slice(0,5),o});
+    const btns=renderQ(el,q,o,i=>{if(dead())return;const ok=o[i]===q[1];mark(btns,o,q,i);log(q,ok);ok?sOk():sBad();onRes(ok,false,ms(),false,{pick:i})},who);
   }
 }
 
@@ -550,6 +589,10 @@ const V=(pl,sg)=>many()&&!T.rescue?pl:sg;
 
 /* start screen */
 function drawSetup(){
+  const net=S.where==='net';
+  $('whereSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.w===(S.where||'one'));b.onclick=()=>{S.where=b.dataset.w;saveSet();drawSetup()}});
+  $('oneBox').hidden=net;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
+  const nn=$('netName');if(document.activeElement!==nn)nn.value=S.me||'';nn.oninput=()=>{S.me=nn.value;saveSet()};
   $('nSeg').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===S.n}">${n} ${igrac(n)}</button>`).join('');
   $('nSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;saveSet();drawSetup()});
   const box=$('names');box.innerHTML='';
@@ -591,15 +634,16 @@ function turnScreen(){
   $('turnTitle').textContent='Na redu: '+P().name;
   $('turnText').textContent=T.idx===0?'Dajte mobitel prvom igraču. Odigra brzu rundu i bijeg od lovca, a zatim ga predaje sljedećem.':'Predaj mobitel sljedećem igraču.';
   drawTeam(false);
-  const go=$('turnGo');go.disabled=false;go.textContent='Kreni';go.onclick=startCash;
+  const go=$('turnGo');go.hidden=false;go.disabled=false;go.textContent='Kreni';go.onclick=startCash;
 }
 function afterChase(){
+  if(NET.g){netChaseDone();return}
   if(!many()&&!P().home){end(false,'chase');return}  /* a lone player who is caught is out */
   T.idx++;if(T.idx<T.players.length)turnScreen();else toFinal()
 }
 function toFinal(){
   const fin=T.players.filter(p=>p.home),go=$('turnGo');
-  show('s-turn','Finale');setPts('Banka',T.bank);T.solo=null;
+  go.hidden=false;show('s-turn','Finale');setPts('Banka',T.bank);T.solo=null;
   if(fin.length){
     Object.assign(T,{head:fin.length,prize:T.bank,split:fin.length,rescue:false});
     $('turnTitle').textContent='Finale';
@@ -621,15 +665,17 @@ function startCash(){
   G={cash:0,n:0,tick:-1};if(R)R.pl.push({cash:bucket(),off:null,eur:0,ch:bucket(),hc:0,home:null});
   show('s-cash','Brza runda');setPts('Novac',0);$('cashN').textContent='0';
   $('cashWho').textContent=many()?P().name:'';
-  G.clk=makeClock(CASH_S,timerTick('cashTime','cashBar',CASH_S),()=>{
-    $('cashQ').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);later(startOffer,1000)});
+  const tk=timerTick('cashTime','cashBar',CASH_S);
+  G.clk=makeClock(CASH_S,NET.g?t=>{tk(t);const s=Math.ceil(t);if(s!==G.sent){G.sent=s;tell({t:'cclk',left:t})}}:tk,()=>{
+    $('cashQ').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);tell({t:'cend'});later(startOffer,1000)});
   nextCash();
 }
 function nextCash(){
   if(G.clk.dead)return;
-  fastQ($('cashQ'),pick(1,2,OPEN()),()=>G.clk.dead,(ok,open,ms,pass)=>{
+  fastQ($('cashQ'),pick(1,2,OPEN()),()=>G.clk.dead,(ok,open,ms,pass,how)=>{
     tally(RP()&&RP().cash,ok,ms,pass);
     if(ok){G.cash+=PER;G.n++;$('cashN').textContent=G.n;setPts('Novac',G.cash)}
+    tell(Object.assign({t:'cr',ok,pass,cash:G.cash,n:G.n},how));
     later(nextCash,ok?(open?650:380):(open?1400:1400));
   });
 }
@@ -641,6 +687,7 @@ function startOffer(){
   show('s-offer','Lovčeva ponuda');
   $('offerSay').innerHTML='';const s=document.createElement('span');s.textContent=rnd(h.offer);
   const sm=document.createElement('small');sm.textContent=h.name+' nudi'+(many()?' igraču '+P().name:'');$('offerSay').append(sm,s);
+  tell({t:'offer',hi,c,lo,say:s.textContent});
   drawTrack($('offerTrack'),null,0,{offers:{2:hi,3:c,4:lo}});
   const list=[[2,hi,'Visoka ponuda','Kreneš 2 koraka ispred lovca, treba ti 6 točnih.',''],
               [3,c,'Tvoj novac','Kreneš 3 koraka ispred lovca, treba ti 5 točnih.','mid'],
@@ -654,11 +701,13 @@ function startChase(pos,bank){
   G.me=pos;G.hunt=0;G.bank=bank;if(RP())Object.assign(RP(),{off:pos,eur:bank});
   show('s-chase','Bijeg do cilja');setPts('U igri',bank);
   drawTrack($('chaseTrack'),G.me,G.hunt,{amount:G.bank});
+  tell({t:'chs',me:pos,hunt:0,bank,start:1});
   later(chaseQ,500);
 }
 function chaseQ(){
   const h=HUNT(),q=pick(1,3,false),o=opts(q,3),t0=performance.now();
   const huntAt=h.speed*(.45+Math.random()*1.1)*1000;
+  tell({t:'chq',q:q.slice(0,5),o});
   let mine=null,hp=null,shown=false,tm=0;
   $('chaseHud').style.visibility='hidden';$('chaseBar').style.width='100%';
   status('chaseStatus',`Ti i ${h.name} odgovarate istodobno. Čim jedno odgovori, drugo ima ${ANSWER_S} sekundi.`);
@@ -668,7 +717,7 @@ function chaseQ(){
   const both=()=>{if(mine===null||hp===null||shown)return;shown=true;if(G.clk)G.clk.stop();later(reveal,500)};
   const huntLock=()=>{
     if(hp!==null)return;
-    hp=huntPick(q,o,h.acc-.05*(q[4]-1));
+    hp=huntPick(q,o,h.acc-.05*(q[4]-1));tell({t:'chl',w:'h'});
     if(mine===null){
       status('chaseStatus',`<b>${h.name}</b> ${said(h,'je odgovorio','je odgovorila')}. Imaš još <b>${ANSWER_S} sekundi</b>!`);
       countdown(()=>{if(mine!==null)return;mine=-1;btns.forEach(b=>b.disabled=true);sBad();
@@ -676,7 +725,7 @@ function chaseQ(){
     }else both();
   };
   const btns=renderQ($('chaseQ'),q,o,i=>{
-    if(mine!==null)return;mine=i;tm=performance.now()-t0;if(G.clk)G.clk.stop();btns[i].classList.add('pick');
+    if(mine!==null)return;mine=i;tm=performance.now()-t0;tell({t:'chl',w:'p'});if(G.clk)G.clk.stop();btns[i].classList.add('pick');
     if(hp===null){status('chaseStatus',`Čeka se ${h.name}…`);
       later(huntLock,Math.min(Math.max(huntAt-(performance.now()-t0),600),(ANSWER_S-.5)*1000))}
     else both();
@@ -686,13 +735,14 @@ function chaseQ(){
     const ok=mine>=0&&o[mine]===q[1],hok=o[hp]===q[1];
     $('chaseHud').style.visibility='hidden';
     if(mine>=0)btns[mine].classList.remove('pick');
-    mark(btns,o,q,mine,hp);log(q,ok);
+    mark(btns,o,q,mine,hp);log(q,ok);tell({t:'chr',mine,hp});
     if(RP()){tally(RP().ch,ok,tm,mine<0);if(hok)RP().hc++}
     if(mine>=0)ok?sOk():sBad();
     later(()=>{
       if(ok)G.me++;if(hok)G.hunt++;
       drawTrack($('chaseTrack'),G.me,G.hunt,{amount:G.bank});
       const gap=G.me-G.hunt;
+      tell({t:'chs',me:G.me,hunt:G.hunt,bank:G.bank,res:G.me>=LEN?'home':G.hunt>=G.me?'caught':''});
       if(G.me>=LEN){if(RP())RP().home=1;P().home=true;P().amount=G.bank;T.bank+=G.bank;lights('win');setPts('Banka',T.bank);
         status('chaseStatus',`<b>Na cilju si!</b> ${eur(G.bank)} ide u banku.`);later(afterChase,1800);return}
       if(G.hunt>=G.me){if(RP())RP().home=0;P().home=false;lights('lose');buzz(300);status('chaseStatus',`<b>${h.name}:</b> „${rnd(h.catch)}”`);later(afterChase,2000);return}
@@ -742,7 +792,7 @@ function huntTurn(){
   let o=null,btns=null,say=null;
   if(OPEN()){head(el,q,h.name+' odgovara');say=document.createElement('p');say.className='chs';say.textContent=h.name+' razmišlja…';el.appendChild(say)}
   else{o=opts(q,3);btns=renderQ(el,q,o,null,h.name+' odgovara')}
-  const wait=h.speed*FSLOW[S.mode]*(.75+Math.random()*.5)*1000,t0=performance.now();
+  const wait=h.speed*FSLOW[MODE()]*(.75+Math.random()*.5)*1000,t0=performance.now();
   const step=()=>{
     if(G.over||G.clk.dead)return;
     if(performance.now()-t0<wait){later(step,100);return}
@@ -786,6 +836,7 @@ function end(win,stage){
   endStatsBox();
   const rec=win&&prize>best;if(rec){best=prize;saveLS("tz-best",best)}
   show('s-end',win?'Pobjeda':'Kraj igre');lights(win?'win':'lose');setPts('Rekord',best);
+  $('againBtn').hidden=NET.on&&!NET.host;$('homeBtn').textContent=NET.on?'Natrag u sobu':'Promijeni postavke';
   const title=win?(many()?'Pobijedili ste!':'Pobjegao si!'):'Lovac je pobijedio';
   const line=stage==='chase'?`${h.name} te ${said(h,'uhvatio','uhvatila')} prije cilja, pa ${eur(G.bank)} ostaje u studiju.`
     :win?`${h.name} ${said(h,'nije stigao','nije stigla')} ${G.target} ${korak(G.target)} na vrijeme.`
@@ -894,12 +945,574 @@ $('statsClear').onclick=()=>{
   STATS=[];try{localStorage.removeItem('tz-stats')}catch(e){}showStats();
 };
 
+/* ===== Svatko na svom mobitelu: network play =====
+   Messages travel through free public MQTT brokers over WebSocket, so no account or server of our own is needed
+   and the phones can be on different networks. Every message goes out through several brokers at once and the
+   copies are dropped on arrival, so the game keeps going when one broker is down or blocked on someone's network.
+   The host (who made the room) keeps the player list and the turn order and runs the final with its clock and chaser.
+   The cash round is played by everyone at once; the phone whose turn it is runs its own chase and tells the others
+   what happens, so they can watch. Anyone who knows the room code could read the room's messages:
+   they carry only first names and game moves. */
+const NETV=1,ROOM_MAX=4,FIN_GAP=400;  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
+const BROKERS=[{u:'wss://broker.hivemq.com:8884/mqtt'},{u:'wss://broker.emqx.io:8084/mqtt'},{u:'wss://public.cloud.shiftr.io',user:'public',pass:'public'}];
+const U8E=new TextEncoder(),U8D=new TextDecoder();
+/* a small MQTT 3.1.1 client: connects, subscribes to one topic, publishes and receives at QoS 0, reconnects by itself */
+function mqtt(b,topic,onMsg,onUp){
+  let ws=null,up=false,ping=null,tmr=null,wait=1000,closed=false,pong=null,buf=new Uint8Array(0);
+  const str=s=>{const x=U8E.encode(s);return [x.length>>8,x.length&255,...x]};
+  const pkt=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;l.push(d)}while(n);
+    const a=new Uint8Array(1+l.length+body.length);a[0]=h;a.set(l,1);a.set(body,1+l.length);return a};
+  const down=()=>{const was=up;up=false;clearInterval(ping);if(was)onUp()};
+  function open(){
+    if(closed)return;buf=new Uint8Array(0);
+    try{ws=new WebSocket(b.u,'mqtt')}catch(e){retry();return}
+    ws.binaryType='arraybuffer';
+    ws.onopen=()=>{const pl=str('tz'+Math.random().toString(36).slice(2,12));if(b.user)pl.push(...str(b.user),...str(b.pass));
+      ws.send(pkt(0x10,[...str('MQTT'),4,b.user?0xC2:0x02,0,60,...pl]))};
+    ws.onmessage=e=>{
+      const a=new Uint8Array(e.data),nb=new Uint8Array(buf.length+a.length);nb.set(buf);nb.set(a,buf.length);buf=nb;
+      while(buf.length>=2){
+        let i=1,m=1,len=0,d;
+        do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*m;m*=128}while(d&128);
+        if(buf.length<i+len)return;
+        const h=buf[0],body=buf.slice(i,i+len);buf=buf.slice(i+len);
+        switch(h>>4){
+          case 2:if(body[1]!==0){ws.close();return}ws.send(pkt(0x82,[0,1,...str(topic),0]));break;  /* CONNACK, then SUBSCRIBE */
+          case 9:up=true;wait=1000;clearInterval(ping);ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},30000);onUp();break;  /* SUBACK */
+          case 3:{const p=2+(body[0]<<8|body[1])+((h>>1&3)?2:0);try{onMsg(U8D.decode(body.subarray(p)))}catch(e){}break}  /* PUBLISH */
+          case 13:if(pong)pong();break;  /* PINGRESP */
+        }
+      }
+    };
+    ws.onclose=()=>{down();retry()};
+  }
+  function retry(){if(closed)return;clearTimeout(tmr);tmr=setTimeout(open,wait);wait=Math.min(wait*2,15000)}
+  open();
+  return{
+    get up(){return up},
+    send(s){if(!up)return false;try{ws.send(pkt(0x30,[...str(topic),...U8E.encode(s)]));return true}catch(e){return false}},
+    /* after the phone wakes up a socket can look open and be dead, so ask the broker for a ping answer */
+    check(){
+      if(closed)return;
+      if(!up){if(!ws||ws.readyState>1){clearTimeout(tmr);wait=1000;open()}return}
+      let got=false;pong=()=>{got=true};try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}
+      setTimeout(()=>{if(!got&&up){down();try{ws.close()}catch(e){}}},4000);
+    },
+    close(){closed=true;clearTimeout(tmr);clearInterval(ping);try{if(up)ws.send(new Uint8Array([0xE0,0]));ws.close()}catch(e){}up=false}
+  };
+}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cleanName=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,16);
+const netUpNow=()=>NET.conns.some(c=>c.up);
+const online=id=>id===NET.id||Date.now()-(NET.seenAt[id]||0)<25000;
+const nameOf=i=>T.players[i]?T.players[i].name:'';
+const onScr=id=>$(id).classList.contains('on');
+function netNote(t){$('lobbyNote').textContent=t;$('netFb').textContent=t}
+function netDot(){const d=$('netDot');d.hidden=!NET.on;if(!NET.on)return;const ok=netUpNow();d.classList.toggle('ok',ok);d.textContent=ok?'Spojeno':'Spajam…'}
+function netSend(m){
+  m.f=NET.id;m.s=++NET.seq;m.v=NETV;const s=JSON.stringify(m);
+  let sent=false;NET.conns.forEach(c=>{if(c.send(s))sent=true});
+  if(!sent){NET.queue.push(s);if(NET.queue.length>60)NET.queue.shift()}
+}
+/* a message for everyone, this phone included */
+function netAll(m){netSend(m);netOn(m)}
+/* the chasing phone reports its chase; the latest steps are kept to replay to anyone who reconnects */
+function tell(m){if(!NET.g)return;netSend(m);if(m.t==='cclk')return;if(m.t==='cq'||m.t==='offer'||m.t==='chs')NET.cs=[m];else NET.cs.push(m)}
+/* after a gap in the connection: send again what others may have missed */
+function netResync(){
+  if(!NET.g||Date.now()-NET.syncAt<2000)return;NET.syncAt=Date.now();
+  if(NET.mine)netSend(NET.mine);
+  if(T.phase==='chase'&&T.idx===NET.me)NET.cs.forEach(x=>netSend(x));
+}
+function netRecv(s){
+  let m;try{m=JSON.parse(s)}catch(e){return}
+  if(!m||typeof m!=='object'||m.f===NET.id)return;
+  const k=m.f+':'+m.s;if(NET.seen.has(k))return;NET.seen.add(k);if(NET.seen.size>3000)NET.seen=new Set([...NET.seen].slice(-1500));
+  NET.seenAt[m.f]=Date.now();
+  if(m.v!==NETV){if(m.t==='room'||m.t==='hi')netNote('Netko u sobi ima drugu verziju igre. Neka svi zatvore igru i ponovno je otvore.');return}
+  if(m.to&&m.to!==NET.id)return;
+  try{netOn(m)}catch(e){console.error(e)}
+}
+function netUp(){
+  netDot();
+  if(!netUpNow())return;
+  const q=NET.queue;NET.queue=[];q.forEach(s=>NET.conns.forEach(c=>c.send(s)));
+  if(Date.now()-NET.hiAt<1500)return;NET.hiAt=Date.now();
+  if(NET.host){hostRoom();if(NET.g){if(NET.last)netSend(NET.last);if(NET.lastQ)netSend(NET.lastQ)}}
+  else{netSend({t:'hi',name:NET.name});netResync()}
+}
+
+/* keep the screen on while in a room, and check the connection when the phone comes back */
+let WL=null;
+async function wakeLock(){try{if(NET.on&&!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NET.on){wakeLock();NET.conns.forEach(c=>c.check())}});
+addEventListener('online',()=>{if(NET.on)NET.conns.forEach(c=>c.check())});
+setInterval(()=>{if(NET.on)netSend({t:'ping'})},10000);
+setInterval(()=>{if(NET.on)netRefresh()},2000);
+
+function netConnect(code){
+  netClose(0);
+  Object.assign(NET,{on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null});
+  NET.conns=BROKERS.map(b=>mqtt(b,'trkaznanja/v1/'+code,netRecv,netUp));
+  netDot();wakeLock();
+}
+function netClose(delay){
+  const c=NET.conns;NET.conns=[];setTimeout(()=>c.forEach(x=>x.close()),delay||0);
+  NET.on=false;NET.g=null;netDot();if(WL){WL.release().catch(()=>{});WL=null}
+}
+const CODE_ABC='ABCDEFGHJKLMNPRSTUVZ';
+function netCreate(){
+  const code=Array.from({length:5},()=>CODE_ABC[Math.random()*CODE_ABC.length|0]).join('');
+  NET.host=true;NET.name=cleanName(S.me);netConnect(code);
+  NET.roster=[{id:NET.id,name:NET.name}];NET.found=true;netLobby();
+}
+function netJoin(code){
+  NET.host=false;NET.name=cleanName(S.me);netConnect(code);NET.roster=[];netLobby();
+  setTimeout(()=>{if(NET.on&&!NET.found&&NET.code===code)netNote('Soba '+code+' se ne javlja. Provjeri kod. Domaćin mora imati igru otvorenu.')},12000);
+}
+function netLeave(){if(NET.on)netSend({t:NET.host?'close':'bye'});netClose(400);home()}
+
+/* lobby */
+function netLobby(){
+  clearTimers();NET.g=null;NET.waiting=false;
+  show('s-lobby','Soba');setPts('Rekord',best);
+  $('lobbyCode').textContent=NET.code;netNote('');
+  netLobbyList();
+}
+function netLobbyList(){
+  const r=NET.roster,ul=$('lobbyList');ul.innerHTML='';
+  r.forEach((p,i)=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span'),on=online(p.id),t=[];
+    if(p.id===NET.id)t.push('ti');if(i===0)t.push('domaćin');if(!on)t.push('nije spojen');
+    n.textContent=p.name;s.textContent=t.join(', ')||'u sobi';li.className=on?'':'off';li.append(n,s);ul.appendChild(li)});
+  const rs=NET.host?{h:sel,m:S.mode}:NET.rs,hn=rs&&HUNTERS.find(h=>h.id===rs.h);
+  $('lobbySet').textContent=hn?`Lovac: ${hn.name} · ${rs.m==='open'?'Upiši ili izgovori':'Ponuđeni odgovori'}`:'';
+  $('lobbyText').textContent=NET.host?(r.length<2?'Pošalji poziv ili reci kod ostalima. Kad netko uđe, pojavit će se ovdje.':'Kad su svi u sobi, dodirni Kreni.')
+    :(NET.found?'Čeka se da '+(r[0]?r[0].name:'domaćin')+' pokrene igru.':'Spajam se na sobu…');
+  /* the host can still change the chaser and the answer mode here */
+  $('lobbyOpts').hidden=!NET.host;
+  if(NET.host){
+    $('lobbyHunt').innerHTML=HUNTERS.map(h=>`<button data-id="${h.id}" aria-pressed="${h.id===sel}">${h.name}</button>`).join('');
+    $('lobbyHunt').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);hostRoom()});
+    $('lobbyMode').innerHTML=[['mc','Ponuđeni odgovori'],['open','Upiši ili izgovori']].map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===S.mode}">${t}</button>`).join('');
+    $('lobbyMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveSet();hostRoom()});
+  }
+  const go=$('lobbyGo'),n=r.filter(p=>online(p.id)).length;
+  go.hidden=!NET.host;go.disabled=n<2;go.textContent=n<2?'Čeka se još barem jedan igrač':`Kreni (${n} ${igrac(n)})`;
+}
+function hostRoom(){netSend({t:'room',pl:NET.roster,h:sel,m:S.mode,g:!!NET.g});if(onScr('s-lobby'))netLobbyList()}
+function hostPhase(m){m.k=(m.gid||NET.g.gid)+':'+m.t+(m.i!=null?':'+m.i:'');NET.last=m;NET.lastQ=null;netAll(m)}
+function hostStart(){
+  if(!NET.host)return;
+  const pl=NET.roster.filter(p=>online(p.id));
+  if(pl.length<2){netLobby();netNote('Za igru trebaju barem dva spojena igrača.');return}
+  NET.roster=pl;
+  hostPhase({t:'start',gid:Math.random().toString(36).slice(2,8),pl,h:sel,m:S.mode});
+  hostStep();
+}
+$('mkRoom').onclick=()=>{
+  const nm=cleanName($('netName').value);
+  if(!nm){netNote('Upiši svoje ime.');$('netName').focus();return}
+  if(!Q.length){netNote('Pitanja se još učitavaju, pričekaj trenutak.');return}
+  S.me=nm;saveSet();netNote('');netCreate();
+};
+$('joinForm').onsubmit=e=>{
+  e.preventDefault();
+  const nm=cleanName($('netName').value),code=$('joinCode').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!nm){netNote('Upiši svoje ime.');$('netName').focus();return}
+  if(code.length!==5){netNote('Kod sobe ima 5 slova.');$('joinCode').focus();return}
+  if(!Q.length){netNote('Pitanja se još učitavaju, pričekaj trenutak.');return}
+  S.me=nm;saveSet();netNote('');netJoin(code);
+};
+$('lobbyGo').onclick=hostStart;
+$('lobbyLeave').onclick=netLeave;
+$('lobbyInvite').onclick=()=>{
+  const url=location.origin+location.pathname+'#soba='+NET.code,txt=`Igraj Trku znanja sa mnom! Soba ${NET.code}: ${url}`;
+  if(navigator.share&&window.isSecureContext)navigator.share({title:'Trka znanja',text:txt}).catch(()=>{});
+  else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
+};
+
+/* every message from the room */
+function netOn(m){
+  const H=NET.host;
+  switch(m.t){
+    case 'ping':return;
+    case 'hi':return onHi(m);
+    case 'room':{
+      if(H)return;
+      NET.found=true;NET.rs={h:m.h,m:m.m};
+      NET.roster=(Array.isArray(m.pl)?m.pl:[]).slice(0,ROOM_MAX).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač'}));
+      NET.roster.forEach(p=>{if(!NET.seenAt[p.id])NET.seenAt[p.id]=Date.now()});
+      if(NET.roster.some(p=>p.id===NET.id))$('lobbyNote').textContent='';
+      else if(!m.g&&Date.now()-NET.hiAt>3000){NET.hiAt=Date.now();netSend({t:'hi',name:NET.name})}
+      if(m.g)netResync();
+      if(onScr('s-lobby'))netLobbyList();
+      return;
+    }
+    case 'full':netNote('Soba je puna: igra najviše 4 igrača.');return;
+    case 'busy':netNote('U ovoj sobi igra je već u tijeku. Pričekaj da završi pa uđi ponovno.');return;
+    case 'close':if(H)return;netClose(0);home();netNote('Domaćin je zatvorio sobu.');return;
+    case 'bye':
+      if(!H)return;
+      if(!NET.g){NET.roster=NET.roster.filter(p=>p.id!==m.f);hostRoom()}
+      else{const i=T.players.findIndex(p=>p.id===m.f);if(i>=0&&!T.players[i].gone)netAll({t:'gone',i})}
+      return;
+  }
+  if(m.k&&m.k===NET.ph)return;  /* a phase this phone already went through, sent again */
+  if(m.t==='start')return onStart(m);
+  if(!NET.g)return;
+  if(m.k)NET.ph=m.k;
+  const chaser=T.players[T.idx],fromChaser=chaser&&chaser.id===m.f&&T.phase==='chase';
+  switch(m.t){
+    case 'turn':return onTurn(m);
+    case 'cq':if(fromChaser)specCq(m);return;
+    case 'cr':if(fromChaser)specCr(m);return;
+    case 'cclk':if(fromChaser){specCashScreen();timerTick('cashTime','cashBar',CASH_S)(+m.left||0)}return;
+    case 'cend':if(fromChaser){$('cashQ').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08)}return;
+    case 'offer':if(fromChaser)specOffer(m);return;
+    case 'chs':if(fromChaser)specState(m);return;
+    case 'chq':if(fromChaser)specQ(m);return;
+    case 'chl':if(fromChaser)specLock(m);return;
+    case 'chr':if(fromChaser)specRev(m);return;
+    case 'chdone':{
+      const p=T.players[m.i];if(!p)return;
+      if(!p.done){
+        p.done=true;p.home=!!m.home;p.amount=p.home?Math.max(0,+m.amount||0):0;
+        T.bank=T.players.reduce((a,x)=>a+(x.home?x.amount:0),0);
+        if(!playing())netWait();
+      }
+      if(H)hostStep();return;
+    }
+    case 'gone':{
+      const p=T.players[m.i];if(!p||p.gone)return;
+      p.gone=true;if(T.phase==='chase'&&!p.done){p.done=true;p.home=false}
+      T.bank=T.players.reduce((a,x)=>a+(x.home?x.amount:0),0);
+      if(m.i===NET.me&&T.phase==='chase'){clearTimers();netWait()}
+      else if(!playing())netWait();
+      if(H)hostStep();return;
+    }
+    case 'pick':return onPick();
+    case 'final':return onFinal(m);
+    case 'f1':return showF1();
+    case 'fq':return showFq(m);
+    case 'fa':if(H)hostJudge(m);return;
+    case 'fr':return showFr(m);
+    case 'clk':if(!H){const f=m.p==='f2';timerTick(f?'f2Time':'f1Time',f?'f2Bar':'f1Bar',FIN_S)(+m.left||0)}return;
+    case 'f1end':if(NET.fv)NET.fv.res=true;$('f1Q').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);return;
+    case 'f2':return showF2(m);
+    case 'hq':return showHq(m);
+    case 'ha':return showHa(m);
+    case 'end':NET.fv=NET.hv=null;end(!!m.win);return;
+  }
+}
+function onHi(m){
+  netResync();
+  if(!NET.host)return;
+  let p=NET.roster.find(x=>x.id===m.f);
+  if(!NET.g){
+    if(!p){if(NET.roster.length>=ROOM_MAX){netSend({t:'full',to:m.f});return}p={id:m.f,name:''};NET.roster.push(p)}
+    p.name=cleanName(m.name)||'Igrač '+NET.roster.length;hostRoom();return;
+  }
+  if(T.players.some(x=>x.id===m.f)){hostRoom();if(NET.last)netSend(NET.last);if(NET.lastQ)netSend(NET.lastQ)}
+  else netSend({t:'busy',to:m.f});
+}
+
+/* the game: one player after another plays the cash round and the chase while the others watch, then the final together */
+function onStart(m){
+  if(!Array.isArray(m.pl))return;
+  const me=m.pl.findIndex(p=>p.id===NET.id);if(me<0)return;
+  NET.ph=m.k;clearTimers();
+  NET.g={gid:String(m.gid),h:HUNTERS.some(h=>h.id===m.h)?m.h:'barun',m:m.m==='open'?'open':'mc'};
+  Object.assign(NET,{me,cs:[],mine:null,fv:null,hv:null,spec:null,waiting:false});
+  used=new Set();G={tick:-1};
+  T={players:m.pl.slice(0,ROOM_MAX).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač',home:false,amount:0,done:false,gone:false})),idx:-1,bank:0,hist:[],phase:'chase'};
+  R={v:1,t:Date.now(),m:NET.g.m,h:NET.g.h,n:T.players.length,net:1,pl:[],fin:null};
+  show('s-turn','Ekipa');setPts('Banka',0);$('turnGo').hidden=true;$('turnTitle').textContent='Igra počinje';
+  $('turnText').textContent='Igrate jedan po jedan: brza runda pa bijeg od lovca, a ostali gledaju uživo. U finalu odgovarate svi, a vrijedi prvi odgovor.';
+  netTeam();
+}
+function netChaseDone(){
+  const p=P();netWait();
+  NET.mine={t:'chdone',i:NET.me,home:!!p.home,amount:p.amount||0};netAll(NET.mine);
+}
+/* this phone is in the middle of its own turn or in the final: messages about others must not switch its screen */
+function playing(){
+  if(T.phase==='final'||T.phase==='pick'||onScr('s-end'))return true;
+  const me=T.players[NET.me];
+  return T.idx===NET.me&&!!me&&!me.done&&!me.gone;
+}
+function netTeam(){
+  const ul=$('teamList');ul.innerHTML='';
+  T.players.forEach((p,i)=>{
+    const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
+    let st,cl='';
+    if(p.gone){st='nije više u igri';cl='out'}
+    else if(T.phase==='chase'&&!p.done){if(i===T.idx){st='na redu';cl='now'}else st='čeka'}
+    else{st=p.home?eur(p.amount)+' u banci':'izvan igre';cl=p.home?'home':'out'}
+    if(!p.gone&&!online(p.id)){st+=' · nije spojen';cl='off'}
+    n.textContent=p.name+(i===NET.me?' (ti)':'');s.textContent=st;li.className=cl;li.append(n,s);ul.appendChild(li)});
+}
+/* waiting for the next turn; the host may go on without a player who stopped answering */
+function netWait(){
+  NET.waiting=true;
+  const go=$('turnGo'),p=T.players[T.idx],live=!!p&&!p.done&&!p.gone;
+  if(!onScr('s-turn'))show('s-turn','Ekipa');
+  setPts('Banka',T.bank);
+  $('turnTitle').textContent=live?'Na redu: '+p.name:'Ekipa';
+  $('turnText').textContent=live&&T.idx!==NET.me?p.name+' igra brzu rundu, a zatim bježi lovcu. Gledaš uživo čim krene.':'Čeka se sljedeći igrač.';
+  netTeam();
+  const stuck=NET.host&&live&&T.idx!==NET.me&&!online(p.id);
+  go.hidden=!stuck;
+  if(stuck){go.disabled=false;go.textContent='Nastavi bez: '+p.name;go.onclick=()=>netAll({t:'gone',i:T.idx})}
+}
+function netRefresh(){
+  netDot();
+  if(onScr('s-lobby'))netLobbyList();
+  else if(NET.g&&NET.waiting&&onScr('s-turn'))netWait();
+  else if(NET.g&&NET.host&&T.phase==='chase'&&T.idx!==NET.me){const c=T.players[T.idx];if(c&&!c.done&&!online(c.id))netWait()}
+}
+function hostStep(){
+  if(!NET.host||!NET.g||T.phase!=='chase')return;
+  const c=T.players[T.idx];if(!c||c.done||c.gone)hostNextTurn(T.idx);
+}
+function hostNextTurn(from){
+  let i=from+1;while(i<T.players.length&&T.players[i].gone)i++;
+  if(i<T.players.length){hostPhase({t:'turn',i});return}
+  const fin=T.players.map((_,j)=>j).filter(j=>T.players[j].home&&!T.players[j].gone);
+  if(fin.length)hostPhase({t:'final',head:fin.length,prize:T.bank,split:fin.length,rescue:false,ans:fin});
+  else hostPhase({t:'pick'});
+}
+function onTurn(m){
+  T.phase='chase';T.idx=+m.i;NET.cs=[];NET.spec=null;
+  const p=T.players[T.idx];
+  if(T.idx===NET.me&&p&&!p.gone){
+    NET.waiting=false;clearTimers();
+    show('s-turn','Na redu');$('turnGo').hidden=true;$('turnTitle').textContent='Na redu si ti';netTeam();
+    let n=3;const tick=()=>{if(n<=0){startCash();return}$('turnText').textContent=`Brza runda kreće za ${n}… Ostali te gledaju uživo.`;beep(660,.06);n--;later(tick,1000)};
+    tick();
+  }else{G={tick:-1};netWait()}  /* until the playing phone shows its first question */
+}
+/* watching someone else's cash round */
+function specCashScreen(){
+  if(onScr('s-cash'))return;
+  NET.waiting=false;NET.spec=null;show('s-cash','Brza runda: '+nameOf(T.idx));
+  $('cashWho').textContent=nameOf(T.idx);$('cashN').textContent='0';setPts('Novac',0);$('cashTime').textContent=CASH_S;$('cashBar').style.width='100%';$('cashQ').innerHTML='';
+}
+function specCq(m){
+  if(!Array.isArray(m.q))return;specCashScreen();
+  const el=$('cashQ'),o=Array.isArray(m.o)?m.o:null,v=NET.spec={q:m.q,o,btns:null,cash:true,say:null};
+  if(o)v.btns=renderQ(el,m.q,o,null,'');
+  else{head(el,m.q,'');v.say=document.createElement('p');v.say.className='chs';v.say.textContent=nameOf(T.idx)+' odgovara…';el.appendChild(v.say)}
+}
+function specCr(m){
+  specCashScreen();
+  $('cashN').textContent=+m.n||0;setPts('Novac',+m.cash||0);
+  const v=NET.spec;if(!v||!v.cash||v.done)return;v.done=true;
+  const ok=!!m.ok,q=v.q;
+  if(v.btns)mark(v.btns,v.o,q,+m.pick);
+  else if(v.say){v.say.className='chs '+(ok?'ok':'no');
+    v.say.textContent=m.pass?'Dalje. Točan odgovor: '+q[1]:ok?`„${String(m.txt||'')}” – točno!`:`„${String(m.txt||'')}” nije točno. Točan odgovor: ${q[1]}`}
+  ok?sOk():sBad();
+}
+/* watching someone else's chase */
+function specOffer(m){
+  NET.waiting=false;const h=HUNT(),name=nameOf(T.idx);
+  show('s-offer','Bijeg: '+name);
+  $('offerSay').innerHTML='';const sm=document.createElement('small'),s=document.createElement('span');
+  sm.textContent=`${h.name} nudi igraču ${name}. ${name} bira…`;s.textContent=String(m.say||'');$('offerSay').append(sm,s);
+  drawTrack($('offerTrack'),null,0,{offers:{2:+m.hi||0,3:+m.c||0,4:+m.lo||0}});
+  $('offers').innerHTML=[[m.hi,'Visoka ponuda','2 koraka ispred lovca'],[m.c,'Novac iz brze runde','3 koraka ispred lovca'],[m.lo,'Niska ponuda','4 koraka ispred lovca']]
+    .map(([v,t,d],j)=>`<button class="of ${j===1?'mid':''}" disabled><b>${eur(+v||0)}</b><span><strong style="color:var(--ink)">${t}</strong><br>${d}</span></button>`).join('');
+}
+function specScreen(){if(!onScr('s-chase')){show('s-chase','Bijeg: '+nameOf(T.idx));$('chaseQ').innerHTML='';$('chaseHud').style.visibility='hidden';NET.spec=null}}
+function specState(m){
+  NET.waiting=false;specScreen();
+  const h=HUNT(),name=esc(nameOf(T.idx)),me=+m.me||0,hu=+m.hunt||0,bank=+m.bank||0,gap=me-hu;
+  setPts('U igri',bank);drawTrack($('chaseTrack'),me,hu,{amount:bank});
+  if(m.res==='home'){lights('win');status('chaseStatus',`<b>${name} je na cilju!</b> ${eur(bank)} ide u banku.`)}
+  else if(m.res==='caught'){lights('lose');buzz(200);status('chaseStatus',`<b>${h.name}:</b> „${esc(rnd(h.catch))}”`)}
+  else if(m.start)status('chaseStatus',`${name} igra za ${eur(bank)} i kreće ${me} ${korak(me)} ispred lovca.`);
+  else status('chaseStatus',`Do cilja još <b>${LEN-me}</b>. Lovac je <b>${gap}</b> ${korak(gap)} iza.`);
+}
+function specQ(m){
+  if(!Array.isArray(m.q)||!Array.isArray(m.o))return;
+  NET.waiting=false;specScreen();
+  NET.spec={q:m.q,o:m.o,btns:renderQ($('chaseQ'),m.q,m.o,null,nameOf(T.idx)+' odgovara')};
+  status('chaseStatus',`${esc(nameOf(T.idx))} i ${HUNT().name} odgovaraju istodobno.`);
+}
+function specLock(m){
+  const h=HUNT();
+  status('chaseStatus',m.w==='h'?`<b>${h.name}</b> ${said(h,'je odgovorio','je odgovorila')}.`:`<b>${esc(nameOf(T.idx))}</b> ima odgovor.`);
+}
+function specRev(m){
+  const v=NET.spec;if(!v)return;
+  mark(v.btns,v.o,v.q,+m.mine,+m.hp,nameOf(T.idx).toUpperCase());
+  if(+m.mine>=0)(v.o[+m.mine]===v.q[1]?sOk:sBad)();
+}
+
+/* the final: the host's phone runs the clock and the chaser, the first answer from anyone in the final counts */
+function onPick(){
+  T.phase='pick';T.solo=null;NET.waiting=false;
+  show('s-turn','Finale');setPts('Banka',0);
+  const go=$('turnGo');
+  $('turnTitle').textContent='Svi ste uhvaćeni';
+  if(NET.host){
+    $('turnText').textContent=`Izaberi igrača koji sam igra finale za ${eur(RESCUE)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`;
+    drawTeam(true);go.hidden=false;go.disabled=true;go.textContent='Odaberite igrača';
+    go.onclick=()=>{if(T.solo==null)return;go.disabled=true;hostPhase({t:'final',head:1,prize:RESCUE,split:T.players.length,rescue:true,ans:[T.solo]})};
+  }else{
+    $('turnText').textContent=`${nameOf(0)} bira tko sam igra finale za ${eur(RESCUE)}. Ako pobijedi, novac se dijeli na sve.`;
+    netTeam();go.hidden=true;
+  }
+}
+function onFinal(m){
+  T.phase='final';NET.waiting=false;
+  const ans=(Array.isArray(m.ans)?m.ans:[]).map(Number).filter(i=>T.players[i]);
+  Object.assign(T,{head:+m.head||1,prize:+m.prize||0,split:+m.split||1,rescue:!!m.rescue,ans,solo:m.rescue?ans[0]:null});
+  if(R)R.fin={head:T.head,res:T.rescue?1:0,run:bucket(),tgt:0,hc:0,hw:0,pt:0,pb:0,left:0};
+  show('s-turn','Finale');setPts('U igri',T.prize);
+  const names=ans.map(nameOf).join(', '),mine=ans.includes(NET.me);
+  $('turnTitle').textContent='Finale';
+  $('turnText').textContent=(T.rescue?`${names} sam igra finale za ${eur(T.prize)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`
+    :`U finalu ${ans.length===1?'je':'su'} ${ans.length} ${igrac(ans.length)}, pa krećete s ${T.head} ${korak(T.head)} prednosti. Igrate za ${eur(T.prize)}${ans.length>1?', a nagrada se dijeli na jednake dijelove':''}.`)
+    +(mine?(ans.length>1?' Na svako pitanje vrijedi prvi odgovor bilo koga iz finala.':''):' Ti gledaš, a odgovara: '+names+'.')
+    +(NET.host?'':' Finale pokreće '+nameOf(0)+'.');
+  netTeam();
+  const go=$('turnGo');go.hidden=!NET.host;go.disabled=false;go.textContent='Kreni u finale';go.onclick=()=>{go.disabled=true;hostFin1()};
+}
+function showF1(){
+  if(!NET.host)G={steps:T.head,tick:-1,target:0,c:0};
+  show('s-fin1','Finale: vaša trka');setPts('U igri',T.prize);$('f1N').textContent=G.steps;
+  $('f1Time').textContent=FIN_S;$('f1Bar').style.width='100%';
+  $('f1Note').textContent=(T.rescue?nameOf(T.solo)+' igra sam. ':'')+`Prednost: ${T.head} ${korak(T.head)}. Svaki točan odgovor je još jedan korak.`;
+  $('f1Q').innerHTML='<p class="status">Prvo pitanje stiže…</p>';NET.fv=null;
+}
+function showF2(m){
+  if(!NET.host){G.c=0;G.target=+m.target||0;G.tick=-1}
+  if(R&&R.fin)R.fin.tgt=G.target;
+  const h=HUNT();show('s-fin2','Finale: lovac juri');drawMeter();$('f2Time').textContent=FIN_S;$('f2Bar').style.width='100%';$('f2Q').innerHTML='';
+  status('f2Status',`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('vaš','tvoj')} točan odgovor donosi korak više.`);
+}
+function showFq(m){
+  const ph=m.ph===2?2:1,el=$(ph===1?'f1Q':'f2Q');
+  if(!Array.isArray(m.q)||(NET.fv&&NET.fv.id===m.id&&NET.fv.ph===ph))return;
+  if(ph===1&&m.steps!=null){G.steps=+m.steps;$('f1N').textContent=G.steps}
+  const can=T.ans.includes(NET.me),q=m.q,o=Array.isArray(m.o)?m.o:null;
+  const who=ph===2?(o?'Vaša prilika':'Vaša prilika, lovac je rekao „'+String(m.wrong||'')+'”'):'';
+  const v=NET.fv={id:m.id,ph,q,o,el,btns:null,res:false,t0:performance.now()};
+  if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i})}:null,who);
+  else if(can)renderOpen(el,q,c=>netAnswer({id:m.id,txt:c}),who);
+  else{head(el,q,who);const p=document.createElement('p');p.className='chs';p.textContent='Odgovara: '+T.ans.map(nameOf).join(', ');el.appendChild(p)}
+}
+/* an answer goes to the host; if no result comes back, it is sent again */
+function netAnswer(a){
+  const m=Object.assign({t:'fa',i:NET.me},a);
+  if(NET.host){hostJudge(m);return}
+  netSend(m);let n=0;
+  const again=()=>{const v=NET.fv;if(!v||v.id!==a.id||v.res||++n>3)return;netSend(Object.assign({},m));later(again,2500)};
+  later(again,2500);
+}
+function showFr(m){
+  const v=NET.fv;if(!v||v.id!==m.id||v.res)return;v.res=true;
+  const ok=!!m.ok,by=+m.by,q=v.q,name=nameOf(by),several=T.ans.length>1;
+  v.el.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  if(v.o&&v.btns){const k=+m.pick;v.btns.forEach(b=>b.classList.remove('pick'));mark(v.btns,v.o,q,k);if(several&&v.btns[k])addTag(v.btns[k],'m',name.toUpperCase())}
+  else{let fb=v.el.querySelector('.fb');if(!fb){fb=document.createElement('p');v.el.appendChild(fb)}
+    fb.className='fb '+(ok?'ok':'no');
+    fb.textContent=(several||by!==NET.me?name+': ':'')+(ok?'Točno! '+q[1]:(m.pass?'Dalje. ':'„'+String(m.txt||'')+'” nije točno. ')+'Točan odgovor: '+q[1])}
+  log(q,ok);ok?sOk():sBad();
+  if(R&&R.fin){if(v.ph===1)tally(R.fin.run,ok,by===NET.me?performance.now()-v.t0:0,!!m.pass);else{R.fin.pt++;if(ok)R.fin.pb++}}
+  if(v.ph===1){G.steps=+m.steps||G.steps;$('f1N').textContent=G.steps}
+  else{G.target=+m.target||G.target;drawMeter();
+    status('f2Status',ok?`<b>Točno!</b> ${V('Dobivate','Dobivaš')} korak više, lovac sad mora stići ${G.target}. Sat ponovno teče.`:V('Ni vi niste znali.','Ni to nije točno.')+' Sat ponovno teče.')}
+}
+function showHq(m){
+  if(!Array.isArray(m.q)||(NET.hv&&NET.hv.id===m.id))return;
+  const h=HUNT(),el=$('f2Q'),o=Array.isArray(m.o)?m.o:null;
+  const v=NET.hv={id:m.id,q:m.q,o,btns:null,say:null,done:false};NET.fv=null;
+  if(o)v.btns=renderQ(el,m.q,o,null,h.name+' odgovara');
+  else{head(el,m.q,h.name+' odgovara');v.say=document.createElement('p');v.say.className='chs';v.say.textContent=h.name+' razmišlja…';el.appendChild(v.say)}
+}
+function showHa(m){
+  const v=NET.hv,h=HUNT();if(!v||v.id!==m.id||v.done)return;v.done=true;
+  const hok=!!m.hok,hp=+m.hp;
+  if(R&&R.fin)R.fin[hok?'hc':'hw']++;
+  if(v.o&&v.btns){if(hok)v.btns.forEach((b,i)=>b.classList.add(i===hp?'ok':'dim'));else if(v.btns[hp])v.btns[hp].classList.add('no');if(v.btns[hp])addTag(v.btns[hp],'h',h.name.toUpperCase())}
+  else if(v.say){v.say.textContent=h.name+': '+(hok?v.q[1]:String(m.wrong||''));v.say.className='chs '+(hok?'ok':'no')}
+  if(hok){G.c=+m.c||0;drawMeter();beep(520,.08,'triangle',.06);
+    if(G.c>=G.target){lights('lose');buzz(400);status('f2Status',`<b>${h.name}:</b> „${rnd(h.catch)}”`)}}
+  else{sBad();buzz(60);status('f2Status',`<b>${h.name}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`)}
+}
+/* host side of the final */
+function hostTick(p){const disp=timerTick(p==='f1'?'f1Time':'f2Time',p==='f1'?'f1Bar':'f2Bar',FIN_S);
+  return t=>{disp(t);const s=Math.ceil(t);if(s!==G.sent){G.sent=s;netSend({t:'clk',p,left:t})}}}
+function hostQ(m){NET.lastQ=m;netAll(m)}
+function hostFin1(){
+  clearTimers();
+  G={steps:T.head,tick:-1,qid:0,over:false,sent:-1,c:0,target:0,cur:null};
+  hostPhase({t:'f1'});
+  G.clk=makeClock(FIN_S,hostTick('f1'),()=>{G.cur=null;netAll({t:'f1end'});later(hostFin2,1500)});
+  later(hostQ1,1200);
+}
+function hostQ1(){
+  if(G.clk.dead)return;
+  const q=pick(1,2,OPEN()),o=OPEN()?null:opts(q,3);
+  G.cur={id:++G.qid,q,o,ph:1,done:false};
+  hostQ({t:'fq',id:G.cur.id,q:q.slice(0,5),o,ph:1,steps:G.steps});
+}
+function hostJudge(m){
+  const c=G.cur;if(!c||c.done||+m.id!==c.id||!T.ans.includes(+m.i))return;
+  let ok=false,pass=false,txt='';
+  if(c.o){const k=+m.pick;if(!(k>=0&&k<c.o.length))return;ok=c.o[k]===c.q[1]}
+  else{const a=Array.isArray(m.txt)?m.txt.slice(0,4).map(x=>String(x).slice(0,80)):null;pass=!a;txt=a?a[0]:'';ok=!!a&&a.some(t=>isRight(t,c.q))}
+  c.done=true;
+  if(c.ph===1){
+    if(ok)G.steps++;
+    netAll({t:'fr',id:c.id,ok,pass,by:+m.i,pick:+m.pick,txt,steps:G.steps});
+    later(hostQ1,(ok?(OPEN()?600:350):(OPEN()?1300:1500))+FIN_GAP);
+  }else{
+    if(ok)G.target++;
+    netAll({t:'fr',id:c.id,ok,pass,by:+m.i,pick:+m.pick,txt,target:G.target});
+    later(()=>{if(G.over)return;G.clk.resume();hostHunt()},1200+FIN_GAP);
+  }
+}
+function hostFin2(){
+  Object.assign(G,{c:0,target:G.steps,over:false,tick:-1,sent:-1,cur:null});
+  hostPhase({t:'f2',target:G.target});
+  G.clk=makeClock(FIN_S,hostTick('f2'),()=>{if(G.over)return;G.over=true;G.cur=null;later(()=>hostPhase({t:'end',win:true}),900)});
+  later(hostHunt,1500);
+}
+function hostHunt(){
+  if(G.over||G.clk.dead)return;
+  const h=HUNT(),q=pick(1,2,OPEN()),o=OPEN()?null:opts(q,3),id=++G.qid;
+  hostQ({t:'hq',id,q:q.slice(0,5),o});
+  const wait=h.speed*FSLOW[MODE()]*(.75+Math.random()*.5)*1000,t0=performance.now();
+  const step=()=>{
+    if(G.over||G.clk.dead)return;
+    if(performance.now()-t0<wait){later(step,100);return}
+    const hok=Math.random()<h.acc+.03;let hp=-1,wrong='';
+    if(o){const ci=o.indexOf(q[1]);hp=hok?ci:rnd(o.map((_,i)=>i).filter(i=>i!==ci));wrong=hok?'':o[hp]}else wrong=hok?'':rnd(q[2]);
+    if(hok){
+      G.c++;netAll({t:'ha',id,hok:true,hp,c:G.c});
+      if(G.c>=G.target){G.over=true;G.clk.stop();later(()=>hostPhase({t:'end',win:false}),1800);return}
+      later(hostHunt,420+FIN_GAP);
+    }else{
+      G.clk.pause();netAll({t:'ha',id,hok:false,hp,wrong,c:G.c});
+      later(()=>{const left=o?shuffle(o.filter(t=>t!==wrong)):null;G.cur={id:++G.qid,q,o:left,ph:2,done:false};
+        hostQ({t:'fq',id:G.cur.id,q:q.slice(0,5),o:left,ph:2,wrong})},900);
+    }
+  };
+  later(step,100);
+}
+
 $('startBtn').onclick=()=>{if(!Q.length){loadQuestions(0);return}beep(880,.05,'sine',.001);newGame()};
-$('againBtn').onclick=newGame;
-$('homeBtn').onclick=home;
+$('againBtn').onclick=()=>{if(!NET.on)newGame();else if(NET.host)hostStart()};
+$('homeBtn').onclick=()=>NET.on?netLobby():home();
 $('mute').onclick=()=>{muted=!muted;saveLS('tz-mute',muted?'1':'0');$('mute').setAttribute('aria-pressed',muted);$('mute').textContent=muted?'Tiho':'Zvuk'};
 $('mute').textContent=muted?'Tiho':'Zvuk';$('mute').setAttribute('aria-pressed',muted);
 
+/* an invite link (…#soba=ABCDE) opens the join form with the code filled in */
+{const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>$('netGo').scrollIntoView({block:'center'}),400)}}
 home();
 
 /* install as an app: Android/Chrome offers a prompt, iPhone needs Share → Add to Home Screen;
