@@ -205,6 +205,8 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{outlin
 .inv{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto;padding:14px;border-radius:14px;border:2px solid var(--me);background:var(--bg2);box-shadow:0 10px 40px #000a;display:grid;gap:10px}
 .inv p{margin:0;font-weight:800;font-size:18px}
 .inv div{display:flex;gap:8px}.inv .btn{flex:1}
+.go.share{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 0;box-shadow:0 0 0 4px #d6f53b33}
+.go.share svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sharebox{margin:12px 0 0;padding:14px;border-radius:14px;border:2px solid var(--edge);background:var(--card)}
 .sharebox .hint{margin:0 0 10px}
 .shareb{display:flex;flex-wrap:wrap;gap:8px}.shareb .btn{flex:1 1 40%}
@@ -238,6 +240,21 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{outlin
         <p class="lede">Skupi novac u brzoj rundi, pobjegni lovcu niz ploču do cilja, a onda ga s ekipom nadmudri u finalnoj trci.</p></div>
         <div class="board" id="demoTrack"></div>
       </div>
+      <div id="shareWrap" hidden>
+      <button class="go share" id="shareBtn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Podijeli igru s prijateljima</button>
+      <div class="sharebox" id="shareBox" hidden>
+        <p class="hint">Pošalji prijatelju link i upute kako instalirati igru. Kad otvori tvoj link i napravi račun, igra mu odmah ponudi da te doda za prijatelja.</p>
+        <div class="shareb">
+          <button class="btn pri" id="shNative" hidden>Podijeli…</button>
+          <button class="btn" id="shWa">WhatsApp</button>
+          <button class="btn" id="shMsg">Messenger</button>
+          <button class="btn" id="shIg">Instagram</button>
+          <button class="btn" id="shCopy">Kopiraj poruku</button>
+        </div>
+        <p class="fb" id="shFb" aria-live="polite"></p>
+        <textarea class="raw" id="shText" readonly aria-label="Poruka za slanje"></textarea>
+      </div>
+      </div>
       <h2>Ekipa</h2>
       <div class="seg" id="whereSeg"><button data-w="one">Na jednom mobitelu</button><button data-w="net">Svatko na svom mobitelu</button></div>
       <div id="oneBox">
@@ -268,22 +285,9 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{outlin
         <p class="acct">Prijavljen si kao <b id="acctName"></b><button class="linkb" id="acctOut">Odjava</button></p>
         <form class="openf" id="frForm" autocomplete="off"><input type="text" id="frName" maxlength="16" placeholder="Korisničko ime prijatelja" aria-label="Korisničko ime prijatelja" autocapitalize="none" spellcheck="false"><button class="btn pri" type="submit">Dodaj</button></form>
         <p class="fb" id="frFb" aria-live="polite"></p>
-        <button class="go alt" id="shareBtn" aria-expanded="false">Podijeli igru</button>
-        <div class="sharebox" id="shareBox" hidden>
-          <p class="hint">Pošalji prijatelju link i upute kako instalirati igru. Kad otvori tvoj link i napravi račun, igra mu odmah ponudi da te doda za prijatelja.</p>
-          <div class="shareb">
-            <button class="btn pri" id="shNative" hidden>Podijeli…</button>
-            <button class="btn" id="shWa">WhatsApp</button>
-            <button class="btn" id="shMsg">Messenger</button>
-            <button class="btn" id="shIg">Instagram</button>
-            <button class="btn" id="shCopy">Kopiraj poruku</button>
-          </div>
-          <p class="fb" id="shFb" aria-live="polite"></p>
-          <textarea class="raw" id="shText" readonly aria-label="Poruka za slanje"></textarea>
-        </div>
         <ul class="team fr" id="frReq"></ul>
         <ul class="team fr" id="frList"></ul>
-        <p class="hint" id="frEmpty">Još nemaš prijatelja. Upiši korisničko ime prijatelja i pošalji mu zahtjev.</p>
+        <p class="hint" id="frEmpty">Još nemaš prijatelja. Upiši korisničko ime prijatelja i pošalji mu zahtjev, ili gore dodirni „Podijeli igru s prijateljima”.</p>
         <h2>Ljestvica</h2>
         <ol class="lb" id="lbList"></ol>
         <p class="hint">Poredak po pobjedama, zatim po najvećem dobitku. Broje se igre odigrane dok si prijavljen.</p>
@@ -356,7 +360,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus{outlin
 
     <section class="scr" id="s-uname">
       <h1 style="font-size:clamp(44px,10vw,80px)">Korisničko ime</h1>
-      <p class="lede">Izaberi ime po kojem će te prijatelji naći i dodati. Ono se vidi i u igri na više mobitela.</p>
+      <p class="lede">Izaberi ime po kojem će te prijatelji naći i dodati. Ono se vidi i u igri na više mobitela. <b>Ime se poslije ne može mijenjati</b>, pa ga dobro izaberi.</p>
       <form class="authf" id="unameForm" autocomplete="off">
         <input type="text" id="unameIn" maxlength="16" placeholder="npr. kviz.majstor" aria-label="Korisničko ime" autocapitalize="none" spellcheck="false" required>
         <button class="go" type="submit">Spremi</button>
@@ -1649,13 +1653,15 @@ $('unameForm').onsubmit=async e=>{
       const ref=F.doc(db,'usernames',lower),me=F.doc(db,'users',uid);
       const s=await tx.get(ref),old=await tx.get(me);
       if(s.exists()&&s.data().uid!==uid)throw new Error('taken');
-      const ol=old.exists()&&old.data().lower;
-      if(ol&&ol!==lower)tx.delete(F.doc(db,'usernames',ol));
+      if(old.exists()&&old.data().name)throw new Error('kept:'+old.data().name);  /* a name, once chosen, stays */
       tx.set(ref,{uid});
       tx.set(me,{name,lower,seen:F.serverTimestamp()},{merge:true});
     });
     acctSet(uid,name);home();acctLive();refOffer();
-  }catch(err){fb.className='fb no';fb.textContent=err&&err.message==='taken'?'To ime je zauzeto. Probaj drugo.':'Ime nije spremljeno. Provjeri internet i pokušaj ponovno.'}
+  }catch(err){
+    const k=err&&/^kept:/.test(err.message)&&err.message.slice(5);
+    if(k){acctSet(FB.auth.currentUser.uid,k);home();acctLive();return}
+   fb.className='fb no';fb.textContent=err&&err.message==='taken'?'To ime je zauzeto. Probaj drugo.':'Ime nije spremljeno. Provjeri internet i pokušaj ponovno.'}
 };
 function acctSet(uid,name){
   ACCT={uid,name,st:ACCT&&ACCT.uid===uid&&ACCT.st||{}};saveLS('tz-acct',JSON.stringify({uid,name}));
@@ -1725,7 +1731,7 @@ function frRow(ul,name,status,on,acts){
   li.append(n,box);ul.appendChild(li);
 }
 function drawFriends(){
-  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());
+  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('shareWrap').hidden=box.hidden;
   if(box.hidden)return;
   $('acctName').textContent=ACCT.name;
   const req=$('frReq');req.innerHTML='';
