@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Trka znanja app icon: the player (volt lime) running ahead of the chaser (ice blue) under a studio beam.
+       Everything important sits inside the central safe zone, so the same image works as a maskable icon. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#262231"/>
+      <stop offset="1" stop-color="#0b0a0e"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f2ec" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#f6f2ec" stop-opacity="0"/>
+    </linearGradient>
+    <g id="run">
+      <circle cx="25" cy="7" r="5.2" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 14 17 28"/><path d="M21 16l8 4 4-5"/><path d="M20 16l-7 3-3 6"/>
+        <path d="M17 28l8 5-1 10"/><path d="M17 28l-6 7-7 1"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M196 0h120l120 512H76z" fill="url(#beam)"/>
+  <rect x="96" y="368" width="320" height="14" rx="7" fill="#2a2633"/>
+  <use href="#run" color="#5fb6ff" transform="translate(104 196) scale(4.2)"/>
+  <use href="#run" color="#d6f53b" transform="translate(222 128) scale(5.6)"/>
+</svg>
