@@ -381,7 +381,7 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">66c6aa649c</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">3fac38f53e</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -539,6 +539,7 @@ const AV={
         ['#9c6844','#835433','#6a4027','#a2533f'],['#62402b','#4f321f','#3c2416','#7a3b2e']],
   KOSA:[['#2b2320','#171210','#4d403a'],['#5b3b25','#3d2717','#80593b'],['#8e4f2c','#68381e','#b56d44'],
         ['#e2bf74','#bf9850','#f5dfa6'],['#c4572b','#97401d','#e3814f'],['#cfcfd6','#a2a2ad','#f2f2f6']],
+  BRADA:{3:['#d2a95c','#a37b38','#7d5a22']},  /* beard colour, shade, stubble by hair colour; blond hair gets a darker golden beard so it shows on the skin */
   OCI:['#6b4428','#3f6fa8','#4f7f45'],
   GORE:[['#8d96a3','#6f7885','#a9b1bc'],['#b9a98c','#9a8a6e','#d0c3a8'],['#7f9474','#64785a','#9bae90'],
         ['#a77a7a','#875e5e','#c09797'],['#e7e2d6','#c9c2b2','#f6f3ec']],
@@ -571,13 +572,13 @@ let AV_N=0;
 function avatarSVG(a,opt){
   opt=opt||{};
   const P='av'+(++AV_N)+'-',z=a.s==='z',m=x=>512-x;
-  const K=AV.KOZA[a.koza==null?1:a.koza|0]||AV.KOZA[1],H=AV.KOSA[a.bk|0]||AV.KOSA[1];
+  const K=AV.KOZA[a.koza==null?1:a.koza|0]||AV.KOZA[1],H=AV.KOSA[a.bk|0]||AV.KOSA[1],B=AV.BRADA[a.bk|0]||H;
   const G=AV.GORE[a.bg!=null?a.bg|0:(AV.BOJA_GORE[a.gore]||0)]||AV.GORE[0];
   const L=AV.LICA[z?'z':'m'][a.l|0]||AV.LICA[z?'z':'m'][0],face=L.d,chin=L.c;
   const mir=d=>d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g,(s,x,y)=>m(+x)+','+y);  /* mirror a path left/right */
   const both=(d,attr)=>`<path d="${d}" ${attr}/><path d="${mir(d)}" ${attr}/>`;
   const vb=opt.vb||(opt.head?'106 84 300 300':'56 76 400 1144');
-  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" style="--koza:${K[0]};--koza-sjena:${K[1]};--koza-tamna:${K[2]};--rumenilo:${K[3]};--kosa:${H[0]};--kosa-sjena:${H[1]};--kosa-svijetla:${H[2]};--oci:${AV.OCI[a.oci|0]||AV.OCI[0]};--gore:${G[0]};--gore-sjena:${G[1]};--gore-svijetla:${G[2]}">`;
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" style="--koza:${K[0]};--koza-sjena:${K[1]};--koza-tamna:${K[2]};--rumenilo:${K[3]};--kosa:${H[0]};--kosa-sjena:${H[1]};--kosa-svijetla:${H[2]};--brada:${B[0]};--brada-sjena:${B[1]};--strniste:${B[2]||B[1]};--oci:${AV.OCI[a.oci|0]||AV.OCI[0]};--gore:${G[0]};--gore-sjena:${G[1]};--gore-svijetla:${G[2]}">`;
   o+=`<defs><filter id="${P}meko" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
 <filter id="${P}mm" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
 <clipPath id="${P}lice"><path d="${face}"/></clipPath>
@@ -746,13 +747,14 @@ ${z?both('M202,222 L195,216 M205,217 L200,210','fill="none" stroke="#3a261c" str
   const obrve=`<g id="obrve"><path d="${bd}" fill="none" stroke="var(--koza)" stroke-width="${z?9:12}" stroke-linecap="round" opacity=".85"/><path d="${bd}" ${bw}/>${iz==='ljut'?'<path d="M250,198 L252,208 M262,198 L260,208" fill="none" stroke="var(--koza-tamna)" stroke-width="2" stroke-linecap="round" opacity=".55"/>':''}${iz==='tuzan'?'<path d="M246,184 Q256,180 266,184" fill="none" stroke="var(--koza-tamna)" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>':''}</g>`;
   /* beard on the jaw goes under the nose and mouth; the moustache goes over the mouth (below) */
   const br=z?'bez':(a.brada||'bez');
+  const bstrand=(d,light)=>`<path d="${d}" fill="none" stroke="var(${light?'--kosa-svijetla':'--brada-sjena'})" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`;
   if(br!=='bez'&&br!=='brkovi'){
     let g='';
-    if(br==='strniste')g=`<g clip-path="url(#${P}lice)" filter="url(#${P}mm)" opacity=".2"><path ${HS} d="M150,256 L174,258 C180,280 200,292 228,292 C242,284 270,284 284,290 C314,286 336,266 340,238 L362,236 L372,400 L140,400 Z"/><ellipse ${HS} cx="256" cy="284" rx="30" ry="8"/></g>`;
-    else if(br==='kozja')g=`<path ${HF} d="M236,302 C230,322 236,${chin-6} 256,${chin+2} C276,${chin-6} 282,322 276,302 C268,310 244,310 236,302 Z"/>${strand(`M250,312 C250,322 252,${chin-12} 256,${chin-4}`)}`;
-    else{g=`<g clip-path="url(#${P}lice)"><path ${HF} opacity=".95" d="M148,232 L170,234 C174,264 196,286 226,294 C240,286 272,286 286,294 C316,286 338,264 342,234 L364,232 L374,420 L138,420 Z"/></g>`;
-      if(br==='puna')g+=`<path ${HF} d="M196,${chin-40} C204,${chin+34} 308,${chin+34} 316,${chin-40} Z"/>${strand(`M226,${chin-10} C232,${chin+10} 244,${chin+20} 256,${chin+22}`)}${strand(`M286,${chin-10} C280,${chin+10} 268,${chin+20} 256,${chin+22}`)}`;
-      g+=`<path ${S} d="M232,300 Q256,318 280,300 Q278,322 256,326 Q234,322 232,300 Z"/>${strand('M186,300 C196,318 212,332 230,340')}${strand('M326,300 C316,318 300,332 282,340')}`}
+    if(br==='strniste')g=`<g clip-path="url(#${P}lice)" filter="url(#${P}mm)" opacity=".2"><path fill="var(--strniste)" d="M150,256 L174,258 C180,280 200,292 228,292 C242,284 270,284 284,290 C314,286 336,266 340,238 L362,236 L372,400 L140,400 Z"/><ellipse fill="var(--strniste)" cx="256" cy="284" rx="30" ry="8"/></g>`;
+    else if(br==='kozja')g=`<path fill="var(--brada)" d="M236,302 C230,322 236,${chin-6} 256,${chin+2} C276,${chin-6} 282,322 276,302 C268,310 244,310 236,302 Z"/>${bstrand(`M250,312 C250,322 252,${chin-12} 256,${chin-4}`)}`;
+    else{g=`<g clip-path="url(#${P}lice)"><path fill="var(--brada)" opacity=".95" d="M148,232 L170,234 C174,264 196,286 226,294 C240,286 272,286 286,294 C316,286 338,264 342,234 L364,232 L374,420 L138,420 Z"/></g>`;
+      if(br==='puna')g+=`<path fill="var(--brada)" d="M196,${chin-40} C204,${chin+34} 308,${chin+34} 316,${chin-40} Z"/>${bstrand(`M226,${chin-10} C232,${chin+10} 244,${chin+20} 256,${chin+22}`)}${bstrand(`M286,${chin-10} C280,${chin+10} 268,${chin+20} 256,${chin+22}`)}`;
+      g+=`<path ${S} d="M232,300 Q256,318 280,300 Q278,322 256,326 Q234,322 232,300 Z"/>${bstrand('M186,300 C196,318 212,332 230,340')}${bstrand('M326,300 C316,318 300,332 282,340')}`}
     o+=`<g id="brada">${g}</g>`;
   }
   const nv=L.n;
@@ -772,7 +774,7 @@ ${z?both('M202,222 L195,216 M205,217 L200,210','fill="none" stroke="#3a261c" str
     iznenaden:`<ellipse cx="256" cy="302" rx="10" ry="13" fill="#5e2320"/><ellipse cx="256" cy="302" rx="10" ry="13" fill="none" stroke="${ln}" stroke-width="2.4"/>`
   };
   o+=`<g id="usta">${M[iz]||M.veseo}<path ${SS} d="M240,322 Q256,330 272,322 Q256,326 240,322 Z" opacity=".6"/></g>`;
-  if(['brkovi','kozja','kratka','puna'].includes(br))o+=`<g id="brkovi"><path ${HF} d="M${br==='brkovi'?220:224},292 C232,${br==='brkovi'?274:278} 250,278 256,284 C262,278 280,${br==='brkovi'?274:278} ${br==='brkovi'?292:288},292 C278,290 266,292 256,290 C246,292 234,290 ${br==='brkovi'?220:224},292 Z"/>${strand('M236,284 C242,282 248,283 252,286',1)}</g>`;
+  if(['brkovi','kozja','kratka','puna'].includes(br))o+=`<g id="brkovi"><path fill="var(--brada)" d="M${br==='brkovi'?220:224},292 C232,${br==='brkovi'?274:278} 250,278 256,284 C262,278 280,${br==='brkovi'?274:278} ${br==='brkovi'?292:288},292 C278,290 266,292 256,290 C246,292 234,290 ${br==='brkovi'?220:224},292 Z"/>${bstrand('M236,284 C242,282 248,283 252,286',1)}</g>`;
 
   /* ---- hair in front */
   let f='';
