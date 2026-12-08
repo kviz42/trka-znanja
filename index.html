@@ -140,8 +140,11 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .seg.cnt button{min-width:52px;padding:0 14px}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.subwho{animation:none}}
-.links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin:12px 0 0}
-.links .linkb{font-size:16px}
+.homebar{display:flex;justify-content:space-around;flex-wrap:wrap;gap:0 10px;margin:6px 0 0}
+.hbtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 4px;border:0;background:none;color:var(--mute);font:600 15px/1 Barlow,sans-serif}
+.hbtn[hidden]{display:none}.hbtn[aria-expanded=true]{color:var(--ink)}
+.hbtn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.hbtn:hover{color:var(--ink)}}
 .sharebtn{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;min-height:46px;border:0;border-radius:12px;background:var(--me);color:var(--meInk);font:800 18px/1.05 "Barlow Condensed",sans-serif;text-align:left;box-shadow:0 0 0 3px #d6f53b33}
 .sharebtn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hero .lede{margin-bottom:14px}
@@ -284,21 +287,8 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
     <section class="scr on" id="s-start">
       <div class="hero">
         <div><h1>Trka <b>znanja</b></h1>
-        <p class="lede">Skupi novac u brzoj rundi, pobjegni lovcu niz ploču do cilja, a onda ga s ekipom nadmudri u finalnoj trci.</p>
-        <div id="shareWrap" hidden><button class="sharebtn" id="shareBtn" aria-expanded="false" aria-controls="shareBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Podijeli igru s prijateljima</button></div></div>
+        <p class="lede">Skupi novac u brzoj rundi, pobjegni lovcu niz ploču do cilja, a onda ga s ekipom nadmudri u finalnoj trci.</p></div>
         <div class="board" id="demoTrack"></div>
-      </div>
-      <div class="sharebox" id="shareBox" hidden>
-        <p class="hint">Pošalji prijatelju link i upute kako instalirati igru. Kad otvori tvoj link i napravi račun, igra mu odmah ponudi da te doda za prijatelja.</p>
-        <div class="shareb">
-          <button class="btn pri" id="shNative" hidden>Podijeli…</button>
-          <button class="btn" id="shWa">WhatsApp</button>
-          <button class="btn" id="shMsg">Messenger</button>
-          <button class="btn" id="shIg">Instagram</button>
-          <button class="btn" id="shCopy">Kopiraj poruku</button>
-        </div>
-        <p class="fb" id="shFb" aria-live="polite"></p>
-        <textarea class="raw" id="shText" readonly aria-label="Poruka za slanje"></textarea>
       </div>
       <div class="setup">
         <h2 class="sl">Tko igra</h2>
@@ -329,15 +319,27 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
           <p class="fb no" id="netFb" aria-live="polite"></p>
         </div>
       </div>
-      <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
-      <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <div class="links"><button class="linkb" id="statsBtn">Statistika</button><button class="linkb" id="howBtn" aria-expanded="false" aria-controls="howList">Kako se igra</button></div>
+      <nav class="homebar" aria-label="Još"><button class="hbtn" id="shareBtn" hidden aria-expanded="false" aria-controls="shareBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli igru</button><button class="hbtn" id="statsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Statistika</button><button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="howList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6"/></svg>Kako se igra</button></nav>
+      <div class="sharebox" id="shareBox" hidden>
+        <p class="hint">Pošalji prijatelju link i upute kako instalirati igru. Kad otvori tvoj link i napravi račun, igra mu odmah ponudi da te doda za prijatelja.</p>
+        <div class="shareb">
+          <button class="btn pri" id="shNative" hidden>Podijeli…</button>
+          <button class="btn" id="shWa">WhatsApp</button>
+          <button class="btn" id="shMsg">Messenger</button>
+          <button class="btn" id="shIg">Instagram</button>
+          <button class="btn" id="shCopy">Kopiraj poruku</button>
+        </div>
+        <p class="fb" id="shFb" aria-live="polite"></p>
+        <textarea class="raw" id="shText" readonly aria-label="Poruka za slanje"></textarea>
+      </div>
       <ol class="how" id="howList" hidden>
         <li><b>1. Brza runda</b>Svaki igrač ima 60 sekundi. Svaki točan odgovor donosi 500 €.</li>
         <li><b>2. Bijeg</b>Izaberi ponudu i stigni do cilja prije lovca. Odgovarate istodobno, a kad jedno odgovori, drugo ima 5 sekundi.</li>
         <li><b>3. Finale</b>Igraju svi koji su stigli na cilj i svaki donosi korak prednosti. Kad igraš sam i lovac te uhvati, igra je gotova. Ako je uhvaćena cijela ekipa, jedan igrač igra finale za 5.000 €.</li>
       </ol>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">4eb61fac3a</span>.</p>
+      <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
+      <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">0468ed3b28</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1070,7 +1072,8 @@ function showStats(){
 }
 const statsText=()=>{const a=loadStats();return `Trka znanja, statistika (${igara(a.length)})\n`+JSON.stringify(a)};
 $('statsBtn').onclick=showStats;
-$('howBtn').onclick=()=>{const l=$('howList'),open=l.hidden;l.hidden=!open;$('howBtn').setAttribute('aria-expanded',open);if(open)setTimeout(()=>l.scrollIntoView({block:'nearest',behavior:'smooth'}),50)};
+$('howBtn').onclick=()=>{const l=$('howList'),open=l.hidden;l.hidden=!open;$('howBtn').setAttribute('aria-expanded',open);
+  if(open){if(!$('shareBox').hidden)$('shareBtn').click();setTimeout(()=>l.scrollIntoView({block:'nearest',behavior:'smooth'}),50)}};
 $('statsBack').onclick=home;
 /* copy: clipboard API needs a secure page, which a file opened from WhatsApp is not, so fall back to select + execCommand, then to manual */
 function copyStats(fb,raw){
@@ -1814,7 +1817,7 @@ function frRow(ul,name,status,on,acts){
   li.append(who,box);ul.appendChild(li);
 }
 function drawFriends(){
-  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('shareWrap').hidden=box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
+  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('shareBtn').hidden=box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
   /* signed in: the user name stands in the header, so the name field for network play is not needed */
   const nn=$('netName');$('meTag').hidden=box.hidden;nn.hidden=nn.readOnly=!box.hidden;
   $('meName').textContent=box.hidden?'':ACCT.name;if(!box.hidden)nn.value=ACCT.name;
@@ -1930,7 +1933,7 @@ addEventListener('popstate',()=>frClose(true));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')frClose()});
 $('frShare').onclick=()=>{
   if(!onScr('s-start')){if(onScr('s-end')||onScr('s-stats'))home();else{frSay('Igru možeš podijeliti kad ova igra završi.');return}}
-  frClose();const w=$('shareWrap');if($('shareBox').hidden)$('shareBtn').click();setTimeout(()=>w.scrollIntoView({block:'start',behavior:'smooth'}),100)};
+  frClose();if($('shareBox').hidden)$('shareBtn').click();else $('shareBox').scrollIntoView({block:'nearest',behavior:'smooth'})};
 function frSay(t,ok){const fb=$('frFb');fb.className='fb '+(ok?'ok':'no');fb.textContent=t}
 
 /* searching players by the start of their user name (users ordered by lower, at most 10) */
@@ -2067,6 +2070,8 @@ function shCopy(){
 $('shareBtn').onclick=()=>{
   const box=$('shareBox'),open=box.hidden;box.hidden=!open;$('shareBtn').setAttribute('aria-expanded',open);
   if(!open)return;
+  if(!$('howList').hidden)$('howBtn').click();
+  setTimeout(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
   $('shText').value=shareText();$('shFb').textContent='';
   $('shNative').hidden=!(navigator.share&&window.isSecureContext);
 };
