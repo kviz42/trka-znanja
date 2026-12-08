@@ -693,6 +693,13 @@ function drawTrack(el,me,hunt,opt){
 /* screens */
 function lights(m){$('lights').className='lights'+(m?' '+m:'')}
 function show(id,phase){lights('');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('phase').textContent=phase;scrollTo(0,0)}
+/* the record shown at the top: a signed-in player's own (account st.b, also kept per account on this phone, so a new
+   account starts at 0 €); where accounts are off (file copy, artifact) the record of this phone (tz-best) */
+function myBest(){
+  if(!(ACCT&&ACCT.uid))return ACCT_OK?0:best;  /* with accounts on, nobody plays signed out */
+  let l=0;try{l=+localStorage.getItem('tz-best:'+ACCT.uid)||0}catch(e){}
+  return Math.max(l,+((ACCT.st||{}).b)||0);
+}
 function setPts(lbl,n){$('ptsLbl').textContent=lbl;$('pts').textContent=eur(n)}
 function status(id,html){$(id).innerHTML=html}
 const P=()=>T.players[T.idx];
@@ -722,7 +729,7 @@ function drawHunters(){
   $('hunters').innerHTML=HUNTERS.map(h=>`<button class="hn" data-id="${h.id}" aria-pressed="${h.id===sel}"><svg><use href="#run"/></svg><b>${h.name}</b><span>${h.tag}</span><em>${h.lvl}</em></button>`).join('');
   document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
 }
-function home(){clearTimers();show('s-start','Postavke igre');setPts('Rekord',best);drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})}
+function home(){clearTimers();show('s-start','Postavke igre');setPts('Rekord',myBest());drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})}
 
 /* team flow */
 function newGame(){
@@ -948,8 +955,10 @@ function end(win,stage){
   const h=HUNT(),box=$('endBox'),prize=win?T.prize:0;
   if(R){R.win=win?1:0;R.prize=prize;R.end=stage||'final';if(R.fin&&stage!=='chase'&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(win,prize)}
   endStatsBox();
-  const rec=win&&prize>best;if(rec){best=prize;saveLS("tz-best",best)}
-  show('s-end',win?'Pobjeda':'Kraj igre');lights(win?'win':'lose');setPts('Rekord',best);
+  const rec=win&&prize>myBest();
+  if(win&&prize>best){best=prize;saveLS("tz-best",best)}
+  if(rec&&ACCT&&ACCT.uid)saveLS('tz-best:'+ACCT.uid,prize);
+  show('s-end',win?'Pobjeda':'Kraj igre');lights(win?'win':'lose');setPts('Rekord',myBest());
   $('againBtn').hidden=NET.on&&!NET.host;$('homeBtn').textContent=NET.on?'Natrag u sobu':'Promijeni postavke';
   const title=win?(many()?'Pobijedili ste!':'Pobjegao si!'):'Lovac je pobijedio';
   const line=stage==='chase'?`${h.name} te ${said(h,'uhvatio','uhvatila')} prije cilja, pa ${eur(G.bank)} ostaje u studiju.`
@@ -1190,7 +1199,7 @@ function netLeave(){if(NET.on)netSend({t:NET.host?'close':'bye'});netClose(400);
 /* lobby */
 function netLobby(){
   clearTimers();NET.g=null;NET.waiting=false;
-  show('s-lobby','Soba');setPts('Rekord',best);
+  show('s-lobby','Soba');setPts('Rekord',myBest());
   $('lobbyCode').textContent=NET.code;netNote('');
   netLobbyList();
 }
@@ -1648,7 +1657,7 @@ const authErr=e=>AUTH_ERR[e&&e.code]||'Nije uspjelo. Provjeri internet i pokuša
 
 /* sign-in screen */
 let authMode='in';
-function authShow(){clearTimers();show('s-auth','Prijava');setPts('Rekord',best);authDraw()}
+function authShow(){clearTimers();show('s-auth','Prijava');setPts('Rekord',myBest());authDraw()}
 function authDraw(){
   const up=authMode==='up';
   $('authGo').textContent=up?'Napravi račun':'Prijavi se';
@@ -1732,7 +1741,7 @@ function acctLive(){
   seen();const t=setInterval(seen,60000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
-  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};drawFriends()}},err));
+  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby'))setPts('Rekord',myBest())}},err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'friends'),s=>{
     const ids=s.docs.map(d=>d.id);
     Object.keys(FR.watch).forEach(id=>{if(!ids.includes(id)){FR.watch[id]();delete FR.watch[id];delete FR.users[id]}});
