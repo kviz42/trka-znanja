@@ -241,17 +241,27 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 .fr .who span.on{color:var(--me)}
 .fr .acts{display:flex;align-items:center;gap:8px;flex:none}
 .fr .btn{min-height:40px;padding:0 12px}
-.lb{margin:8px 0 0;padding-left:1.4em;display:grid;gap:6px}
-.lb small{color:var(--mute)}
-.lb small em{font-style:normal;color:var(--ink);font-weight:700}
-.lb li.me b,.lb li.me small em{color:var(--me)}
-.lb li.gap{list-style:none;color:var(--mute);margin-left:-1.4em}
-.lbtabs{display:flex;gap:18px;margin:2px 0 12px}
-.lbt{display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0;color:var(--mute);font-weight:800;font-size:14px}
-.lbt svg{width:62px;height:62px;padding:15px;box-sizing:border-box;border-radius:50%;background:#000;border:2px solid var(--me);color:var(--me);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lbt[aria-pressed=true]{color:var(--me)}
-.lbt[aria-pressed=true] svg{background:var(--me);color:#000;box-shadow:0 0 0 4px #d6f53b33}
-.lbk{margin-bottom:4px}.lbk button{min-height:38px;padding:0 12px;font-size:14px}
+table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.lb th{font-weight:700;color:var(--mute);font-size:12.5px;text-align:right;padding:0 3px;white-space:nowrap;border-bottom:2px solid var(--edge)}
+.lb th.l{text-align:left;padding-bottom:7px;vertical-align:bottom}
+.lb th button{background:none;border:0;padding:0;font:inherit;color:inherit;min-height:36px;width:100%;text-align:right;cursor:pointer}
+.lb th[aria-sort=descending]{color:var(--me)}
+.lb th[aria-sort=descending] button::after{content:" \25BC";font-size:10px}
+.lb td{padding:10px 3px;border-bottom:1px solid var(--edge);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb td.r{text-align:left;color:var(--mute);font-weight:700}
+.lb td.n{text-align:left;font-weight:700}
+.lb td.k{font-weight:700}
+.lb td small{color:var(--mute);font-size:13px}
+.lb tr.me{background:#d6f53b12}.lb tr.me td{color:var(--me)}.lb tr.me td small{color:#a9c22f}
+.lb tr.no td{color:#7d7787;font-weight:400}.lb tr.no td.n{font-weight:600}
+.lb tr.gap td{color:var(--mute);text-align:left;padding:2px 3px}
+.lb col.c1{width:28px}.lb col.c3{width:60px}.lb col.c4,.lb col.c5{width:76px}
+@media (max-width:400px){table.lb{font-size:14px}.lb col.c1{width:24px}.lb col.c3{width:60px}.lb col.c4{width:70px}.lb col.c5{width:76px}}
+@media (max-width:350px){table.lb{font-size:13.5px}.lb th{font-size:11.5px}.lb col.c1{width:22px}.lb col.c3{width:54px}.lb col.c4{width:54px}.lb col.c5{width:58px}.lb .cur{display:none}}
+.lbtabs{display:flex;background:var(--bg);border:2px solid var(--edge);border-radius:14px;padding:4px;margin:2px 0 4px}
+.lbt{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:10px;background:none;color:var(--mute);font-weight:700;font-size:15px}
+.lbt svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lbt[aria-pressed=true]{background:var(--me);color:var(--meInk)}
 .inv{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto;padding:14px;border-radius:14px;border:2px solid var(--me);background:var(--bg2);box-shadow:0 10px 40px #000a;display:grid;gap:10px}
 .inv p{margin:0;font-weight:800;font-size:18px}
 .inv div{display:flex;gap:8px}.inv .btn{flex:1}
@@ -339,7 +349,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">2e6211e2a3</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">ecb4696374</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -472,10 +482,11 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
       <div id="friendsBox" class="friends" hidden>
         <div class="lbtabs" role="group" aria-label="Čija ljestvica">
           <button class="lbt" data-s="fr" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14c2.6.3 4.5 2.6 4.5 5.4"/></svg><span>Prijatelji</span></button>
-          <button class="lbt" data-s="gl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5S9.4 5.2 12 2.5z"/></svg><span>Svijet</span></button>
+          <button class="lbt" data-s="gl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5S9.4 5.2 12 2.5z"/></svg><span>Svi igrači</span></button>
         </div>
-        <div class="seg lbk" id="lbKind"><button data-k="w">Pobjede</button><button data-k="b">Najveći dobitak</button><button data-k="e">Ukupno osvojeno</button><button data-k="g">Odigrane igre</button></div>
-        <ol class="lb" id="lbList"></ol>
+        <table class="lb"><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"></colgroup>
+          <thead id="lbHead"><tr><th class="l" scope="col">#</th><th class="l" scope="col">Igrač</th><th scope="col" data-k="w"><button>Pobjede</button></th><th scope="col" data-k="b"><button>Najviše</button></th><th scope="col" data-k="e"><button>Ukupno</button></th></tr></thead>
+          <tbody id="lbList"></tbody></table>
         <p class="hint" id="lbNote"></p>
       </div>
     </div>
@@ -1045,9 +1056,12 @@ const odIgara=n=>'od '+n+(n%10===1&&n%100!==11||few(n)?' igre':' igara');
 function statsRows(a){
   const rows=[],won=a.filter(g=>g.win);
   rows.push(['Odigrano igara',a.length+(a.length?` (ponuđeni ${a.filter(g=>g.m==='mc').length}, upis ${a.filter(g=>g.m==='open').length})`:'')]);
-  if(!a.length)return rows;
+  /* the record at the top comes from the account and may be from a game played on another phone; show the same */
+  const here=Math.max(0,...a.map(g=>g.prize||0)),rec=Math.max(here,myBest());
+  const recRow=['Najveći dobitak',eur(rec)+(rec>here?a.length?` (rekord računa; na ovom mobitelu ${eur(here)})`:' (rekord računa)':'')];
+  if(!a.length){if(rec)rows.push(recRow);return rows}
   rows.push(['Pobjede',`${won.length} (${pc(won.length,a.length)})`]);
-  rows.push(['Najveći dobitak',eur(Math.max(0,...a.map(g=>g.prize||0)))]);
+  rows.push(recRow);
   for(const m of ['mc','open']){
     const cs=a.filter(g=>g.m===m).flatMap(g=>g.pl.map(p=>p.cash));if(!cs.length)continue;
     const given=sum(cs,b=>b.a-b.p);
@@ -1841,39 +1855,46 @@ function drawFriends(){
 /* rankings: friends or the whole world (two icons), by wins, best prize, total won or games played.
    The world list is read once (top 30 of users ordered by st.<k>) and kept 5 minutes; your place = how many are ahead + 1. */
 const LB={s:'fr',k:'w',gl:{},busy:{},errAt:0};
-try{const v=JSON.parse(localStorage.getItem('tz-lb')||'{}');if(v.s==='gl')LB.s='gl';if(['w','b','e','g'].includes(v.k))LB.k=v.k}catch(e){}
-const LB_BY={w:'pobjedama',b:'najvećem dobitku',e:'ukupno osvojenom novcu',g:'broju odigranih igara'};
+try{const v=JSON.parse(localStorage.getItem('tz-lb')||'{}');if(v.s==='gl')LB.s='gl';if(['w','b','e'].includes(v.k))LB.k=v.k}catch(e){}
 const lbVal=(st,k)=>(st||{})[k]||0;
 const lbSort=k=>(a,b)=>(lbVal(b.st,k)-lbVal(a.st,k))||['w','b','g'].reduce((d,x)=>d||(lbVal(b.st,x)-lbVal(a.st,x)),0);
+/* equal numbers share a place (team games give both players the same prize); same rule as "Ti si X. mjesto" = how many are ahead + 1 */
+const lbRank=(arr,r,k)=>1+arr.filter(x=>lbVal(x.st,k)>lbVal(r.st,k)).length;
+const LB_HOW='Dodirni naslov stupca za drugi poredak. Pobjede 5/14 znači 5 pobjeda u 14 igara.';
 const lbSave=()=>saveLS('tz-lb',JSON.stringify({s:LB.s,k:LB.k}));
-function lbItem(ol,r,k,rank){
-  const st=r.st||{},g=st.g||0,w=st.w||0;
-  const P={w:k==='g'?pobjeda(w):`${pobjeda(w)} ${odIgara(g)}`,b:'najviše '+eur(st.b||0),e:'ukupno '+eur(st.e||0),g:igara(g)};
-  const order=k==='g'?['g','w','b','e']:[k].concat(['w','b','e'].filter(x=>x!==k));
-  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('small'),m=document.createElement('em');
-  if(rank)li.value=rank;if(r.me)li.className='me';
-  b.textContent=r.name+(r.me?' (ti)':'');m.textContent=P[order[0]];
-  s.append(' ',m,' · '+order.slice(1).map(x=>P[x]).join(' · '));
-  li.append(b,s);ol.appendChild(li);
+/* one table row: place, name, wins/games, best prize, total won; a friend who has not played yet is grey, without numbers */
+function lbItem(tb,r,k,rank){
+  const st=r.st||{},g=st.g||0,tr=document.createElement('tr');
+  const td=(t,c)=>{const x=document.createElement('td');if(c)x.className=c;if(t!=null)x.append(t);tr.appendChild(x);return x};
+  tr.className=(r.me?'me':'')+(g?'':' no');
+  td(g&&rank?rank+'.':'','r');td(r.name,'n');
+  if(!g)td('još nije igrao').colSpan=3;
+  else{const sm=document.createElement('small');sm.textContent='/'+g;td(String(st.w||0),k==='w'?'k':'').appendChild(sm);
+    const money=v=>{const c=document.createElement('span');c.className='cur';c.textContent=' €';const x=td(fmt(v||0),'');x.appendChild(c);return x};  /* € hidden on very narrow phones */
+    money(st.b).className=k==='b'?'k':'';money(st.e).className=k==='e'?'k':''}
+  tb.appendChild(tr);
 }
 function lbDraw(){
   if(!signedIn()||$('friendsBox').hidden||$('lbPanel').hidden)return;  /* drawn only while the panel is open (the world list costs reads) */
   document.querySelectorAll('.lbt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===LB.s));
-  $('lbKind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===LB.k));
+  $('lbHead').querySelectorAll('th[data-k]').forEach(t=>t.setAttribute('aria-sort',t.dataset.k===LB.k?'descending':'none'));
   const ol=$('lbList'),note=$('lbNote'),k=LB.k,me={id:ACCT.uid,name:ACCT.name,st:ACCT.st||{},me:true};
   ol.innerHTML='';
   if(LB.s==='fr'){
-    [me].concat(FR.list.map(id=>{const u=FR.users[id]||{};return {id,name:cleanName(u.name)||'…',st:u.st||{}}})).sort(lbSort(k)).forEach(r=>lbItem(ol,r,k));
-    note.textContent=`Ti i tvoji prijatelji, poredak po ${LB_BY[k]}. Broje se igre odigrane dok si prijavljen.`;
+    const arr=[me].concat(FR.list.map(id=>{const u=FR.users[id]||{};return {id,name:cleanName(u.name)||'…',st:u.st||{}}})).sort(lbSort(k));
+    const played=arr.filter(r=>(r.st.g||0)>0);
+    played.forEach(r=>lbItem(ol,r,k,lbRank(played,r,k)));arr.filter(r=>!(r.st.g>0)).forEach(r=>lbItem(ol,r,k));
+    note.textContent=LB_HOW+' Broje se igre odigrane dok si prijavljen.';
     return;
   }
   const c=LB.gl[k];
   if((!c||Date.now()-c.at>300000)&&Date.now()-LB.errAt>20000)lbFetch(k);
   if(!c){note.textContent=LB.errAt?'Svjetska ljestvica treba internet. Pokušaj ponovno kad se spojiš.':'Učitavam svjetsku ljestvicu…';return}
   const rows=c.rows.map(r=>r.id===ACCT.uid?Object.assign({},r,{me:true}):r),top=rows.some(r=>r.me);
-  rows.forEach((r,i)=>lbItem(ol,r,k,i+1));
-  if(!top&&c.mine){const gap=document.createElement('li');gap.className='gap';gap.textContent='…';ol.appendChild(gap);lbItem(ol,me,k,c.mine)}
-  note.textContent=`Svi igrači${c.total?' ('+c.total+')':''}, poredak po ${LB_BY[k]}.`+(c.mine?` Ti si ${c.mine}. mjesto.`:' Odigraj igru prijavljen i ući ćeš na ljestvicu.');
+  rows.forEach(r=>lbItem(ol,r,k,lbRank(rows,r,k)));
+  if(!top&&c.mine){const gap=document.createElement('tr'),td=document.createElement('td');gap.className='gap';td.colSpan=5;td.textContent='…';gap.appendChild(td);ol.appendChild(gap);lbItem(ol,me,k,c.mine)}
+  const n=c.total||rows.length;
+  note.textContent=`Na ljestvici ${few(n)?'su':'je'} ${n} ${n%10===1&&n%100!==11?'igrač':'igrača'}.`+(c.mine?` Ti si ${c.mine}. mjesto.`:' Odigraj igru prijavljen i ući ćeš na ljestvicu.')+' '+LB_HOW;
 }
 async function lbFetch(k){
   if(LB.busy[k])return;LB.busy[k]=1;
@@ -1895,7 +1916,7 @@ document.querySelectorAll('.lbt').forEach(b=>b.onclick=()=>{
   if(LB.s==='gl'){const c=LB.gl[LB.k];if(c&&Date.now()-c.at>30000)c.at=0;LB.errAt=0}  /* tapping the globe refreshes a list older than 30 s */
   lbDraw();
 });
-$('lbKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{LB.k=b.dataset.k;lbSave();lbDraw()});
+$('lbHead').querySelectorAll('th[data-k]').forEach(t=>t.querySelector('button').onclick=()=>{LB.k=t.dataset.k;lbSave();lbDraw()});
 setInterval(()=>{if(signedIn()&&onScr('s-start'))drawFriends()},30000);
 /* the friends panel opens from the icon in the top bar */
 function frBadge(){
