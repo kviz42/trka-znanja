@@ -2,7 +2,7 @@
    The page is fetched from the network first, so a new version arrives as soon as there is a connection,
    and the saved copy is used offline. Icons, fonts and the Firebase library (www.gstatic.com) are served from the saved copy first.
    VERSION is stamped by tools/bundle.py, so every build replaces the old saved copy. */
-const VERSION = 'b24d786b27';
+const VERSION = '755893f82e';
 const CACHE = 'trka-znanja-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
@@ -26,7 +26,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const page = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/questions.json');
   if (page && url.origin === location.origin) {
-    e.respondWith(fetch(req)
+    /* no-cache: always ask GitHub (ETag) instead of a copy the phone's browser kept up to 10 minutes */
+    e.respondWith(fetch(req, {cache: 'no-cache'})
       .then(res => { if (res.ok) save(req, res.clone()); return res; })
       .catch(() => caches.match(req, {ignoreSearch: true}).then(hit => hit || caches.match('index.html'))));
     return;
