@@ -282,10 +282,11 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 </style>
 <style>/* Trka znanja: avatar editor styles; game/index.html links this file and tools/bundle.py puts it inside the page. Uses the game CSS variables */
 /* editor */
-.aved{max-width:560px;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px);box-sizing:border-box}
+.aved{max-width:560px;margin:0 auto;display:flex;flex-direction:column;height:var(--avh,auto);box-sizing:border-box}
+.avtop h2{margin:2px 0 8px}
 .avtop{display:flex;align-items:baseline;justify-content:space-between}
 .avstep{color:var(--mute);font-weight:700;font-size:14px}
-.avfig{height:min(42vh,330px);margin:6px 0 2px;position:relative;background:radial-gradient(60% 55% at 50% 45%,#2a3a4d 0,#0b0a0e 75%);border-radius:18px}
+.avfig{flex:1 1 330px;min-height:150px;max-height:330px;margin:6px 0 2px;position:relative;background:radial-gradient(60% 55% at 50% 45%,#2a3a4d 0,#0b0a0e 75%);border-radius:18px}
 .avfig svg{position:absolute;inset:8px 0 6px;width:100%;height:calc(100% - 14px)}
 .avq{font:800 22px "Barlow Condensed",sans-serif;margin:8px 0 8px}
 .avopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -380,7 +381,7 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">faeee69a67</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">66c6aa649c</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -860,7 +861,16 @@ function avEditor(box,start,done){
     next.onclick=()=>{if(i<ss.length-1){i++;draw()}else done(Object.assign({},a))};
     nav.append(back,next);
     box.append(top,fig,q,grid,nav);
+    fit();
   }
+  // the whole editor fits the screen: the figure shrinks (150-330 px) so Natrag/Dalje need no scrolling
+  function fit(){
+    if(!box.isConnected||!box.offsetParent)return;
+    const m=box.closest('main'),pb=m?parseFloat(getComputedStyle(m).paddingBottom)||0:0;
+    box.style.setProperty('--avh',Math.max(360,Math.floor(innerHeight-(box.getBoundingClientRect().top+scrollY)-pb-2))+'px');
+  }
+  if(!box._avfit){box._avfit=1;addEventListener('resize',()=>box._fit&&box._fit())}
+  box._fit=fit;
   draw();
 }
 </script>
