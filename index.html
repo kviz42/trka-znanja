@@ -381,7 +381,7 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">3fac38f53e</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">7cf871d23b</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -820,13 +820,13 @@ ${strand('M250,160 C232,140 200,140 182,166')}${strand('M246,144 C224,126 192,13
 <script>/* avatari/uredivac.js */
 /* Trka znanja: the avatar editor a player goes through right after the first sign-in (the user's order):
    M or Ž → face shape → expression → hair colour → hairstyle → (men) beard or moustache → top → trousers → shoes.
-   avEditor(box, start, done): draws into box; done(a) gets the finished choices. No skin colour step (the user's choice). */
+   avEditor(box, start, done, cancel): draws into box; done(a) gets the finished choices; with cancel, Natrag on the first step leaves without saving. No skin colour step (the user's choice). */
 const AV_STEPS=[
   {k:'s',t:'Muško ili žensko?'},{k:'l',t:'Izaberi oblik lica'},{k:'iz',t:'Izaberi izraz lica'},{k:'bk',t:'Izaberi boju kose'},{k:'kosa',t:'Izaberi frizuru'},
   {k:'brada',t:'Brada ili brkovi?',m:1},{k:'gore',t:'Izaberi majicu'},{k:'dolje',t:'Izaberi hlače'},{k:'obuca',t:'Izaberi obuću'}];
 const AV_START=s=>({s,l:0,iz:'veseo',koza:1,bk:1,oci:0,kosa:AV.KOSE[s][0],brada:'bez',gore:'majica',dolje:'traperice',obuca:'tenisice'});
 const AV_CROP={gore:'110 340 292 400',dolje:'120 690 272 530',obuca:'110 1000 292 220'};
-function avEditor(box,start,done){
+function avEditor(box,start,done,cancel){
   let a=Object.assign(AV_START((start&&start.s)||'m'),start||{}),i=0;
   const steps=()=>AV_STEPS.filter(x=>!x.m||a.s==='m');
   function opts(st){
@@ -858,8 +858,8 @@ function avEditor(box,start,done){
       grid.appendChild(b);
     });
     const nav=el('div','avnav'),back=el('button','btn','Natrag'),next=el('button','btn pri',i===ss.length-1?'Gotovo':'Dalje');
-    back.type=next.type='button';back.disabled=!i;
-    back.onclick=()=>{if(i){i--;draw()}};
+    back.type=next.type='button';back.disabled=!i&&!cancel;
+    back.onclick=()=>{if(i){i--;draw()}else if(cancel)cancel()};
     next.onclick=()=>{if(i<ss.length-1){i++;draw()}else done(Object.assign({},a))};
     nav.append(back,next);
     box.append(top,fig,q,grid,nav);
@@ -2106,8 +2106,8 @@ function meAvDraw(){
   const b=$('meAv'),av=ACCT_OK&&myAv(),k=av?JSON.stringify(av):'';
   b.hidden=!av;if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=av?avatarSVG(av):''}
 }
-$('meAv').onclick=()=>{if(onScr('s-start')&&!NET.g&&myAv())avShow(myAv())};
-function avShow(start){clearTimers();frClose();show('s-avatar','Tvoj lik');avEditor($('avBox'),start||null,avDone)}
+$('meAv').onclick=()=>{if(onScr('s-start')&&!NET.g&&myAv())avShow(myAv(),home)};  /* changing an existing look: Natrag on step 1 goes back to the start screen */
+function avShow(start,cancel){clearTimers();frClose();show('s-avatar','Tvoj lik');avEditor($('avBox'),start||null,avDone,cancel)}
 function avDone(a){
   a=avClean(a);if(!a||!signedIn()){home();return}
   ACCT.av=a;saveLS('tz-av:'+ACCT.uid,JSON.stringify(a));avPush(ACCT.uid,a);home();
