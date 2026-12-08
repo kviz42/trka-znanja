@@ -45,6 +45,10 @@ button:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 .top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(16px,4vw,env(safe-area-inset-right)) 10px max(16px,4vw,env(safe-area-inset-left));border-bottom:1px solid var(--edge);background:rgba(11,10,14,.82);position:sticky;top:0;z-index:5}
 .brand{font:800 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
 .brand b{color:var(--me)}
+.brand{min-width:0}
+.metag{display:flex;align-items:center;gap:4px;max-width:100%;margin-top:4px;padding:0;border:0;background:none;color:var(--ink);font:700 14px/1.1 Barlow,sans-serif;letter-spacing:0;white-space:nowrap}
+.metag span{overflow:hidden;text-overflow:ellipsis}
+.metag svg{flex:none;width:14px;height:14px;fill:none;stroke:var(--me);stroke-width:2.4;stroke-linecap:round}
 .phase{color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp{flex:1}
 .pts{text-align:right;line-height:1.1;font-size:13px;color:var(--mute)}
@@ -128,7 +132,14 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .setup .sl{font:800 22px/1 "Barlow Condensed",sans-serif;margin:6px 0 -2px;color:var(--ink)}.setup .sl:first-child{margin-top:0}
 .setup .hint{margin:0;font-size:14px}.setup .names,.setup .netbox{margin-top:0}
 .setup .go{margin:6px 0 0}.setup .netbox .go{margin:0}
-.seg.whoseg button{padding:0 14px}
+.seg.whoseg{display:grid;grid-template-columns:1fr 1fr}
+.seg.whoseg button{min-height:60px;padding:8px 10px;border-radius:16px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}
+.seg.whoseg svg{flex:none;width:22px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.subwho{display:grid;gap:10px;padding:2px 0 2px 12px;border-left:2px solid var(--me);animation:drop .22s ease-out}
+.subwho .lbl{font-size:14px;font-weight:700;color:var(--mute)}
+.seg.cnt button{min-width:52px;padding:0 14px}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.subwho{animation:none}}
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin:12px 0 0}
 .links .linkb{font-size:16px}
 .sharebtn{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;min-height:46px;border:0;border-radius:12px;background:var(--me);color:var(--meInk);font:800 18px/1.05 "Barlow Condensed",sans-serif;text-align:left;box-shadow:0 0 0 3px #d6f53b33}
@@ -260,7 +271,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 <div class="app">
   <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b style="left:12%"></b><b style="left:38%"></b><b style="left:64%"></b><b style="left:90%"></b></div>
   <header class="top">
-    <div class="brand">Trka <b>znanja</b></div>
+    <div class="brand">Trka <b>znanja</b><button class="metag" id="meTag" hidden aria-label="Moj račun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span id="meName"></span></button></div>
     <div class="phase" id="phase">Postavke igre</div>
     <div class="sp"></div>
     <span class="net" id="netDot" hidden></span>
@@ -292,7 +303,9 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
       <div class="setup">
         <h2 class="sl">Tko igra</h2>
         <div class="seg whoseg" id="whoSeg"></div>
-        <div id="oneBox">
+        <div class="subwho" id="oneBox">
+          <span class="lbl" id="cntLbl">Koliko igrača?</span>
+          <div class="seg cnt" id="cntSeg" role="group" aria-labelledby="cntLbl"></div>
           <div class="names" id="names"></div>
           <p class="hint" id="oneHint">Igrači igraju jedan za drugim na istom mobitelu, a u finalu odgovaraju zajedno.</p>
         </div>
@@ -324,7 +337,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
         <li><b>2. Bijeg</b>Izaberi ponudu i stigni do cilja prije lovca. Odgovarate istodobno, a kad jedno odgovori, drugo ima 5 sekundi.</li>
         <li><b>3. Finale</b>Igraju svi koji su stigli na cilj i svaki donosi korak prednosti. Kad igraš sam i lovac te uhvati, igra je gotova. Ako je uhvaćena cijela ekipa, jedan igrač igra finale za 5.000 €.</li>
       </ol>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">c5116201ad</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">4eb61fac3a</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -726,12 +739,16 @@ const V=(pl,sg)=>many()&&!T.rescue?pl:sg;
 /* start screen */
 function drawSetup(){
   const net=S.where==='net';
-  /* one row: alone, 2–4 on this phone, or everyone on their own phone */
-  const who=[['1','Sam'],['2','2 igrača'],['3','3 igrača'],['4','4 igrača'],['net','Svatko na svom mobitelu']];
-  $('whoSeg').innerHTML=who.map(([k,t])=>`<button data-k="${k}" aria-pressed="${net?k==='net':k===String(S.n)}">${t}</button>`).join('');
-  $('whoSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='net')S.where='net';else{S.where='one';S.n=+k}saveSet();drawSetup()});
-  $('oneBox').hidden=net||S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
-  const nn=$('netName'),acc=ACCT_OK&&signedIn();nn.readOnly=acc;
+  /* two big choices; "on one phone" opens the player count below it */
+  const ph='<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>';
+  const who=[['net','Online','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg>'],
+    ['one','Na jednom mobitelu',`<svg viewBox="0 0 24 24" aria-hidden="true">${ph}</svg>`]];
+  $('whoSeg').innerHTML=who.map(([k,t,i])=>`<button data-k="${k}" aria-pressed="${S.where===k||(k==='one'&&!net)}">${i}<span>${t}</span></button>`).join('');
+  $('whoSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.where=b.dataset.k;saveSet();drawSetup()});
+  $('cntSeg').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===S.n}">${n===1?'Sam':n}</button>`).join('');
+  $('cntSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;saveSet();drawSetup()});
+  $('oneBox').hidden=net;$('names').hidden=$('oneHint').hidden=S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
+  const nn=$('netName'),acc=ACCT_OK&&signedIn();nn.readOnly=acc;nn.hidden=acc;  /* signed in: the name is in the header */
   if(acc){S.me=ACCT.name;nn.value=ACCT.name}else if(document.activeElement!==nn)nn.value=S.me||'';
   nn.oninput=()=>{if(!nn.readOnly){S.me=nn.value;saveSet()}};
   const box=$('names');box.innerHTML='';
@@ -1798,6 +1815,9 @@ function frRow(ul,name,status,on,acts){
 }
 function drawFriends(){
   const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('shareWrap').hidden=box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
+  /* signed in: the user name stands in the header, so the name field for network play is not needed */
+  const nn=$('netName');$('meTag').hidden=box.hidden;nn.hidden=nn.readOnly=!box.hidden;
+  $('meName').textContent=box.hidden?'':ACCT.name;if(!box.hidden)nn.value=ACCT.name;
   if(box.hidden){frClose();return}
   $('acctName').textContent=ACCT.name;
   frBadge();
@@ -1903,6 +1923,7 @@ Object.entries(PANELS).forEach(([k,[p,b]])=>{
   $(b).onclick=()=>$(p).hidden?pOpen(k):frClose();
   $(p).onclick=e=>{if(e.target===$(p))frClose()};
 });
+$('meTag').onclick=()=>$('frPanel').hidden?pOpen('fr'):frClose();  /* the name in the header opens the account and friends panel */
 $('frClose').onclick=()=>frClose();
 $('lbClose').onclick=()=>frClose();
 addEventListener('popstate',()=>frClose(true));
