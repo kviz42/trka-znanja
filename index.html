@@ -399,7 +399,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">1b0d52e5e0</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">957224dfe9</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1660,7 +1660,7 @@ const online=id=>id===NET.id||Date.now()-(NET.seenAt[id]||0)<25000;
 const nameOf=i=>T.players[i]?T.players[i].name:'';
 /* reactions: friends who are only watching (someone else's turn, or caught in the final) tap one;
    everyone in the room sees it for a few seconds with the sender's head and name. The one playing has no buttons. */
-const RX=[['👏','Bravo','Bravo!'],['🤯','Ni ja','Ni ja to ne bih znao'],['😬','Skoro','Skoro!'],['💪','Možeš','Ajde, možeš!'],['😂','Haha','Hahaha'],['🔥','Vatra','Vatra!']];
+const RX=[['👏','Bravo','Bravo!'],['🤯','Teško','Teško pitanje!'],['😬','Skoro','Skoro!'],['💪','Ajmo','Ajmo, možeš ti to!'],['😂','Haha','Hahaha'],['🔥','Vatra','Vatra!']];
 function rxCan(){
   if(!NET.g||NET.me<0||onScr('s-end'))return false;
   if(T.phase==='chase')return T.idx!==NET.me;
@@ -1682,7 +1682,7 @@ function rxShow(m){
   const r=RX[m.r],p=T.players[m.i];if(!r||!p||m.i===T.idx&&T.phase==='chase'&&m.i!==NET.me)return;
   const feed=$('rxFeed'),d=document.createElement('div');d.className='rx';
   const t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),e=document.createElement('em');
-  b.textContent=p.name;s.textContent=m.r===1&&p.av&&p.av.s==='z'?'Ni ja to ne bih znala':r[2];e.textContent=r[0];
+  b.textContent=p.name;s.textContent=r[2];e.textContent=r[0];
   t.append(b,s);d.append(avHead(p.av),t,e);feed.appendChild(d);
   while(feed.childElementCount>4)feed.firstChild.remove();
   if(m.i!==NET.me)beep(880,.07,'sine',.05);
