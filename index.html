@@ -453,7 +453,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">dc54bda2b5</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">a8dec17d9b</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1757,6 +1757,16 @@ function rxSync(){
   if(bar.hidden===on){bar.hidden=!on;document.body.classList.toggle('rxon',on)}
 }
 setInterval(rxSync,600);
+/* a note for everyone when a player leaves the game (closed the app or left the room) */
+function goneNote(i){
+  const p=T.players[i];if(!p||i===NET.me)return;
+  const feed=$('rxFeed'),d=document.createElement('div');d.className='rx';
+  const t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),e=document.createElement('em');
+  b.textContent=p.name;s.textContent='više nije u igri';e.textContent='🚪';
+  t.append(b,s);d.append(avHead(p.av),t,e);feed.appendChild(d);
+  while(feed.childElementCount>4)feed.firstChild.remove();
+  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},4500);
+}
 function rxShow(m){
   const r=RX[m.r],p=T.players[m.i];if(!r||!p||m.i===T.idx&&T.phase==='chase'&&m.i!==NET.me)return;
   const feed=$('rxFeed'),d=document.createElement('div');d.className='rx';
@@ -1838,6 +1848,8 @@ function netJoin(code){
 /* the host closes the room only outside a game; during a game everyone just leaves and the others go on */
 const netBye=()=>netSend({t:NET.host&&!(NET.g&&!onScr('s-end'))?'close':'bye'});
 function netLeave(){if(NET.on)netBye();netClose(400);home()}
+/* closing the app during a game: say goodbye if the phone still lets us (not every phone does; the host also drops anyone silent for 25 s) */
+addEventListener('pagehide',()=>{if(NET.on&&NET.g&&!onScr('s-end'))netBye()});
 
 /* lobby */
 function netLobby(){
@@ -1960,6 +1972,8 @@ function netOn(m){
       const p=T.players[m.i];if(!p||p.gone)return;
       p.gone=true;if(T.phase==='chase'&&!p.done){p.done=true;p.home=false}
       T.bank=T.players.reduce((a,x)=>a+(x.home?x.amount:0),0);
+      goneNote(m.i);
+      if(H&&T.phase==='final'&&['f1','f1x','f2'].includes(T.sub)&&!T.ans.some(j=>!T.players[j].gone)){G.over=true;clearTimers();hostPhase({t:'end',win:false});return}
       if(m.i===NET.me&&T.phase==='chase'){clearTimers();netWait()}
       else if(!playing())netWait();
       if(H)hostStep();return;
@@ -2042,6 +2056,7 @@ function netWait(){
 function netRefresh(){
   netDot();
   if(NET.g&&!onScr('s-end')){
+    if(NET.host&&!NET.hold)T.players.forEach((p,i)=>{if(i!==NET.me&&!p.gone&&!online(p.id))netAll({t:'gone',i})});  /* closed the app: out of the game */
     if(NET.host&&NET.ht&&Date.now()-(NET.annAt||0)>3500){NET.annAt=Date.now();netSend({t:'host',i:NET.me,ht:NET.ht})}
     else if(!NET.host&&!NET.hold){const h=T.players[NET.hi];
       if(h&&(h.gone||!online(h.id))&&T.players.findIndex((p,i)=>i!==NET.hi&&!p.gone&&online(p.id))===NET.me)hostTake()}
