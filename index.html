@@ -135,14 +135,15 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .hn[aria-pressed=true]{border-color:var(--hunt);background:#1b2633}
 .hn[aria-pressed=true] .hav{box-shadow:0 0 0 2px var(--hunt)}
 .setup{margin:20px 0 0;padding:14px;border-radius:18px;border:2px solid var(--edge);background:var(--card);display:grid;gap:10px}
-.pb{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border-radius:14px;border:2px solid var(--edge);background:var(--bg2);color:var(--ink);text-align:left;font:800 24px/1.05 "Barlow Condensed",sans-serif;cursor:pointer}
+.pb{scroll-margin-top:86px;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border-radius:14px;border:2px solid var(--edge);background:var(--bg2);color:var(--ink);text-align:left;font:800 24px/1.05 "Barlow Condensed",sans-serif;cursor:pointer}
 .pb svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--me);stroke-width:2;stroke-linecap:round}
 .pb small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:var(--mute)}
 .pb .ch{margin-left:auto;width:20px;height:20px;stroke:var(--mute);transition:transform .2s}
 .pb.op{border-color:var(--me);background:var(--me);color:var(--meInk);border-radius:14px 14px 0 0}
 .pb.op small{color:#3b4a08}.pb.op svg{stroke:var(--meInk)}.pb.op .ch{transform:rotate(180deg)}
 .acc{display:grid;gap:8px;margin-top:-10px;border:2px solid var(--me);border-top:0;border-radius:0 0 14px 14px;padding:12px 12px 8px;background:var(--bg);animation:drop .22s ease-out}
-.acc[hidden],.acc .hint{display:none}
+.acc[hidden]{display:none}
+.acc .hint{margin:0;font-size:13px;line-height:1.4}.acc .hint[hidden]{display:none}
 .accg{display:grid;gap:8px}
 .acc .rl{font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 -2px}
 .acc .go{margin:8px 0 0}
@@ -401,20 +402,21 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
             <span class="rl" id="cntLbl">Igrači</span>
             <div class="seg cnt" id="cntSeg" role="group" aria-labelledby="cntLbl"></div>
             <div class="names" id="names"></div>
-            <p class="hint" id="oneHint" hidden></p>
+            <p class="hint" id="oneHint">Igrači igraju jedan za drugim na istom mobitelu, a u finalu odgovaraju zajedno.</p>
           </div>
           <div class="netbox" id="netBox" hidden>
             <input type="text" id="netName" maxlength="16" placeholder="Tvoje ime" aria-label="Tvoje ime" autocomplete="off">
+            <p class="hint">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra 2 do 4 igrača. Svi trebaju internet, a mreže mogu biti različite.</p>
           </div>
           <span class="rl">Odgovori</span>
           <div class="seg" id="modeSeg">
             <button data-m="mc">Ponuđeni</button>
             <button data-m="open">Upiši ili izgovori</button>
           </div>
-          <p class="hint" id="modeHint" hidden></p>
+          <p class="hint" id="modeHint"></p>
           <span class="rl">Lovac</span>
           <div class="hunters" id="hunters"></div>
-          <p class="hint" id="huntTag" hidden></p>
+          <p class="hint" id="huntTag"></p>
           <button class="go" id="startBtn" disabled>Učitavam pitanja…</button>
           <div class="netbox" id="netGo" hidden>
             <button class="go" id="mkRoom">Napravi sobu</button>
@@ -444,7 +446,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">9cdf0086c0</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">27bc13d01a</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1289,7 +1291,7 @@ function drawSetup(){
   $('whoSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.where=b.dataset.k;saveSet();drawSetup()});
   $('cntSeg').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===S.n}">${n===1?'Sam':n}</button>`).join('');
   $('cntSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;saveSet();drawSetup()});
-  $('oneBox').hidden=net;$('names').hidden=S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
+  $('oneBox').hidden=net;$('names').hidden=$('oneHint').hidden=S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
   /* two big buttons; the one tapped opens the options (accordion) right under itself */
   const accEl=$('acc');accEl.hidden=!ACC;
   ['pbNet','pbOne'].forEach(id=>{const b=$(id),o=ACC===b.dataset.k;b.classList.toggle('op',o);b.setAttribute('aria-expanded',o);
