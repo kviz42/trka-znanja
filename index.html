@@ -537,7 +537,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
         <div class="board" id="demoTrack"></div>
       </div>
       <div class="setup">
-        <button class="pb" id="pbNet" data-k="net" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>5 max: 4 igrača + lovac (osoba/AI)</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="pb" id="pbNet" data-k="net" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>Do 5 ljudi: 4 bježe, jedan lovi</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbOne" data-k="one" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbDn" data-k="dn" aria-expanded="false" aria-controls="dnAcc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 15l2 2 3.5-4"/></svg><span><span id="dnTitle">Dnevni izazov</span><small id="dnSub"></small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="acc dnacc" id="dnAcc" hidden>
@@ -555,7 +555,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
           </div>
           <div class="netbox" id="netBox" hidden>
             <input type="text" id="netName" maxlength="16" placeholder="Tvoje ime" aria-label="Tvoje ime" autocomplete="off">
-            <p class="hint">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra 2 do 4 igrača. Svi trebaju internet, a mreže mogu biti različite.</p>
+            <p class="hint">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra do 5 ljudi: do 4 bježe, a lovi AI lovac ili jedan od vas. Svi trebaju internet, a mreže mogu biti različite.</p>
           </div>
           <span class="rl">Odgovori</span>
           <div class="seg" id="modeSeg">
@@ -596,7 +596,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">45dd811a55</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">29a5f13cef</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
