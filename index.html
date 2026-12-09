@@ -438,6 +438,33 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .shcard.own .p{color:var(--ink)}.shcard.poor .shpic,.shcard.poor b{opacity:.55}.shcard.poor .p{color:var(--mute)}
 .shtag{position:absolute;top:8px;right:8px;padding:2px 7px;border-radius:8px;font:800 13px "Barlow Condensed",sans-serif;background:#000;border:1px solid var(--me);color:var(--me)}
 .shtag.on{background:var(--me);color:#000}
+
+/* a player's profile (s-prof) */
+.tap{cursor:pointer}.lobby li.tap,.fr .tap{-webkit-tap-highlight-color:#fff2}
+.pfback{margin:0 0 10px}
+.pfhome .pfname{margin:0 0 4px;font-size:clamp(34px,9.5vw,64px);line-height:1;overflow-wrap:anywhere;text-shadow:0 2px 8px #000a}
+.pfst{align-self:flex-start;padding:4px 10px;border-radius:999px;background:#000b;color:#e8edf3;font:600 14px/1.2 Barlow,sans-serif}
+.pfst.on{color:var(--me)}.pfst.on::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--me);margin-right:6px}
+.pfhome .meav{cursor:default}
+.pfsetup{gap:0}.pfsetup .pfh:first-of-type{margin-top:10px}.pfsetup .pfbad{margin-bottom:0}
+.pfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 4px}.pfacts:empty{display:none}.pfacts .btn{flex:1 1 40%;min-height:48px;font:800 20px/1 "Barlow Condensed",sans-serif}
+.pfacts .pfnote{flex:0 0 100%}
+.pfrm{flex:0 0 100%;background:none;border:0;color:var(--mute);text-decoration:underline;font:600 14px Barlow,sans-serif;padding:6px;cursor:pointer}
+.pfh{margin:18px 0 8px;font:800 24px/1 "Barlow Condensed",sans-serif}
+.pftiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pftile{padding:10px 12px;border:1px solid var(--edge);border-radius:14px;background:var(--card)}
+.pftile span{display:block;font-size:13px;color:var(--mute)}.pftile b{display:block;font:800 26px/1.15 "Barlow Condensed",sans-serif}
+.pftile small{margin-left:8px;font:700 15px Barlow,sans-serif;color:var(--me)}
+.pfcmp{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--edge);border-radius:14px;background:var(--card);overflow:hidden;font-size:15px}
+.pfcmp th,.pfcmp td{padding:9px 10px;text-align:right;border-top:1px solid var(--edge)}.pfcmp tr:first-child>*{border-top:0;color:var(--mute);font-size:13px;font-weight:600}
+.pfcmp th:first-child{text-align:left;font-weight:600;color:var(--mute)}.pfcmp td{font-weight:700}.pfcmp td.w{color:var(--me)}
+.pfcmp tr:first-child th:last-child{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfbad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.pfb{padding:10px 6px;text-align:center;border:1px solid var(--edge);border-radius:14px;background:var(--card)}
+.pfb i{display:block;font-style:normal;font-size:30px;line-height:1.15}.pfb b{display:block;margin-top:4px;font:800 16px/1.1 "Barlow Condensed",sans-serif}
+.pfb span{display:block;margin-top:2px;font-size:12px;line-height:1.25;color:var(--mute)}
+.pfb.yes{border-color:var(--me);box-shadow:0 0 14px -8px var(--me)}.pfb.no{opacity:.45;filter:grayscale(1)}
+.pfnote{margin:4px 0;color:var(--mute);font-size:14px;line-height:1.35}.pfnote.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -524,7 +551,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">71e798cbe8</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">d0d93b18a5</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -595,6 +622,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 
     <section class="scr" id="s-avatar"><div class="aved" id="avBox"></div></section>
     <section class="scr" id="s-shop"><div class="shop" id="shopBox"></div></section>
+    <section class="scr" id="s-prof"><div class="shop pf" id="profBox"></div></section>
 
     <section class="scr" id="s-lobby">
       <p class="who">Kod sobe</p>
@@ -2528,10 +2556,14 @@ function netLobby(){
   netLobbyList();
 }
 function netLobbyList(){
-  const r=NET.roster,ul=$('lobbyList');ul.innerHTML='';
+  const r=NET.roster,ul=$('lobbyList');
+  /* the list is redrawn only when something in it changed, so a tap on a player (opens the profile) is not lost */
+  const key=JSON.stringify(r.map(p=>[p.id,p.name,online(p.id),p.av]))+NET.id+(ACCT_OK&&signedIn());
+  if(ul.dataset.k!==key){ul.dataset.k=key;ul.innerHTML='';
   r.forEach((p,i)=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span'),on=online(p.id),t=[];
     if(p.id===NET.id)t.push('ti');if(i===0)t.push('domaćin');if(!on)t.push('nije spojen');
-    n.textContent=p.name;s.textContent=t.join(', ')||'u sobi';li.className=on?'':'off';li.append(avHead(p.av),n,s);ul.appendChild(li)});
+    n.textContent=p.name;s.textContent=t.join(', ')||'u sobi';li.className=on?'':'off';li.append(avHead(p.av),n,s);ul.appendChild(li);
+    if(ACCT_OK&&signedIn())tapOpen([li],()=>profOpen({name:p.name,av:p.av}))})}
   const rs=NET.host?{h:sel,m:S.mode}:NET.rs,hn=rs&&HUNTERS.find(h=>h.id===rs.h);
   $('lobbySet').textContent=hn?`Lovac: ${hn.name} · ${rs.m==='open'?'Upiši ili izgovori':'Ponuđeni odgovori'}`:'';
   $('lobbyText').textContent=NET.host?(r.length<2?'Pošalji poziv ili reci kod ostalima. Kad netko uđe, pojavit će se ovdje.':'Kad su svi u sobi, dodirni Kreni.')
@@ -3265,7 +3297,7 @@ function acctSet(uid,name){
   S.me=name;saveSet();
 }
 /* the screens before the game may switch to sign-in; a game in progress is never interrupted */
-const preGame=()=>onScr('s-start')||onScr('s-auth')||onScr('s-uname')||onScr('s-stats')||onScr('s-avatar')||onScr('s-shop');
+const preGame=()=>onScr('s-start')||onScr('s-auth')||onScr('s-uname')||onScr('s-stats')||onScr('s-avatar')||onScr('s-shop')||onScr('s-prof');
 
 function acctStart(){
   if(!ACCT_OK)return;
@@ -3345,12 +3377,14 @@ function ago(ms){
   const d=Math.round(h/24);return 'prije '+d+(d===1?' dan':' dana');
 }
 const isOnline=u=>u&&Date.now()-tsMs(u.seen)<ONLINE_MS;
-function frRow(ul,name,status,on,acts,av){
+function frRow(ul,name,status,on,acts,av,open){
   const li=document.createElement('li'),who=document.createElement('div'),n=document.createElement('b'),box=document.createElement('div'),s=document.createElement('span');
   n.textContent=name;s.textContent=status;if(on)s.className='on';who.className='who';who.append(n);if(status)who.append(s);box.className='acts';
   acts.forEach(([t,f,pri])=>{const b=mkBtn(t,'btn'+(pri?' pri':''));b.onclick=()=>f(b);box.appendChild(b)});
-  li.append(avHead(av),who,box);ul.appendChild(li);
+  const hd=avHead(av);if(open)tapOpen([hd,who],open);  /* the head and the name open the player's profile */
+  li.append(hd,who,box);ul.appendChild(li);
 }
+function tapOpen(els,f){els.forEach(x=>{x.classList.add('tap');x.setAttribute('role','button');x.tabIndex=0;x.onclick=f;x.onkeydown=e=>{if(e.key==='Enter')f()}})}
 function drawFriends(){
   meAvDraw();
   const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('shareBtn').hidden=box.hidden;$('heroShare').hidden=box.hidden;$('heroLede').hidden=!box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
@@ -3361,17 +3395,18 @@ function drawFriends(){
   $('acctName').textContent=ACCT.name;
   frBadge();
   const req=$('frReq');req.innerHTML='';$('frReqH').hidden=!FR.inc.length;
-  FR.inc.forEach(r=>frRow(req,cleanName(r.fromName)||'Igrač','te želi dodati',false,[['Prihvati',()=>acceptReq(r),true],['Odbij',()=>FB.F.deleteDoc(FB.F.doc(FB.db,'requests',r.id)).catch(()=>{})]]));
+  FR.inc.forEach(r=>frRow(req,cleanName(r.fromName)||'Igrač','te želi dodati',false,[['Prihvati',()=>acceptReq(r),true],['Odbij',()=>FB.F.deleteDoc(FB.F.doc(FB.db,'requests',r.id)).catch(()=>{})]],null,()=>profOpen({id:r.from,name:r.fromName})));
   const ul=$('frList');ul.innerHTML='';
   const fr=FR.list.map(id=>({id,u:FR.users[id]||{}})).sort((a,b)=>(isOnline(b.u)-isOnline(a.u))||String(a.u.name||'').localeCompare(String(b.u.name||'')));
   const nOn=fr.filter(f=>isOnline(f.u)).length;$('frCount').textContent=fr.length?`(${nOn} od ${fr.length} aktivno)`:'';
   fr.forEach(({id,u})=>{const on=isOnline(u);
-    frRow(ul,cleanName(u.name)||'…',on?'aktivan':'neaktivan · '+ago(tsMs(u.seen)),on,[['Pozovi',b=>inviteFriend(id,b),true],['Ukloni',b=>{if(b.textContent!=='Sigurno?'){b.textContent='Sigurno?';setTimeout(()=>{if(b.isConnected)b.textContent='Ukloni'},3000);return}removeFriend(id)}]],u.av)});
-  FR.out.forEach(r=>frRow(ul,cleanName(r.toName)||'Igrač','čeka potvrdu',false,[['Odustani',()=>FB.F.deleteDoc(FB.F.doc(FB.db,'requests',r.id)).catch(()=>{})]]));
+    frRow(ul,cleanName(u.name)||'…',on?'aktivan':'neaktivan · '+ago(tsMs(u.seen)),on,[['Pozovi',b=>inviteFriend(id,b),true],['Ukloni',b=>{if(b.textContent!=='Sigurno?'){b.textContent='Sigurno?';setTimeout(()=>{if(b.isConnected)b.textContent='Ukloni'},3000);return}removeFriend(id)}]],u.av,()=>profOpen({id,name:u.name,av:u.av}))});
+  FR.out.forEach(r=>frRow(ul,cleanName(r.toName)||'Igrač','čeka potvrdu',false,[['Odustani',()=>FB.F.deleteDoc(FB.F.doc(FB.db,'requests',r.id)).catch(()=>{})]],null,()=>profOpen({id:r.to,name:r.toName})));
   $('frEmpty').hidden=!!(fr.length||FR.out.length||FR.inc.length);
   frFound();
   lbDraw();
   if(onScr('s-lobby'))lobbyFriends();
+  if(onScr('s-prof')){if(PROF.id&&FR.users[PROF.id]&&FR.users[PROF.id].name)PROF.d=FR.users[PROF.id];profDraw()}  /* a friend's changes and requests show at once */
 }
 
 /* rankings: friends or the whole world (two icons), by wins, best prize, total won or games played.
@@ -3389,7 +3424,7 @@ function lbItem(tb,r,k,rank){
   const st=r.st||{},g=st.g||0,tr=document.createElement('tr');
   const td=(t,c)=>{const x=document.createElement('td');if(c)x.className=c;if(t!=null)x.append(t);tr.appendChild(x);return x};
   tr.className=(r.me?'me':'')+(g?'':' no');
-  td(g&&rank?rank+'.':'','r');td(null,'n').append(avHead(r.av),r.name);
+  td(g&&rank?rank+'.':'','r');const nc=td(null,'n');nc.append(avHead(r.av),r.name);if(r.id)tapOpen([nc],()=>profOpen({id:r.id,name:r.name,av:r.av,st:r.st}));
   if(!g)td('još nije igrao').colSpan=3;
   else{const sm=document.createElement('small');sm.textContent='/'+g;td(String(st.w||0),k==='w'?'k':'').appendChild(sm);
     const money=v=>{const c=document.createElement('span');c.className='cur';c.textContent=' €';const x=td(fmt(v||0),'');x.appendChild(c);return x};  /* € hidden on very narrow phones */
@@ -3502,11 +3537,11 @@ async function frSearch(now){
 function frFound(){
   const ul=$('frFound');ul.innerHTML='';
   FS.rows.forEach(({id,u})=>{
-    const name=cleanName(u.name),on=isOnline(u),inc=FR.inc.find(r=>r.from===id);
-    if(FR.list.includes(id))frRow(ul,name,'već ste prijatelji',on,[],u.av);
-    else if(FR.out.some(r=>r.to===id))frRow(ul,name,'zahtjev poslan',false,[],u.av);
-    else if(inc)frRow(ul,name,'te želi dodati',false,[['Prihvati',()=>acceptReq(inc),true]],u.av);
-    else frRow(ul,name,'',false,[['Dodaj',b=>sendReq(id,name,b),true]],u.av);
+    const name=cleanName(u.name),on=isOnline(u),inc=FR.inc.find(r=>r.from===id),op=()=>profOpen({id,name,av:u.av});
+    if(FR.list.includes(id))frRow(ul,name,'već ste prijatelji',on,[],u.av,op);
+    else if(FR.out.some(r=>r.to===id))frRow(ul,name,'zahtjev poslan',false,[],u.av,op);
+    else if(inc)frRow(ul,name,'te želi dodati',false,[['Prihvati',()=>acceptReq(inc),true]],u.av,op);
+    else frRow(ul,name,'',false,[['Dodaj',b=>sendReq(id,name,b),true]],u.av,op);
   });
 }
 async function sendReq(to,toName,btn){
@@ -3528,6 +3563,94 @@ function removeFriend(id){
   const {F,db}=FB,me=ACCT.uid,b=F.writeBatch(db);
   b.delete(F.doc(db,'users',me,'friends',id));b.delete(F.doc(db,'users',id,'friends',me));
   b.commit().catch(()=>{});
+}
+
+/* ===== a player's profile (s-prof): the whole look on its background, online or last seen, statistics, you vs them,
+   badges and the friend buttons. Opens from the friends panel, the ranking and the room; Back returns there.
+   A game that starts in the room simply replaces this screen. Costs 1 read (2 from the room, the name is looked up). */
+const PROF={id:'',name:'',d:null,from:'',back:false,err:'',tok:0};
+const BADGES=[
+  ['🎮','Prva igra','1 igra',s=>s.g>=1],['🏆','Prva pobjeda','1 pobjeda',s=>s.w>=1],['🔟','Stalni igrač','10 igara',s=>s.g>=10],
+  ['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💶','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],
+  ['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['💯','Veteran','100 igara',s=>s.g>=100],
+  ['👑','Šampion','50 pobjeda',s=>s.w>=50],['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
+function profOpen(o){
+  if(!signedIn())return;
+  const from=!$('lbPanel').hidden?'lb':!$('frPanel').hidden?'fr':onScr('s-lobby')?'lobby':onScr('s-prof')?PROF.from:'start';
+  if(anyPanel()){Object.values(PANELS).forEach(([p,b])=>{$(p).hidden=true;$(b).setAttribute('aria-expanded','false')});document.body.style.overflow=''}
+  /* one history entry: the open panel's entry becomes the profile's, so the phone's Back returns to the list */
+  if(history.state&&history.state.frp)try{history.replaceState({prof:1},'')}catch(e){}
+  else if(!PROF.back)try{history.pushState({prof:1},'')}catch(e){}
+  Object.assign(PROF,{id:o.id||'',name:cleanName(o.name),d:{name:o.name,av:o.av,st:o.st},from,back:true,err:''});
+  show('s-prof','Profil');setMoney();profDraw();profLoad(o);
+}
+async function profLoad(o){
+  const tok=++PROF.tok,lower=cleanName(o.name).toLowerCase();
+  try{
+    if(o.id===ACCT.uid||(!o.id&&lower===ACCT.name.toLowerCase())){Object.assign(PROF,{id:ACCT.uid,d:{name:ACCT.name,st:ACCT.st,av:ACCT.av,sh:ACCT.sh}});profDraw();return}
+    if(o.id&&FR.users[o.id]&&FR.users[o.id].name){PROF.d=FR.users[o.id];profDraw();return}  /* a friend: already here, no read */
+    const {F,db}=await fbLoad();let id=o.id;
+    if(!id){const u=await F.getDoc(F.doc(db,'usernames',lower));id=u.exists()&&(u.data()||{}).uid;if(!id)throw 0}
+    const s=await F.getDoc(F.doc(db,'users',id));if(!s.exists())throw 0;
+    if(tok!==PROF.tok)return;PROF.id=id;PROF.d=s.data()||{};
+  }catch(e){if(tok!==PROF.tok)return;PROF.err='Podaci o igraču se nisu učitali. Provjeri internet pa ga otvori ponovno.'}
+  if(onScr('s-prof'))profDraw();
+}
+function profExit(){if(PROF.back&&history.state&&history.state.prof)try{history.back();return}catch(e){}PROF.back=false;profBack()}
+function profBack(){
+  if(PROF.from==='lobby'&&NET.on&&!NET.g){show('s-lobby','Soba');setMoney();netLobbyList();return}
+  home();if(PROF.from==='fr'||PROF.from==='lb')pOpen(PROF.from);
+}
+addEventListener('popstate',()=>{if(PROF.back){PROF.back=false;if(onScr('s-prof'))profBack()}});
+function profDraw(){
+  const box=$('profBox'),d=PROF.d||{},id=PROF.id,me=!!id&&id===ACCT.uid,av=avClean(d.av),sh=shClean(d.sh);
+  const st=d.st||{},S1={g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:sh.o.length},name=cleanName(d.name)||PROF.name||'Igrač';
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  box.innerHTML='';
+  const back=mkBtn('‹ Natrag','btn shback pfback');back.onclick=profExit;
+  /* the same layout as the start screen: their figure on their background with the user name above it, the board on the right */
+  const hero=el('div','hero pfhome'),hl=el('div','herol');
+  if(av){const bg=SHX.bg(av);if(bg){const g=el('div','herobg');g.setAttribute('aria-hidden','true');g.innerHTML=bg;hl.append(g);hl.classList.add('hasbg')}}
+  const on=!me&&isOnline(d),stt=me?'To si ti':d.seen?(on?'Aktivan sad':'Zadnji put '+ago(tsMs(d.seen))):'';
+  hl.append(el('h1','pfname',name));if(stt)hl.append(el('span','pfst'+(on?' on':''),stt));
+  const row=el('div','avrow'),fig=el('div','meav');fig.innerHTML=av?avatarSVG(av,{nobg:1}):'';row.append(fig);hl.append(row);
+  const board=el('div','board');drawTrack(board,4,1,{amount:6000});hero.append(hl,board);
+  /* buttons: add / request sent / accept / invite / remove */
+  const acts=el('div','pfacts');
+  if(id&&!me){
+    const fr=FR.list.includes(id),out=FR.out.find(r=>r.to===id),inc=FR.inc.find(r=>r.from===id),inRoom=NET.on&&NET.roster.some(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(fr){
+      if(on&&!inRoom){const b=mkBtn('Pozovi u igru','btn pri');b.onclick=()=>{PROF.back=false;inviteFriend(id,b)};acts.append(b)}
+      else acts.append(el('p','pfnote',inRoom?'Prijatelji ste. Sad je s tobom u sobi.':'Prijatelji ste. Pozvati ga možeš kad je aktivan.'));
+      const rm=mkBtn('Ukloni prijatelja','pfrm');
+      rm.onclick=()=>{if(rm.dataset.k!=='1'){rm.dataset.k='1';rm.textContent='Sigurno ukloniti? Dodirni opet';setTimeout(()=>{if(rm.isConnected){rm.dataset.k='';rm.textContent='Ukloni prijatelja'}},3000);return}removeFriend(id);rm.disabled=true;rm.textContent='Uklonjen'};
+      acts.append(rm);
+    }else if(inc){const a=mkBtn('Prihvati zahtjev','btn pri'),n=mkBtn('Odbij','btn');a.onclick=()=>{a.disabled=true;acceptReq(inc)};n.onclick=()=>{n.disabled=true;FB.F.deleteDoc(FB.F.doc(FB.db,'requests',inc.id)).catch(()=>{})};
+      acts.append(el('p','pfnote',name+' te želi dodati za prijatelja.'),a,n)}
+    else if(out){const b=mkBtn('Zahtjev poslan','btn');b.disabled=true;const c=mkBtn('Odustani','pfrm');c.onclick=()=>{c.disabled=true;FB.F.deleteDoc(FB.F.doc(FB.db,'requests',out.id)).catch(()=>{})};acts.append(b,c)}
+    else{const b=mkBtn('+ Dodaj za prijatelja','btn pri');b.onclick=()=>{b.textContent='Šaljem…';sendReq(id,name,b)};acts.append(b)}
+  }
+  /* statistics */
+  const pct=S1.g?Math.round(100*S1.w/S1.g):0,tiles=el('div','pftiles');
+  [['Igre',fmt(S1.g)],['Pobjede',fmt(S1.w),S1.g?pct+' %':''],['Najveći dobitak',eur(S1.b)],['Ukupno osvojeno',eur(S1.e)]].forEach(([l,v,x])=>{
+    const t=el('div','pftile');t.append(el('span','',l),el('b','',v));if(x)t.querySelector('b').append(el('small','',x));tiles.append(t)});
+  const parts=[acts,el('h3','pfh','Statistika'),tiles];
+  if(!S1.g)parts.push(el('p','pfnote',(me?'Još nisi':'Još nije')+' odigrao nijednu igru dok je prijavljen.'));
+  /* you vs them: the better number is green */
+  if(id&&!me&&S1.g){
+    const m=ACCT.st||{},M={g:m.g||0,w:m.w||0,b:m.b||0,e:m.e||0},mp=M.g?Math.round(100*M.w/M.g):0;
+    const tb=el('table','pfcmp'),hr=el('tr');hr.append(el('th'),el('th','','Ti'),el('th','',name));tb.append(hr);
+    [['Igre',M.g,S1.g,fmt],['Pobjede',M.w,S1.w,fmt],['Postotak pobjeda',mp,pct,v=>v+' %'],['Najveći dobitak',M.b,S1.b,eur],['Ukupno osvojeno',M.e,S1.e,eur]].forEach(([l,a,b,f])=>{
+      const r=el('tr');r.append(el('th','',l),el('td',a>b?'w':'',f(a)),el('td',b>a?'w':'',f(b)));tb.append(r)});
+    parts.push(el('h3','pfh','Ti i '+name),tb);
+  }
+  /* badges: the earned ones first, the others grey with what is needed */
+  const got=BADGES.filter(b=>b[3](S1)),bx=el('div','pfbad');
+  got.concat(BADGES.filter(b=>!b[3](S1))).forEach(b=>{const yes=got.includes(b),c=el('div','pfb '+(yes?'yes':'no'));c.append(el('i','',b[0]),el('b','',b[1]),el('span','',b[2].replace(/ €/g,' €')));bx.append(c)});
+  parts.push(el('h3','pfh',`Značke ${got.length}/${BADGES.length}`),bx);
+  if(PROF.err)parts.push(el('p','pfnote bad',PROF.err));
+  const card=el('div','setup pfsetup');card.append(...parts);  /* where the start screen has Igraj online / offline */
+  box.append(back,hero,card);
 }
 
 /* invites: inviting makes a room (or uses the one you host) and leaves a note for the friend */
@@ -3556,7 +3679,7 @@ function lobbyFriends(){
   const inRoom=new Set(NET.roster.map(p=>p.name.toLowerCase()));
   FR.list.map(id=>({id,u:FR.users[id]||{}})).sort((a,b)=>isOnline(b.u)-isOnline(a.u)).forEach(({id,u})=>{
     const on=isOnline(u),here=inRoom.has(String(u.name||'').toLowerCase());
-    frRow(ul,cleanName(u.name)||'…',here?'u sobi':on?'online':ago(tsMs(u.seen)),on||here,here?[]:[['Pozovi',b=>inviteFriend(id,b),true]],u.av);
+    frRow(ul,cleanName(u.name)||'…',here?'u sobi':on?'online':ago(tsMs(u.seen)),on||here,here?[]:[['Pozovi',b=>inviteFriend(id,b),true]],u.av,()=>profOpen({id,name:u.name,av:u.av}));
   });
 }
 const INV_DONE=new Set();  /* invites already answered here, so a late copy from the server does not show again */
