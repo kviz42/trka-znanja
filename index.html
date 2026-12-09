@@ -454,7 +454,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">6564d746bb</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">59673c8a8f</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2529,8 +2529,12 @@ function acctStop(){UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[]}
 function acctLive(){
   acctStop();
   const {F,db}=FB,uid=ACCT.uid;
-  const seen=()=>{if(document.visibilityState==='visible')F.updateDoc(F.doc(db,'users',uid),{seen:F.serverTimestamp()}).catch(()=>{})};
-  seen();const t=setInterval(seen,60000);document.addEventListener('visibilitychange',seen);
+  /* „online” costs a write here and a read for every friend watching, so it is written every 4 min (ONLINE_MS is 5)
+     and on coming back to the game, but not again if the last write is under a minute old */
+  let seenAt=0;
+  const seen=()=>{if(document.visibilityState!=='visible'||Date.now()-seenAt<60000)return;seenAt=Date.now();
+    F.updateDoc(F.doc(db,'users',uid),{seen:F.serverTimestamp()}).catch(()=>{seenAt=0})};
+  seen();const t=setInterval(()=>{if(Date.now()-seenAt>=SEEN_MS-5000)seen()},30000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
   UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby'))setPts('Rekord',myBest())}},err));
@@ -2546,15 +2550,20 @@ function acctLive(){
   const inv=F.collection(db,'users',uid,'invites');
   UNSUB.push(F.onSnapshot(inv,s=>s.docChanges().forEach(c=>{if(c.type==='added')gotInvite(c.doc)}),err));
   /* phones (iPhones most) let the database link fall asleep in the background or with the screen off, and invites
-     then never arrive: on return the link is woken, and while the game is visible the server is asked every 30 s */
-  const invPoll=()=>{if(document.visibilityState==='visible')F.getDocsFromServer(inv).then(s=>s.docs.forEach(gotInvite)).catch(()=>{})};
+     then never arrive: on return the link is woken, and while the game is visible the server is asked again –
+     every 45 s while a friend is online (only they can invite), otherwise every 3 min (each ask is a paid read) */
+  let pollAt=0;
+  const invPoll=()=>{if(document.visibilityState!=='visible')return;pollAt=Date.now();
+    F.getDocsFromServer(inv).then(s=>s.docs.forEach(gotInvite)).catch(()=>{})};
+  const invTick=()=>{const on=FR.list.some(id=>isOnline(FR.users[id]));
+    if(Date.now()-pollAt>=(on?45000:180000))invPoll()};
   let hidAt=0;
   const wake=()=>{
     if(document.visibilityState!=='visible'){hidAt=Date.now();return}
     if(hidAt&&Date.now()-hidAt>3000)F.disableNetwork(db).then(()=>F.enableNetwork(db)).catch(()=>{});
     hidAt=0;invPoll();
   };
-  const t2=setInterval(invPoll,30000);
+  const t2=setInterval(invTick,15000);
   document.addEventListener('visibilitychange',wake);addEventListener('online',invPoll);addEventListener('pageshow',invPoll);
   UNSUB.push(()=>{clearInterval(t2);document.removeEventListener('visibilitychange',wake);removeEventListener('online',invPoll);removeEventListener('pageshow',invPoll)});
 }
@@ -2565,7 +2574,7 @@ $('acctOut').onclick=async()=>{
 };
 
 /* friends on the start screen */
-const ONLINE_MS=150000;
+const SEEN_MS=240000,ONLINE_MS=300000;   /* „online” is written every 4 min and counts for 5 */
 const tsMs=t=>t&&t.toMillis?t.toMillis():0;
 function ago(ms){
   if(!ms)return 'još nije bio u igri';
@@ -2665,7 +2674,7 @@ async function lbFetch(k){
 }
 document.querySelectorAll('.lbt').forEach(b=>b.onclick=()=>{
   LB.s=b.dataset.s;lbSave();
-  if(LB.s==='gl'){const c=LB.gl[LB.k];if(c&&Date.now()-c.at>30000)c.at=0;LB.errAt=0}  /* tapping the globe refreshes a list older than 30 s */
+  if(LB.s==='gl'){const c=LB.gl[LB.k];if(c&&Date.now()-c.at>120000)c.at=0;LB.errAt=0}  /* tapping the globe refreshes a list older than 2 min (30+ reads each time) */
   lbDraw();
 });
 $('lbHead').querySelectorAll('th[data-k]').forEach(t=>t.querySelector('button').onclick=()=>{LB.k=t.dataset.k;lbSave();lbDraw()});
