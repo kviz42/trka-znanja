@@ -135,6 +135,20 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .hn[aria-pressed=true]{border-color:var(--hunt);background:#1b2633}
 .hn[aria-pressed=true] .hav{box-shadow:0 0 0 2px var(--hunt)}
 .setup{margin:20px 0 0;padding:14px;border-radius:18px;border:2px solid var(--edge);background:var(--card);display:grid;gap:10px}
+.pb{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border-radius:14px;border:2px solid var(--edge);background:var(--bg2);color:var(--ink);text-align:left;font:800 24px/1.05 "Barlow Condensed",sans-serif;cursor:pointer}
+.pb svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--me);stroke-width:2;stroke-linecap:round}
+.pb small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:var(--mute)}
+.pb .ch{margin-left:auto;width:20px;height:20px;stroke:var(--mute);transition:transform .2s}
+.pb.op{border-color:var(--me);background:var(--me);color:var(--meInk);border-radius:14px 14px 0 0}
+.pb.op small{color:#3b4a08}.pb.op svg{stroke:var(--meInk)}.pb.op .ch{transform:rotate(180deg)}
+.acc{display:grid;gap:8px;margin-top:-10px;border:2px solid var(--me);border-top:0;border-radius:0 0 14px 14px;padding:12px 12px 8px;background:var(--bg);animation:drop .22s ease-out}
+.acc[hidden],.acc .hint{display:none}
+.accg{display:grid;gap:8px}
+.acc .rl{font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 -2px}
+.acc .go{margin:8px 0 0}
+.acc .hunters{gap:6px}.acc .hn{padding:6px 3px 8px}.acc .hn b{font-size:clamp(14px,4vw,19px);overflow-wrap:normal}.acc .hn em{font-size:11px}
+.acc .up{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:6px;cursor:pointer}
+.fl{margin-left:6px;font:800 15px/1 "Barlow Condensed",sans-serif;color:#ffb547;white-space:nowrap}.fl[hidden]{display:none}
 .setup .sl{font:800 22px/1 "Barlow Condensed",sans-serif;margin:6px 0 -2px;color:var(--ink)}.setup .sl:first-child{margin-top:0}
 .setup .hint{margin:0;font-size:14px}.setup .names,.setup .netbox{margin-top:0}
 .setup .go{margin:6px 0 0}.setup .netbox .go{margin:0}
@@ -360,7 +374,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 <div class="app">
   <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b style="left:12%"></b><b style="left:38%"></b><b style="left:64%"></b><b style="left:90%"></b></div>
   <header class="top">
-    <div class="brand"><span class="kv">KVIZ:</span> <span class="tz">Trka <b>znanja</b></span><button class="metag" id="meTag" hidden aria-label="Moj račun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span id="meName"></span></button></div>
+    <div class="brand"><span class="kv">KVIZ:</span> <span class="tz">Trka <b>znanja</b></span><button class="metag" id="meTag" hidden aria-label="Moj račun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span id="meName"></span><span class="fl" id="streak" hidden></span></button></div>
     <div class="phase" id="phase">Postavke igre</div>
     <div class="sp"></div>
     <span class="net" id="netDot" hidden></span>
@@ -379,32 +393,35 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
         <div class="board" id="demoTrack"></div>
       </div>
       <div class="setup">
-        <h2 class="sl">Tko igra</h2>
-        <div class="seg whoseg" id="whoSeg"></div>
-        <div class="subwho" id="oneBox">
-          <span class="lbl" id="cntLbl">Koliko igrača?</span>
-          <div class="seg cnt" id="cntSeg" role="group" aria-labelledby="cntLbl"></div>
-          <div class="names" id="names"></div>
-          <p class="hint" id="oneHint">Igrači igraju jedan za drugim na istom mobitelu, a u finalu odgovaraju zajedno.</p>
-        </div>
-        <div class="netbox" id="netBox" hidden>
-          <input type="text" id="netName" maxlength="16" placeholder="Tvoje ime" aria-label="Tvoje ime" autocomplete="off">
-          <p class="hint">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra 2 do 4 igrača. Svi trebaju internet, a mreže mogu biti različite.</p>
-        </div>
-        <h2 class="sl">Odgovori</h2>
-        <div class="seg" id="modeSeg">
-          <button data-m="mc">Ponuđeni</button>
-          <button data-m="open">Upiši ili izgovori</button>
-        </div>
-        <p class="hint" id="modeHint"></p>
-        <h2 class="sl">Lovac</h2>
-        <div class="hunters" id="hunters"></div>
-        <p class="hint" id="huntTag"></p>
-        <button class="go" id="startBtn" disabled>Učitavam pitanja…</button>
-        <div class="netbox" id="netGo" hidden>
-          <button class="go" id="mkRoom">Napravi sobu</button>
-          <form class="openf" id="joinForm" autocomplete="off"><input type="text" id="joinCode" maxlength="5" placeholder="Kod sobe" aria-label="Kod sobe" autocapitalize="characters" spellcheck="false"><button class="btn pri" type="submit">Uđi u sobu</button></form>
-          <p class="fb no" id="netFb" aria-live="polite"></p>
+        <button class="pb" id="pbNet" data-k="net" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>Svatko na svom mobitelu, 2–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="pb" id="pbOne" data-k="one" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="acc" id="acc" hidden>
+          <div class="seg whoseg" id="whoSeg" hidden></div>
+          <div class="accg" id="oneBox">
+            <span class="rl" id="cntLbl">Igrači</span>
+            <div class="seg cnt" id="cntSeg" role="group" aria-labelledby="cntLbl"></div>
+            <div class="names" id="names"></div>
+            <p class="hint" id="oneHint" hidden></p>
+          </div>
+          <div class="netbox" id="netBox" hidden>
+            <input type="text" id="netName" maxlength="16" placeholder="Tvoje ime" aria-label="Tvoje ime" autocomplete="off">
+          </div>
+          <span class="rl">Odgovori</span>
+          <div class="seg" id="modeSeg">
+            <button data-m="mc">Ponuđeni</button>
+            <button data-m="open">Upiši ili izgovori</button>
+          </div>
+          <p class="hint" id="modeHint" hidden></p>
+          <span class="rl">Lovac</span>
+          <div class="hunters" id="hunters"></div>
+          <p class="hint" id="huntTag" hidden></p>
+          <button class="go" id="startBtn" disabled>Učitavam pitanja…</button>
+          <div class="netbox" id="netGo" hidden>
+            <button class="go" id="mkRoom">Napravi sobu</button>
+            <form class="openf" id="joinForm" autocomplete="off"><input type="text" id="joinCode" maxlength="5" placeholder="Kod sobe" aria-label="Kod sobe" autocapitalize="characters" spellcheck="false"><button class="btn pri" type="submit">Uđi u sobu</button></form>
+            <p class="fb no" id="netFb" aria-live="polite"></p>
+          </div>
+          <button type="button" class="up" id="accHow">Kako se igra ›</button>
         </div>
       </div>
       <nav class="homebar" aria-label="Još"><button class="hbtn" id="shareBtn" hidden aria-expanded="false" aria-controls="shareBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli igru</button><button class="hbtn" id="statsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Statistika</button><button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="howList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6"/></svg>Kako se igra</button></nav>
@@ -427,7 +444,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">d346a53cb5</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">9cdf0086c0</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1260,7 +1277,8 @@ const P=()=>T.players[T.idx];
 const many=()=>T.players.length>1;
 const V=(pl,sg)=>many()&&!T.rescue?pl:sg;
 
-/* start screen */
+/* start screen; ACC = which big button is open (none at first) */
+let ACC=null;
 function drawSetup(){
   const net=S.where==='net';
   /* two big choices; "on one phone" opens the player count below it */
@@ -1271,7 +1289,12 @@ function drawSetup(){
   $('whoSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.where=b.dataset.k;saveSet();drawSetup()});
   $('cntSeg').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===S.n}">${n===1?'Sam':n}</button>`).join('');
   $('cntSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;saveSet();drawSetup()});
-  $('oneBox').hidden=net;$('names').hidden=$('oneHint').hidden=S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
+  $('oneBox').hidden=net;$('names').hidden=S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
+  /* two big buttons; the one tapped opens the options (accordion) right under itself */
+  const accEl=$('acc');accEl.hidden=!ACC;
+  ['pbNet','pbOne'].forEach(id=>{const b=$(id),o=ACC===b.dataset.k;b.classList.toggle('op',o);b.setAttribute('aria-expanded',o);
+    b.onclick=()=>{ACC=ACC===b.dataset.k?null:b.dataset.k;if(ACC){S.where=ACC;saveSet()}drawSetup();if(ACC)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),30)}});
+  if(ACC)$(ACC==='net'?'pbNet':'pbOne').after(accEl);
   const nn=$('netName'),acc=ACCT_OK&&signedIn();nn.readOnly=acc;nn.hidden=acc;  /* signed in: the name is in the header */
   if(acc){S.me=ACCT.name;nn.value=ACCT.name}else if(document.activeElement!==nn)nn.value=S.me||'';
   nn.oninput=()=>{if(!nn.readOnly){S.me=nn.value;saveSet()}};
@@ -1289,7 +1312,7 @@ function drawHunters(){
   const H=HUNTERS.find(h=>h.id===sel)||HUNTERS[0];$('huntTag').textContent=`${H.name}: ${H.tag}`;
   document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
 }
-function home(){clearTimers();show('s-start','Postavke igre');setPts('Rekord',myBest());drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})}
+function home(){clearTimers();show('s-start','Postavke igre');setPts('Rekord',myBest());drawStreak();drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})}
 
 /* team flow */
 function newGame(){
@@ -1555,7 +1578,15 @@ const FORGETS=(()=>{if(!/^https?:$/.test(location.protocol)&&location.protocol!=
   try{localStorage.setItem('tz-t','1');localStorage.removeItem('tz-t');return false}catch(e){return true}})();
 let STATS=(()=>{try{const a=JSON.parse(localStorage.getItem('tz-stats')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})();
 const loadStats=()=>STATS;
-function saveStats(r){STATS=STATS.concat([r]).slice(-STATS_MAX);saveLS('tz-stats',JSON.stringify(STATS))}
+function saveStats(r){STATS=STATS.concat([r]).slice(-STATS_MAX);saveLS('tz-stats',JSON.stringify(STATS));drawStreak()}
+/* days in a row with at least one finished game (today, or up to yesterday if not played yet today) */
+function streak(){
+  const days=new Set(STATS.map(r=>new Date(r.t).toDateString())),d=new Date();
+  if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);
+  let n=0;while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function drawStreak(){const n=streak(),e=$('streak');e.hidden=!n;e.textContent='🔥'+n;e.title=n+' '+(n%10===1&&n%100!==11?'dan':'dana')+' zaredom'}
 let unsent=0;
 const pc=(a,b)=>b?Math.round(100*a/b)+' %':'–';
 const avg=(a,b,d)=>b?(a/b).toFixed(d==null?1:d).replace('.',','):'–';
@@ -1597,6 +1628,7 @@ function showStats(){
 }
 const statsText=()=>{const a=loadStats();return `Trka znanja, statistika (${igara(a.length)})\n`+JSON.stringify(a)};
 $('statsBtn').onclick=showStats;
+$('accHow').onclick=()=>{if($('howList').hidden)$('howBtn').click();else $('howList').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('howBtn').onclick=()=>{const l=$('howList'),open=l.hidden;l.hidden=!open;$('howBtn').setAttribute('aria-expanded',open);
   if(open){if(!$('shareBox').hidden)$('shareBtn').click();setTimeout(()=>l.scrollIntoView({block:'nearest',behavior:'smooth'}),50)}};
 $('statsBack').onclick=home;
@@ -2714,7 +2746,7 @@ $('mute').onclick=()=>{muted=!muted;saveLS('tz-mute',muted?'1':'0');muteDraw()};
 muteDraw();
 
 /* an invite link (…#soba=ABCDE) opens the join form with the code filled in */
-{const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>$('netGo').scrollIntoView({block:'center'}),400)}}
+{const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';ACC='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>$('netGo').scrollIntoView({block:'center'}),400)}}
 if(ACCT_OK&&!signedIn())authShow();else home();
 acctStart();
 
