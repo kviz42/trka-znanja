@@ -2,11 +2,11 @@
    The page is fetched from the network first, so a new version arrives as soon as there is a connection,
    and the saved copy is used offline. Icons, fonts and the Firebase library (www.gstatic.com) are served from the saved copy first.
    VERSION is stamped by tools/bundle.py, so every build replaces the old saved copy. */
-const VERSION = '59673c8a8f';
+const VERSION = '709742fffc';
 const CACHE = 'trka-znanja-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
+const FONT_HOSTS = ['www.gstatic.com'];   /* the Firebase library; the fonts are the game's own files (fonts/) */
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
