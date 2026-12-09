@@ -216,6 +216,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 .btn:disabled{opacity:.5;cursor:default}
 .mic{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .mic[aria-pressed=true]{border-color:var(--bad);color:var(--bad);background:rgba(255,80,80,.12)}
+.mic.on[aria-pressed=true]{border-color:var(--me);color:var(--me);background:rgba(80,220,140,.14)}
 .fb{min-height:1.5em;margin:12px 0 0;font-weight:700}
 .fb.ok{color:var(--me)}.fb.no{color:var(--bad)}
 .chs{font:700 20px/1.3 Barlow,sans-serif;margin:0;padding:12px 14px;border-radius:12px;background:var(--bg2);border:2px solid var(--edge);color:var(--mute)}
@@ -453,7 +454,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">d293c07a6c</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">6564d746bb</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1093,12 +1094,17 @@ const UNIT=/^(c|km|m|cm|mm|kg|g|l|h|min|s)?$/;
 const NUMW={nula:0,jedan:1,jedna:1,jedno:1,dva:2,dvije:2,tri:3,cetiri:4,pet:5,sest:6,sedam:7,osam:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,petnaest:15,sesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20};
 const numw=n=>n.split(' ').map(t=>t in NUMW?NUMW[t]:t).join(' ');
 const PERSON=/(^|\s)(tko|čiji|čija|čije)\s/i;
+/* everyday names of countries whose answer is the long official one („Kina” for „Narodna Republika Kina”) */
+const ALIAS={'narodna republika kina':['kina'],'republika kina':['tajvan'],'sjedinjene americke drzave':['sad','amerika','sjedinjene drzave'],
+  'demokratska republika kongo':['dr kongo','kongo kinshasa'],'republika kongo':['kongo brazzaville'],'juznoafricka republika':['jar','juzna afrika'],
+  'ujedinjeni arapski emirati':['uae','emirati','arapski emirati'],'ujedinjeno kraljevstvo':['velika britanija','britanija','uk'],
+  'ujedinjenog kraljevstva':['velike britanije','britanije'],'dominikanska republika':['dominikana']};
 function forms(ans){
   const a=String(ans).replace(/[„”"]/g,''),parts=[a,a.replace(/\([^)]*\)/g,' ')];
   (a.match(/\(([^)]+)\)/g)||[]).forEach(x=>parts.push(x.slice(1,-1)));
   if(/^[^:]{4,}:\s/.test(a))parts.push(a.split(':')[0]);  /* „Gospodar prstenova: Prstenova družina” → „Gospodar prstenova” */
   const v=new Set();
-  for(const p of parts){const n=norm(p).replace(PREP,'');if(n){v.add(n);v.add(n.replace(/ (zupanija|jezik)$/,''))}}
+  for(const p of parts){const n=norm(p).replace(PREP,'');if(n){v.add(n);v.add(n.replace(/ (zupanija|jezik)$/,''));(ALIAS[n]||[]).forEach(x=>v.add(x))}}
   return [...v].filter(Boolean);
 }
 /* "w a mozart", "wa mozart", "wolfgang mozart" and "mozart" all match "wolfgang amadeus mozart" */
@@ -1179,6 +1185,9 @@ function isRight(txt,q){
   if(n.split(' ').some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)))return false;
   return d!==false||judge(n,q,person,ph)!==false||(person&&judge(n,q,person,loose)!==false);
 }
+/* words people say around a spoken answer („mislim da je …”, „… valjda”); only used to try one more reading */
+const FILL1=/^((mislim|da|je|to|odgovor|ovaj|ovo|pa|hm+|e+|m+|valjda|mozda|znaci|a|ja|bi|bio|bila|bilo)\s+)+/,FILL2=/(\s+(mislim|valjda|jel|je li|li|mozda))+$/;
+const unfill=s=>{const n=norm(s),t=n.replace(FILL1,'').replace(FILL2,'').trim();return t&&t!==n?t:''};
 function mkBtn(t,cls,type){const b=document.createElement('button');b.type=type||'button';b.className=cls;b.textContent=t;return b}
 function renderOpen(el,q,cb,who){
   head(el,q,who);
@@ -1192,39 +1201,60 @@ function renderOpen(el,q,cb,who){
   row.appendChild(pass);
   const fb=document.createElement('p');fb.className='fb';fb.setAttribute('aria-live','polite');
   el.append(f,row,fb);
-  let done=false,rec=null;
-  const finish=c=>{if(done)return;done=true;try{rec&&rec.abort()}catch(e){}[inp,send,pass,mic].forEach(x=>x&&(x.disabled=true));cb(c,fb)};
+  let done=false,rec=null,spoken=false;
+  const finish=c=>{if(done)return;done=true;try{rec&&rec.abort()}catch(e){}[inp,send,pass,mic].forEach(x=>x&&(x.disabled=true));
+    if(spoken&&c)inp.value=c[0];
+    cb(c,fb);
+    /* a spoken answer that was not accepted: show what the phone heard, so the player sees why */
+    if(spoken&&c&&/\bno\b/.test(fb.className)&&!/^„/.test(fb.textContent))fb.textContent='Čuo sam „'+c[0]+'”. '+fb.textContent};
   f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){inp.focus();return}finish([v])};
   pass.onclick=()=>finish(null);
   /* microphone: hold the button while speaking, let go to answer (a short tap also works: it listens
      until you stop talking). What is heard shows in the field; „dalje” passes. */
   if(mic){
-    let down=0,held=false,alts=null,live='',tries=0;
-    const idle=()=>{rec=null;if(mic.isConnected){mic.setAttribute('aria-pressed','false');mic.textContent='Drži i govori'}};
+    /* The phone stops listening at the first short pause. While the button is held it starts again at once,
+       and every heard part is kept (segs: one list of alternatives per part), so „Ivan … Gundulić” is one answer. */
+    let down=0,held=false,segs=[],cur='',empty=0;
+    const idle=()=>{rec=null;if(mic.isConnected){mic.setAttribute('aria-pressed','false');mic.classList.remove('on');mic.textContent='Drži i govori'}};
     const off=msg=>{micOff=true;if(mic.isConnected)mic.remove();fb.textContent=msg};
-    const answer=()=>{const a=alts||(live?[live]:null);if(!a){fb.className='fb';fb.textContent='Nisam te čuo. Drži gumb i govori.';return}
-      if(a.some(x=>norm(x)==='dalje'))finish(null);else finish(a)};
+    const heard=()=>segs.map(s=>s[0]).concat(cur?[cur]:[]).join(' ').trim();
+    const cands=()=>{const all=segs.concat(cur?[[cur]]:[]);if(!all.length)return null;
+      const pre=all.slice(0,-1).map(s=>s[0]).join(' ');
+      const out=[...new Set(all[all.length-1].map(x=>(pre+' '+x).trim()).filter(Boolean))];
+      out.slice().forEach(x=>{const y=unfill(x);if(y&&!out.includes(y))out.push(y)});   /* „mislim da je Zagreb” → „Zagreb” too */
+      return out.length?out:null};
+    const answer=()=>{const a=cands();if(!a){fb.className='fb';fb.textContent='Nisam te čuo. Drži gumb i govori.';return}
+      if(a.some(x=>norm(x)==='dalje'))finish(null);else{spoken=true;finish(a)}};
     const listen=()=>{
       try{
-        rec=new SR();rec.lang='hr-HR';rec.maxAlternatives=5;rec.interimResults=true;rec.continuous=false;
-        rec.onresult=e=>{const r=e.results[e.results.length-1];live=[...e.results].map(x=>x[0].transcript).join(' ').trim();inp.value=live;
-          if(r.isFinal){alts=[...r].map(a=>[...e.results].slice(0,-1).map(x=>x[0].transcript).concat(a.transcript).join(' ').trim());if(!held)answer()}};
-        rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){held=false;rec=null;off('Mikrofon ovdje nije dopušten. Upiši odgovor.')}};
-        rec.onend=()=>{if(done)return;
-          if(held&&!alts&&tries++<3){listen();return}   /* still holding and nothing heard yet: listen again */
+        const r=rec=new SR();r.lang='hr-HR';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;
+        let got=0,any=false;
+        r.onaudiostart=()=>{if(rec===r&&mic.isConnected&&!done){mic.classList.add('on');mic.textContent='Govori!';
+          if(!segs.length){try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}}}};
+        r.onresult=e=>{if(rec!==r)return;cur='';any=true;
+          for(let i=got;i<e.results.length;i++){const x=e.results[i];
+            if(x.isFinal){const alt=[...x].map(a=>a.transcript.trim()).filter(Boolean);if(alt.length)segs.push(alt);got=i+1}
+            else cur=(cur+' '+x[0].transcript).trim()}
+          inp.value=heard();
+          if(!held&&!cur&&segs.length)answer()};
+        r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){held=false;rec=null;off('Mikrofon ovdje nije dopušten. Upiši odgovor.')}};
+        r.onend=()=>{if(done||rec!==r)return;
+          if(cur){segs.push([cur]);cur=''}   /* ended before the last part was final: keep what was heard */
+          empty=any?0:empty+1;
+          if(held&&empty<4){listen();return}   /* still holding: listen on, so a pause does not cut the answer */
           idle();if(!held)answer()};
-        rec.start();mic.setAttribute('aria-pressed','true');mic.textContent='Slušam…';
+        r.start();mic.setAttribute('aria-pressed','true');if(!mic.classList.contains('on'))mic.textContent='Čekaj…';
       }catch(e){held=false;rec=null;off('Mikrofon ovdje nije dostupan. Upiši odgovor.')}
     };
     mic.onpointerdown=e=>{if(done)return;e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(x){}
       if(rec){try{rec.stop()}catch(x){}return}   /* second tap in tap mode: stop and answer */
-      down=performance.now();held=true;alts=null;live='';tries=0;fb.textContent='';listen()};
+      down=performance.now();held=true;segs=[];cur='';empty=0;fb.textContent='';listen()};
     const up=()=>{if(!held)return;held=false;
       if(performance.now()-down<350)return;   /* a short tap: keep listening until the speaker stops */
-      if(alts)answer();else if(rec){try{rec.stop()}catch(x){}}else answer()};
+      if(rec){try{rec.stop()}catch(x){}}else answer()};   /* stopping gives the last part, then it answers */
     mic.onpointerup=up;mic.onpointercancel=up;
     mic.oncontextmenu=e=>e.preventDefault();
-    mic.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!rec){e.preventDefault();held=false;alts=null;live='';listen()}};
+    mic.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!rec){e.preventDefault();held=false;segs=[];cur='';empty=0;listen()}};
   }
   inp.focus({preventScroll:true});
 }
