@@ -127,9 +127,10 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 /* chooser */
 .hunters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* hunter tiles: the square .hav is the avatar slot (a picture from HUNTERS[].img later, the running figure until then) */
-.hn{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;padding:8px 6px 10px;border-radius:14px;border:2px solid var(--edge);background:var(--card);min-width:0}
-.hav{width:100%;max-width:150px;aspect-ratio:1;border-radius:10px;background:radial-gradient(circle at 50% 35%,#1f3346,#0d141c 72%);display:grid;place-items:center;overflow:hidden}
-.hav svg{width:56%;height:64%;color:var(--hunt)}.hav img{width:100%;height:100%;object-fit:cover}
+.hn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center;padding:8px 6px 10px;border-radius:14px;border:2px solid var(--edge);background:var(--card);min-width:0}
+/* block + picture with its own square size: Safari drew the old grid + aspect-ratio box empty inside a button */
+.hav{display:block;flex:none;width:100%;max-width:150px;aspect-ratio:1;border-radius:10px;background:radial-gradient(circle at 50% 35%,#1f3346,#0d141c 72%);overflow:hidden;position:relative}
+.hav svg{position:absolute;left:22%;top:18%;width:56%;height:64%;color:var(--hunt)}.hav img{display:block;width:100%;height:auto}
 .hn b{font:800 clamp(17px,4.8vw,22px)/1 "Barlow Condensed",sans-serif;max-width:100%;overflow-wrap:anywhere}
 .hn em{font-style:normal;font-size:13px;font-weight:700;color:var(--hunt);line-height:1.15}
 .hn[aria-pressed=true]{border-color:var(--hunt);background:#1b2633}
@@ -452,7 +453,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">b279a479b4</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">def0dae889</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2432,7 +2433,20 @@ function acctLive(){
   UNSUB.push(()=>{Object.values(FR.watch).forEach(f=>f());FR.watch={};FR.users={};FR.list=[];FR.inc=[];FR.out=[]});
   UNSUB.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('to','==',uid)),s=>{FR.inc=s.docs.map(d=>Object.assign({id:d.id},d.data()));drawFriends()},err));
   UNSUB.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('from','==',uid)),s=>{FR.out=s.docs.map(d=>Object.assign({id:d.id},d.data()));drawFriends()},err));
-  UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'invites'),s=>s.docChanges().forEach(c=>{if(c.type==='added')gotInvite(c.doc)}),err));
+  const inv=F.collection(db,'users',uid,'invites');
+  UNSUB.push(F.onSnapshot(inv,s=>s.docChanges().forEach(c=>{if(c.type==='added')gotInvite(c.doc)}),err));
+  /* phones (iPhones most) let the database link fall asleep in the background or with the screen off, and invites
+     then never arrive: on return the link is woken, and while the game is visible the server is asked every 30 s */
+  const invPoll=()=>{if(document.visibilityState==='visible')F.getDocsFromServer(inv).then(s=>s.docs.forEach(gotInvite)).catch(()=>{})};
+  let hidAt=0;
+  const wake=()=>{
+    if(document.visibilityState!=='visible'){hidAt=Date.now();return}
+    if(hidAt&&Date.now()-hidAt>3000)F.disableNetwork(db).then(()=>F.enableNetwork(db)).catch(()=>{});
+    hidAt=0;invPoll();
+  };
+  const t2=setInterval(invPoll,30000);
+  document.addEventListener('visibilitychange',wake);addEventListener('online',invPoll);addEventListener('pageshow',invPoll);
+  UNSUB.push(()=>{clearInterval(t2);document.removeEventListener('visibilitychange',wake);removeEventListener('online',invPoll);removeEventListener('pageshow',invPoll)});
 }
 $('acctOut').onclick=async()=>{
   if(NET.on){netSend({t:NET.host?'close':'bye'});netClose(300)}
@@ -2665,7 +2679,9 @@ function lobbyFriends(){
     frRow(ul,cleanName(u.name)||'…',here?'u sobi':on?'online':ago(tsMs(u.seen)),on||here,here?[]:[['Pozovi',b=>inviteFriend(id,b),true]],u.av);
   });
 }
+const INV_DONE=new Set();  /* invites already answered here, so a late copy from the server does not show again */
 function gotInvite(d){
+  if(INV_DONE.has(d.ref.id)||INV&&INV.ref&&INV.ref.id===d.ref.id)return;
   const v=d.data()||{},at=tsMs(v.at)||Date.now();
   if(Date.now()-at>15*60000||!/^[A-Z]{5}$/.test(v.code||'')){FB.F.deleteDoc(d.ref).catch(()=>{});return}
   if(INV&&INV.ref.id!==d.ref.id)FB.F.deleteDoc(INV.ref).catch(()=>{});
@@ -2681,7 +2697,7 @@ function showInvite(){
   $('invHd').replaceChildren(avHead((FR.users[INV.from]||{}).av));$('invBox').hidden=false;beep(880,.08);later(()=>beep(1175,.12),120);
 }
 setInterval(()=>{if(INV&&$('invBox').hidden)showInvite()},3000);
-const dropInvite=()=>{const i=INV;INV=null;$('invBox').hidden=true;if(i)FB.F.deleteDoc(i.ref).catch(()=>{});return i};
+const dropInvite=()=>{const i=INV;INV=null;$('invBox').hidden=true;if(i&&i.ref)INV_DONE.add(i.ref.id);if(i)FB.F.deleteDoc(i.ref).catch(()=>{});return i};
 $('invYes').onclick=()=>{
   if(!INV)return;
   if(!Q.length){$('invText').textContent='Pitanja se još učitavaju, pričekaj trenutak pa prihvati.';return}
