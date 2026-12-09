@@ -551,7 +551,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">31f7bbf5a1</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">b7eeb4911b</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -752,6 +752,7 @@ const AV={
 let AV_N=0;
 function avatarSVG(a,opt){
   opt=opt||{};
+  if(typeof SHX!=='undefined'&&a&&a.komplet)a=SHX.suit(a);  /* a whole outfit worn as one thing */
   const P='av'+(++AV_N)+'-',z=a.s==='z',m=x=>512-x,SX=typeof SHX!=='undefined'?SHX:null;  /* SHX: bought things, avatari/stvari.js */
   const K=AV.KOZA[a.koza==null?1:a.koza|0]||AV.KOZA[1],H=AV.KOSA[a.bk|0]||AV.KOSA[1],B=AV.BRADA[a.bk|0]||H;
   const G=AV.GORE[a.bg!=null?a.bg|0:(AV.BOJA_GORE[a.gore]||0)]||AV.GORE[0];
@@ -1137,21 +1138,26 @@ const SHOP=[
    see it in the wardrobe, and the database rules (devOk) let only those accounts wear it */
 const DEV_NAMES=['vlady42'];
 const SHOP_DEV=[
-  ['dev-naoc','naocale','naoc','','Male ovalne sunčane',0,{k:'oval'}],
-  ['dev-majica','majice','gore','','Crna majica',0,{k:'tee',c:'#141417'}],
-  ['dev-kaput','jakne','jakna','','Dugi crni kaput',0,{k:'trench',c:'#141417'}],
-  ['dev-hlace','hlace','dolje','','Crne hlače s kopčama',0,{k:'tact',c:'#18181b'}],
-  ['dev-cizme','obuca','obuca','','Crne čizme s kopčama',0,{k:'combat',c:'#1a1a1d',sole:'#0b0b0c',top:1030}],
+  ['dev-komplet','kompleti','komplet','','Matrix odijelo',0,{k:'suit',parts:{gore:'dev-majica',dolje:'dev-hlace',obuca:'dev-cizme',jakna:'dev-kaput',naoc:'dev-naoc'}}],
+  /* its parts (part:1): drawn only inside the suit, never listed on their own */
+  ['dev-naoc','naocale','naoc','','Male ovalne sunčane',0,{k:'oval',part:1}],
+  ['dev-majica','majice','gore','','Crna majica',0,{k:'tee',c:'#141417',part:1}],
+  ['dev-kaput','jakne','jakna','','Dugi crni kaput',0,{k:'trench',c:'#141417',part:1}],
+  ['dev-hlace','hlace','dolje','','Crne hlače s kopčama',0,{k:'tact',c:'#18181b',part:1}],
+  ['dev-cizme','obuca','obuca','','Crne čizme s kopčama',0,{k:'combat',c:'#1a1a1d',sole:'#0b0b0c',top:1030,part:1}],
   ['dev-poz','pozadine','poz','','Zeleni kod',0,{k:'kod'}]
 ];
 SHOP.push(...SHOP_DEV);
 /* shop categories in order (Kravate only for men, Suknje i haljine only for women) */
-const SHOP_CATS=[['kape','Kape'],['naocale','Naočale'],['salovi','Šalovi'],['majice','Majice'],['jakne','Jakne'],['hlace','Hlače'],
+const SHOP_CATS=[['kompleti','Kompleti'],['kape','Kape'],['naocale','Naočale'],['salovi','Šalovi'],['majice','Majice'],['jakne','Jakne'],['hlace','Hlače'],
   ['suknje','Suknje i haljine'],['odijela','Odijela'],['obuca','Obuća'],['satovi','Satovi'],['nakit','Nakit'],['kravate','Kravate'],['torbe','Torbe'],['pozadine','Pozadine']];
 /* the free clothes everyone has (the old editor choices), shown in the wardrobe */
 const SHOP_FREE={gore:['majica','potkosulja','trenirka','dukserica'],dolje:['traperice','trenirka','kratke','radne'],obuca:['tenisice','japanke','cizme','cipele']};
 /* slots that can be left empty (taking the thing off) */
-const SHOP_OPT=['kapa','naoc','nakit','nau','sal','krav','jakna','sat','torba','poz'];
+const SHOP_OPT=['kapa','naoc','nakit','nau','sal','krav','jakna','sat','torba','poz','komplet'];
+/* a komplet (whole outfit, slot komplet, params parts:{slot:item}) is worn as one thing: with it only a hat, a watch and a background,
+   and putting on anything else takes the whole komplet off (the clothes underneath come back) */
+const SUIT_KEEP=['kapa','sat','poz'];
 
 const SHX=(()=>{
   const BY={};SHOP.forEach(r=>BY[r[0]]=r);
@@ -1548,8 +1554,20 @@ ${both(z?'M192,880 C194,960 196,1040 196,1130':'M186,880 C188,960 190,1040 190,1
   return {
     item, X, C,
     /* an item fits this slot and sex */
-    ok:(id,slot,s)=>{const r=BY[id];return !!r&&r[2]===slot&&(!r[3]||r[3]===s)},
+    ok:(id,slot,s)=>{const r=BY[id];return !!r&&!r[6].part&&r[2]===slot&&(!r[3]||r[3]===s)},  /* parts of a komplet are never worn on their own */
+    /* the komplet a part belongs to (a look saved with loose parts becomes that komplet) */
+    partOf:id=>{const r=BY[id];return r&&r[6].part?(SHOP.find(x=>x[2]==='komplet'&&Object.values(x[6].parts).includes(id))||[])[0]||'':''},
     full:a=>{const r=BY[a.gore];return !!r&&r[6].k==='dress'},
+    /* the look as drawn: a komplet replaces its slots and hides every extra except a hat and the background */
+    suit:a=>{const r=BY[a.komplet];if(!r||r[2]!=='komplet')return a;const o={};
+      Object.keys(a).forEach(k=>{if(k!=='komplet'&&!(SHOP_OPT.includes(k)&&!SUIT_KEEP.includes(k)))o[k]=a[k]});return Object.assign(o,r[6].parts)},
+    /* putting a thing on: a komplet clears the extras; anything but a hat or a background takes a komplet off */
+    wear:(a,r)=>{const o=Object.assign({},a);
+      if(r[2]==='komplet')SHOP_OPT.forEach(k=>{if(!SUIT_KEEP.includes(k))delete o[k]});
+      else if(o.komplet&&!SUIT_KEEP.includes(r[2]))delete o.komplet;
+      o[r[2]]=r[0];return o},
+    /* is this thing visible on the figure (the clothes under a komplet are not) */
+    worn:(a,r)=>a[r[2]]===r[0]&&!(a.komplet&&r[2]!=='komplet'&&!SUIT_KEEP.includes(r[2])),
     poz:(a,z,P)=>draw(a,'poz',z,P),
     /* the background alone, to fill a whole area (start screen); bottom kept, top cut */
     bg:a=>{const r=BY[a.poz];if(!r||r[2]!=='poz')return '';const P='hb'+(++bgN)+'_';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 76 400 1144" preserveAspectRatio="xMidYMax slice">${draw(a,'poz',a.s==='z',P)}</svg>`},
@@ -3072,6 +3090,8 @@ function avClean(a){
     gore:SHX.ok(a.gore,'gore',s)?a.gore:one(a.gore,AV.GORE_L),dolje:SHX.ok(a.dolje,'dolje',s)?a.dolje:one(a.dolje,AV.DOLJE_L),obuca:SHX.ok(a.obuca,'obuca',s)?a.obuca:one(a.obuca,AV.OBUCA_L)};
   Object.keys(r).forEach(k=>{if(r[k]===undefined)r[k]=d[k]});
   SHOP_OPT.forEach(k=>{if(SHX.ok(a[k],k,s))r[k]=a[k]});  /* bought extras: only known things of this sex (or for both) */
+  if(!r.komplet){const kp=Object.values(a).map(v=>SHX.partOf(v)).find(Boolean);if(kp&&SHX.ok(kp,'komplet',s))r.komplet=kp}  /* loose parts saved earlier: wear their komplet */
+  if(r.komplet)SHOP_OPT.forEach(k=>{if(k!=='komplet'&&!SUIT_KEEP.includes(k))delete r[k]});  /* with a komplet only a hat and a background */
   return r;
 }
 function avLocal(uid){try{return avClean(JSON.parse(localStorage.getItem('tz-av:'+uid)||'null'))}catch(e){return null}}
@@ -3121,6 +3141,7 @@ function shCrop(r,s){
   const k=r[2],z=s==='z',d=r[6]||{};
   if(['kapa','naoc','nau','nakit'].includes(k))return {head:1};
   if(k==='poz')return {};
+  if(k==='komplet')return {vb:'86 150 340 1060'};
   return {vb:{sal:'146 300 220 270',krav:'176 340 160 250',sat:z?'109 650 100 110':'93 652 100 110',torba:'86 320 360 560',
     gore:d.k==='dress'?'96 330 320 880':'110 340 292 400',jakna:d.k==='trench'?'76 330 360 800':d.k==='coat'?'96 330 320 620':'96 330 320 420',dolje:'120 690 272 530',obuca:'110 1000 292 220'}[k]};
 }
@@ -3129,7 +3150,7 @@ const isDev=()=>signedIn()&&DEV_NAMES.includes(String(ACCT.name).toLowerCase());
 const DEV_IDS=new Set(SHOP_DEV.map(r=>r[0]));
 function shRows(mode,cat,s){
   const own=myShop().o;
-  let rows=SHOP.filter(r=>r[1]===cat&&(!r[3]||r[3]===s)&&(DEV_IDS.has(r[0])?mode==='ward'&&isDev():(mode==='shop'||own.includes(r[0]))));
+  let rows=SHOP.filter(r=>r[1]===cat&&(!r[3]||r[3]===s)&&!r[6].part&&(DEV_IDS.has(r[0])?mode==='ward'&&isDev():(mode==='shop'||own.includes(r[0]))));  /* parts of a komplet are not listed */
   if(mode==='ward'){const slot={majice:'gore',hlace:'dolje',obuca:'obuca'}[cat];
     if(slot){const v=freePick(slot);rows=[[v,cat,slot,'',AV.NAMES[slot][v],0,null]].concat(rows)}}
   return rows.sort((a,b)=>a[5]-b[5]);
@@ -3157,7 +3178,7 @@ function shopDraw(){
   const box=$('shopBox'),look=SHV.look,s=look.s,ward=SHV.mode==='ward',own=myShop().o,money=wallet();
   const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   const r=SHV.tr&&(SHX.item(SHV.tr)||shRows('ward',SHV.cat,s).find(x=>x[0]===SHV.tr))||null;
-  const on=Object.assign({},look);if(r&&!ward)on[r[2]]=r[0];
+  const on=r&&!ward?SHX.wear(look,r):Object.assign({},look);
   box.innerHTML='';
   const top=el('div','shtop'),back=mkBtn('‹ Natrag','btn shback');back.onclick=shopOut;
   top.append(back,el('h2','',ward?'Ormar':'Shop'));
@@ -3167,7 +3188,7 @@ function shopDraw(){
   if(bg){tr.classList.add('hasbg');tr.append(el('div','shbg',bg))}
   if(!r)info.append(el('span','shlbl',ward?'Tvoj ormar':'Shop'),el('p','shnote',ward?'Dodirni stvar da je obučeš ili skineš. Sve se odmah sprema.':'Dodirni stvar da je probaš na sebi. Kupuješ novcem osvojenim u kvizu.'));
   else{
-    const has=!r[5]||own.includes(r[0]),worn=look[r[2]]===r[0];
+    const has=!r[5]||own.includes(r[0]),worn=SHX.worn(look,r);
     info.append(el('span','shlbl',worn?'Na tebi':ward?'U ormaru':has?'Imaš u ormaru':'Probaš'));
     const h=el('h3');h.textContent=r[4];info.append(h);
     if(!ward&&!has){info.append(el('b','shpr',eur(r[5])));
@@ -3188,9 +3209,9 @@ function shopDraw(){
   /* things */
   const grid=el('div','shgrid');
   shRows(SHV.mode,SHV.cat,s).forEach(x=>{
-    const has=!x[5]||own.includes(x[0]),worn=look[x[2]]===x[0],poor=!has&&money<x[5];
+    const has=!x[5]||own.includes(x[0]),worn=SHX.worn(look,x),poor=!has&&money<x[5];
     const c=el('button','shcard'+(SHV.tr===x[0]?' sel':'')+(has&&!ward?' own':'')+(poor&&!ward?' poor':''));c.type='button';
-    const wear=Object.assign({},look,{[x[2]]:x[0]});  /* a background fills the whole little picture, the figure stands in front */
+    const wear=SHX.wear(look,x);  /* a background fills the whole little picture, the figure stands in front */
     c.append(el('span','shpic'+(x[2]==='poz'?' bgpic':''),x[2]==='poz'?`<span class="shbg">${SHX.bg(wear).replace('viewBox="56 76 400 1144"','viewBox="56 76 400 880"')}</span>${avatarSVG(wear,{nobg:1})}`:avatarSVG(wear,shCrop(x,s))));
     if(worn)c.append(el('span','shtag on','Na tebi'));else if(has&&!ward)c.append(el('span','shtag','Imaš'));else if(SHV.tr===x[0]&&!ward)c.append(el('span','shtag','Probaš'));
     const n=el('b');n.textContent=x[4];c.append(n);
@@ -3203,8 +3224,8 @@ function shopDraw(){
 }
 /* put a thing on (or take it off: only the extras, the top, trousers and shoes are always worn); saved at once */
 function shopWear(r,put){
-  const a=Object.assign({},SHV.look);
-  if(put)a[r[2]]=r[0];else if(SHOP_OPT.includes(r[2]))delete a[r[2]];else{shopDraw();return}
+  let a=Object.assign({},SHV.look);
+  if(put)a=SHX.wear(a,r);else if(SHOP_OPT.includes(r[2]))delete a[r[2]];else{shopDraw();return}
   const v=avClean(a);if(!v)return;
   SHV.look=v;ACCT.av=v;saveLS('tz-av:'+ACCT.uid,JSON.stringify(v));avPush(ACCT.uid,v);
   SHV.msg=put?'Obučeno i spremljeno.':'Skinuto.';SHV.mcls='ok';shopDraw();
@@ -3213,13 +3234,13 @@ function shopWear(r,put){
 async function shopBuy(r){
   if(SHV.busy||wallet()<r[5]||myShop().o.includes(r[0]))return;
   SHV.busy=true;shopDraw();
-  const sh={o:myShop().o.concat([r[0]]),s:myShop().s+r[5]},av=avClean(Object.assign({},SHV.look,{[r[2]]:r[0]}));
+  const sh={o:myShop().o.concat([r[0]]),s:myShop().s+r[5]},av=avClean(SHX.wear(SHV.look,r));
   try{
     const {F,db}=await fbLoad();
     await F.updateDoc(F.doc(db,'users',ACCT.uid),{sh,av});
     ACCT.sh=sh;ACCT.av=av;SHV.look=av;saveLS('tz-sh:'+ACCT.uid,JSON.stringify(sh));saveLS('tz-av:'+ACCT.uid,JSON.stringify(av));
     SHV.msg='Kupljeno! Sad je na tebi i u ormaru.';SHV.mcls='ok';beep(880,.08,'sine',.06);
-  }catch(e){SHV.msg='Kupnja nije uspjela. Provjeri internet i pokušaj ponovno.';SHV.mcls='bad'}
+  }catch(e){SHV.msg=e&&e.code==='permission-denied'?'Baza nije prihvatila kupnju. Pokušaj ponovno za minutu; ako opet ne prođe, javi nam.':'Kupnja nije uspjela. Provjeri internet i pokušaj ponovno.';SHV.mcls='bad'}  /* refused by the rules vs no connection */
   SHV.busy=false;SHV.conf=false;setMoney();shopDraw();
 }
 $('shopBtn').onclick=()=>{if(onScr('s-start')&&!NET.g)shopShow('shop')};
@@ -3313,7 +3334,9 @@ async function acctUser(u){
   if(!d||!d.name){ACCT={uid:u.uid,name:''};if(!NET.g)unameShow();return}
   acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));
   const sv=avClean(d.av);
-  if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv))}else if(ACCT.av)avPush(u.uid,ACCT.av);  /* a look saved only on the phone goes to the account */
+  const flat=x=>x&&typeof x==='object'?JSON.stringify(x,Object.keys(x).sort()):'';
+  if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv));if(flat(sv)!==flat(d.av))avPush(u.uid,sv)}  /* a look the game had to correct (e.g. loose komplet parts) is saved corrected, or the rules refuse every later write */
+  else if(ACCT.av)avPush(u.uid,ACCT.av);  /* a look saved only on the phone goes to the account */
   if(onScr('s-auth')||onScr('s-uname')||(!ACCT.av&&preGame()&&!onScr('s-avatar')&&!NET.g))avOrHome();else drawFriends();
   refOffer();
   acctLive();
