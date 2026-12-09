@@ -551,7 +551,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">34a6451e1f</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">7443a345bc</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1536,11 +1536,11 @@ ${palm(-70,1200,90,1)}${palm(600,1190,-80,.85)}<path d="M470,1180 L476,1060" str
       if(r()<.35)near+=`<path d="M${(x+w/2).toFixed(0)},${top.toFixed(0)} l0,-46" stroke="#3a4270" stroke-width="3"/><circle cx="${(x+w/2).toFixed(0)}" cy="${(top-46).toFixed(0)}" r="3.5" fill="#ff5a5a"/>`;
       else if(r()<.3)near+=`<rect x="${(x+10).toFixed(0)}" y="${(top-26).toFixed(0)}" width="${(w*.35).toFixed(0)}" height="26" fill="${c}"/>`;
       for(let yy=top+20;yy<1110;yy+=30)for(let xx=x+9;xx<x+w-14;xx+=18){const q=r();if(q<.42)win+=`<rect x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="9" height="13" rx="1" fill="${q<.06?'#8fe3ff':'#ffd666'}" opacity="${(.7+r()*.3).toFixed(2)}"/>`}x+=w+4}
-    [-90,150,380,610].forEach(x=>{lamps+=`<circle cx="${x}" cy="1112" r="60" fill="url(#${P}gl)"/><path d="M${x},1190 L${x},1112 q0,-12 12,-12" fill="none" stroke="#3b3f5c" stroke-width="5"/><circle cx="${x+14}" cy="1102" r="6" fill="#fff4c0"/>`});
+    [-90,150,380,610].forEach(x=>{lamps+=`<circle cx="${x+14}" cy="1010" r="70" fill="url(#${P}gl)"/><ellipse cx="${x+14}" cy="1100" rx="46" ry="9" fill="#ffd98a" opacity=".22"/><path d="M${x},1098 L${x},1010 q0,-12 14,-12" fill="none" stroke="#3b3f5c" stroke-width="5"/><circle cx="${x+14}" cy="1002" r="6" fill="#fff4c0"/>`});
     return `<defs>${lg(P+'gs',[[0,'#050818'],[.6,'#1a1a46'],[1,'#4a2f72']],76,1060)}<radialGradient id="${P}gl"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
 <radialGradient id="${P}gm"><stop offset="0" stop-color="#f6f1d0" stop-opacity=".35"/><stop offset="1" stop-color="#f6f1d0" stop-opacity="0"/></radialGradient></defs>
 <rect ${BW} fill="url(#${P}gs)"/>${st}<circle cx="460" cy="480" r="110" fill="url(#${P}gm)"/><circle cx="460" cy="480" r="40" fill="#f6f1d0"/><circle cx="478" cy="468" r="36" fill="#141640"/>
-<g fill="#161a33">${far}</g>${near}${win}<rect x="-144" y="1150" width="800" height="70" fill="#121424"/><path d="M-144,1186 L656,1186" stroke="#e8d27a" stroke-width="4" stroke-dasharray="34 30" opacity=".55"/>${lamps}`};
+<g fill="#161a33">${far}</g>${near}${win}<rect x="-144" y="1080" width="800" height="22" fill="#2a2c40"/><path d="M-144,1080 L656,1080" stroke="#4a4e6e" stroke-width="3"/><rect x="-144" y="1102" width="800" height="118" fill="#121424"/><path d="M-144,1102 L656,1102" stroke="#55597a" stroke-width="3"/><path d="M-144,1160 L656,1160" stroke="#e8d27a" stroke-width="4" stroke-dasharray="34 30" opacity=".55"/>${lamps}`};
 
   X.planine=(p,z,P)=>{const far=[[-150,690],[-80,560],[0,640],[90,500],[170,600],[260,450],[350,580],[440,480],[530,600],[600,520],[662,610]],
       mid=[[-150,820],[-60,700],[30,790],[130,660],[220,780],[310,690],[400,800],[500,680],[590,790],[662,720]];
@@ -1642,8 +1642,8 @@ ${both(z?'M192,880 C194,960 196,1040 196,1130':'M186,880 C188,960 190,1040 190,1
     /* inside the figure picture: the scene clipped to the figure's card, with a shadow under the feet */
     poz:(a,z,P)=>{const s=draw(a,'poz',z,P);return s?`<defs><clipPath id="${P}bc"><rect ${R}/></clipPath></defs><g clip-path="url(#${P}bc)">${s}</g><ellipse cx="256" cy="1196" rx="170" ry="26" fill="#000" opacity=".35"/>`:''},
     /* the background alone, to fill a whole area (start screen); bottom kept, top cut */
-    /* small=1: a wide little picture (shop thumbnails) shows the middle of the scene, not only the ground */
-    bg:(a,small)=>{const r=BY[a.poz];if(!r||r[2]!=='poz')return '';const P='hb'+(++bgN)+'_';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small?'-144 470 800 680':'-144 420 800 800'}" preserveAspectRatio="${small?'xMidYMid':'xMidYMax'} slice">${draw(a,'poz',a.s==='z',P)}</svg>`},  /* see backgrounds: the lower part of the wide canvas */
+    /* small=1: a wide little picture (shop thumbnails): the ground stays at the bottom under the figure's feet, above it as much of the scene as fits */
+    bg:(a,small)=>{const r=BY[a.poz];if(!r||r[2]!=='poz')return '';const P='hb'+(++bgN)+'_';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small?'-144 690 800 470':'-144 420 800 800'}" preserveAspectRatio="xMidYMax slice">${draw(a,'poz',a.s==='z',P)}</svg>`},  /* see backgrounds: the lower part of the wide canvas */
     back:(a,z,P)=>{const r=BY[a.torba];return r&&r[6].k==='pack'?`<g id="s-ruksak">${X.packBack(r[6])}</g>`:''},
     legs:z=>X.legs(z),
     dolje:(a,z,P)=>draw(a,'dolje',z,P),
