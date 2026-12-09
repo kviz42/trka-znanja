@@ -417,7 +417,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">893abf4204</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">9d68790e8e</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -564,7 +564,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
   <div class="inv" id="invBox" hidden role="alertdialog" aria-labelledby="invText"><p id="invText"></p><div><button class="btn pri" id="invYes">Uđi u igru</button><button class="btn" id="invNo">Ne sada</button></div></div>
   <div class="instw" id="instW" hidden role="dialog" aria-modal="true" aria-labelledby="instH"><div class="instc">
     <span class="chip" id="instChip">Pozivnica</span><h2 id="instH"></h2>
-    <div id="instA" hidden><p>Dodaj igru na mobitel i igraj je preko cijelog zaslona, kao pravu aplikaciju.</p><button class="go" id="instGo">Dodaj igru na mobitel</button><p class="sm">Mobitel će pitati „Instalirati?” – samo potvrdi.</p></div>
+    <div id="instA" hidden><p id="instAp">Dodaj igru na mobitel i igraj je preko cijelog zaslona, kao pravu aplikaciju.</p><button class="go" id="instGo">Dodaj igru na mobitel</button><p class="sm" id="instAs">Mobitel će pitati „Instalirati?” – samo potvrdi.</p></div>
     <div id="instI" hidden><p>Dodaj igru na početni zaslon u 3 koraka:</p><ol>
       <li><i>1</i><span>Dodirni <b>•••</b> dolje desno, pa <svg width="18" height="20" viewBox="0 0 20 22" fill="none" stroke="#5fb6ff" stroke-width="2" aria-hidden="true"><path d="M10 14V2M5 6l5-5 5 5M4 10H2v11h16V10h-2"/></svg> <b>Dijeli</b></span></li>
       <li><i>2</i><span>Odaberi <b>„Dodaj na početni zaslon”</b></span></li>
@@ -2719,10 +2719,12 @@ acctStart();
     const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
     if(ios){box.hidden=false;txt.innerHTML='<b>Igraj kao aplikacija:</b> u Safariju dodirni Dijeli, pa „Dodaj na početni zaslon”.'}
     let ask=null;
-    /* the big window: on phones, not when joining a room; after „Kasnije” it comes back in 7 days, or at once with a friend's link */
+    /* the big window: phones and computers (Chrome/Edge), not when joining a room; after „Kasnije” it comes back in 7 days, or at once with a friend's link */
     let ref='',later=0;try{ref=localStorage.getItem('tz-ref')||'';later=+localStorage.getItem('tz-inst-no')||0}catch(e){}
-    const W=$('instW'),mob=ios||/android/i.test(navigator.userAgent);
-    let wDone=!mob||!!$('joinCode').value||(!ref&&Date.now()-later<7*864e5);
+    const W=$('instW'),pc=!ios&&!/android|mobile/i.test(navigator.userAgent);
+    if(pc){$('instAp').textContent='Dodaj igru na računalo: dobit ćeš ikonu, a igra će se otvarati u svom prozoru, kao pravi program.';
+      $('instGo').textContent='Dodaj igru na računalo';$('instAs').textContent='Preglednik će pitati „Instalirati?” – samo potvrdi.'}
+    let wDone=!!$('joinCode').value||(!ref&&Date.now()-later<7*864e5);
     const wOpen=a=>{
       if(wDone||a&&!['s-auth','s-uname','s-start'].some(onScr))return;wDone=true;
       const h=$('instH');h.textContent='';
@@ -2734,7 +2736,7 @@ acctStart();
     $('instNo').onclick=()=>{saveLS('tz-inst-no',Date.now());wClose()};
     if(ios)wOpen(false);
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;box.hidden=false;btn.hidden=false;
-      txt.innerHTML='<b>Instaliraj igru na mobitel</b> i igraj je preko cijelog zaslona, i bez interneta.';wOpen(true)});
+      txt.innerHTML=pc?'<b>Instaliraj igru na računalo</b> i otvaraj je preko ikone, u svom prozoru.':'<b>Instaliraj igru na mobitel</b> i igraj je preko cijelog zaslona, i bez interneta.';wOpen(true)});
     btn.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice.catch(()=>{});ask=null;box.hidden=true};
     $('instGo').onclick=async()=>{wClose();await btn.onclick()};
     addEventListener('appinstalled',()=>{box.hidden=true;wClose()});
