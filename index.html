@@ -323,7 +323,7 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 .lb tr.no td{color:#7d7787;font-weight:400}.lb tr.no td.n{font-weight:600}
 .lb tr.gap td{color:var(--mute);text-align:left;padding:2px 3px}
 .lb col.c1{width:28px}.lb col.c3{width:60px}.lb col.c4,.lb col.c5{width:76px}
-@media (max-width:400px){table.lb{font-size:14px}.lb col.c1{width:24px}.lb col.c3{width:56px}.lb col.c4{width:58px}.lb col.c5{width:62px}.lb .cur{display:none}.lb .avh{width:30px;height:30px;margin-right:5px}}
+@media (max-width:400px){table.lb{font-size:14px}.lb col.c1{width:24px}.lb col.c3{width:56px}.lb col.c4{width:58px}.lb col.c5{width:62px}.lb .cur{display:none}}
 @media (max-width:350px){table.lb{font-size:13.5px}.lb th{font-size:11.5px}.lb col.c1{width:22px}.lb col.c3{width:54px}.lb col.c4{width:54px}.lb col.c5{width:58px}.lb .cur{display:none}}
 .lbtabs{display:flex;background:var(--bg);border:2px solid var(--edge);border-radius:14px;padding:4px;margin:2px 0 4px}
 .lbt{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:10px;background:none;color:var(--mute);font-weight:700;font-size:15px}
@@ -370,8 +370,8 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .rx.out{opacity:0;transform:translateX(30px);transition:.35s}
 @keyframes rxIn{from{opacity:0;transform:translateX(40px) scale(.9)}to{opacity:1;transform:none}}
 .team li>.avh{margin-right:-2px}.team li>.avh+b{margin-right:auto}.fr li>.avh+.who{flex:1}
-.fr li{gap:8px;padding-left:10px;padding-right:10px}.fr li>.avh{width:44px;height:44px;margin:0}.fr .acts .btn{padding:0 10px}
-.lb .avh{width:34px;height:34px;margin:-6px 6px -4px 0;border:0}
+.fr li{gap:8px;padding-left:10px;padding-right:10px}.fr li>.avh{width:58px;height:58px;margin:-6px 0}.fr .acts .btn{padding:0 10px}
+.lb .avh{width:40px;height:40px;margin:-9px 6px -9px 0;border:0}
 </style>
 <style>/* Trka znanja: avatar editor styles; game/index.html links this file and tools/bundle.py puts it inside the page. Uses the game CSS variables */
 /* editor */
@@ -551,7 +551,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">fe31137355</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">c4ec40664f</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
