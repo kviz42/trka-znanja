@@ -537,7 +537,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
         <div class="board" id="demoTrack"></div>
       </div>
       <div class="setup">
-        <button class="pb" id="pbNet" data-k="net" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>Svatko na svom mobitelu, 2–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="pb" id="pbNet" data-k="net" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>5 max: 4 igrača + lovac (osoba/AI)</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbOne" data-k="one" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbDn" data-k="dn" aria-expanded="false" aria-controls="dnAcc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 15l2 2 3.5-4"/></svg><span><span id="dnTitle">Dnevni izazov</span><small id="dnSub"></small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="acc dnacc" id="dnAcc" hidden>
@@ -596,7 +596,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">ccda30e698</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">45dd811a55</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2184,7 +2184,13 @@ function drawSetup(){
   const accEl=$('acc');accEl.hidden=!ACC;
   accEl.hidden=!ACC||ACC==='dn';$('dnAcc').hidden=ACC!=='dn';
   ['pbNet','pbOne','pbDn'].forEach(id=>{const b=$(id),o=ACC===b.dataset.k;b.classList.toggle('op',o);b.setAttribute('aria-expanded',o);
-    b.onclick=()=>{ACC=ACC===b.dataset.k?null:b.dataset.k;if(ACC&&ACC!=='dn'){S.where=ACC;saveSet()}drawSetup();if(ACC)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),30)}});
+    b.onclick=()=>{
+      /* closing makes the page much shorter: hold its height so the button stays under the finger, then glide to the top (user: "skoči") */
+      const closing=ACC===b.dataset.k&&scrollY>0;
+      if(closing)document.body.style.minHeight=document.documentElement.scrollHeight+'px';
+      ACC=ACC===b.dataset.k?null:b.dataset.k;if(ACC&&ACC!=='dn'){S.where=ACC;saveSet()}drawSetup();if(ACC)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),30);
+      if(closing){let done=false;const free=()=>{if(done)return;done=true;document.body.style.minHeight='';removeEventListener('scrollend',free)};
+        addEventListener('scrollend',free);setTimeout(free,1200);scrollTo({top:0,behavior:'smooth'})}}});
   if(ACC&&ACC!=='dn')$(ACC==='net'?'pbNet':'pbOne').after(accEl);
   const nn=$('netName'),acc=ACCT_OK&&signedIn();nn.readOnly=acc;nn.hidden=acc;  /* signed in: the name is in the header */
   if(acc){S.me=ACCT.name;nn.value=ACCT.name}else if(document.activeElement!==nn)nn.value=S.me||'';
