@@ -410,6 +410,10 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .shtop h2{margin:0;font:800 30px/1 "Barlow Condensed",sans-serif}
 .shback{min-height:40px;padding:0 12px;color:var(--me)}
 .shtry{display:flex;gap:10px;padding:10px;border:1px solid var(--edge);border-radius:16px;background:var(--card)}
+.shtry{position:relative;overflow:hidden}.shtry>*:not(.shbg){position:relative;z-index:1}
+.shbg{position:absolute;inset:0;z-index:0;pointer-events:none}.shbg svg{display:block;width:100%;height:100%}
+.shbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 25%,#0006 55%,#0009)}
+.hasbg .shinfo{text-shadow:0 1px 3px #000,0 0 8px #000}.hasbg .shlbl,.hasbg .shnote:not(.ok):not(.bad),.hasbg .shfr{color:#e8edf3}.hasbg .shfr{border-top-color:#fff4}.hasbg .shbuy{text-shadow:none}
 .shfig{position:relative;flex:none;width:112px;height:300px}.shfig svg{position:absolute;inset:0;width:100%;height:100%}
 .shinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .shlbl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
@@ -427,7 +431,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(min-width:520px){.shgrid{grid-template-columns:1fr 1fr 1fr}}
 .shcard{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--edge);border-radius:14px;background:var(--bg2);padding:8px 10px 10px;color:var(--ink);cursor:pointer;font:inherit}
 .shpic{position:relative;height:84px;border-radius:10px;background:radial-gradient(circle,#2a2633,#17151c 75%);overflow:hidden}
-.shpic svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.shpic svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}.bgpic .shbg svg{inset:0;width:100%;height:100%}.bgpic .shbg::after{display:none}
 .shcard b{display:block;margin-top:6px;font:800 18px/1.05 "Barlow Condensed",sans-serif}
 .shcard .p{font:700 14px/1.25 Barlow,sans-serif;color:var(--me)}
 .shcard.sel{border:2px solid var(--me);padding:7px 9px 9px;box-shadow:0 0 18px -6px var(--me)}
@@ -520,7 +524,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">d96e9cf52a</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">71e798cbe8</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1101,6 +1105,18 @@ const SHOP=[
   ['u-poz-planine','pozadine','poz','','Planine',10000,{k:'planine'}],
   ['u-poz-pozornica','pozadine','poz','','Zlatna pozornica',50000,{k:'pozornica'}]
 ];
+/* developer outfit (long black coat look): not sold, never in prices(); only the developer accounts in DEV_NAMES
+   see it in the wardrobe, and the database rules (devOk) let only those accounts wear it */
+const DEV_NAMES=['vlady42'];
+const SHOP_DEV=[
+  ['dev-naoc','naocale','naoc','','Male ovalne sunčane',0,{k:'oval'}],
+  ['dev-majica','majice','gore','','Crna majica',0,{k:'tee',c:'#141417'}],
+  ['dev-kaput','jakne','jakna','','Dugi crni kaput',0,{k:'trench',c:'#141417'}],
+  ['dev-hlace','hlace','dolje','','Crne hlače s kopčama',0,{k:'tact',c:'#18181b'}],
+  ['dev-cizme','obuca','obuca','','Crne čizme s kopčama',0,{k:'combat',c:'#1a1a1d',sole:'#0b0b0c',top:1030}],
+  ['dev-poz','pozadine','poz','','Zeleni kod',0,{k:'kod'}]
+];
+SHOP.push(...SHOP_DEV);
 /* shop categories in order (Kravate only for men, Suknje i haljine only for women) */
 const SHOP_CATS=[['kape','Kape'],['naocale','Naočale'],['salovi','Šalovi'],['majice','Majice'],['jakne','Jakne'],['hlace','Hlače'],
   ['suknje','Suknje i haljine'],['odijela','Odijela'],['obuca','Obuća'],['satovi','Satovi'],['nakit','Nakit'],['kravate','Kravate'],['torbe','Torbe'],['pozadine','Pozadine']];
@@ -1453,6 +1469,50 @@ ${[520,660,740].map(y=>`<circle cx="236" cy="${y}" r="5" fill="${d}"/><circle cx
     return `<defs><radialGradient id="${P}bz" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#f7d87a"/><stop offset=".55" stop-color="#b8862a"/><stop offset="1" stop-color="#3a2108"/></radialGradient><clipPath id="${P}bc"><rect ${R}/></clipPath></defs><rect ${R} fill="url(#${P}bz)"/>
 <g clip-path="url(#${P}bc)"><path d="M56,76 L150,76 C130,400 140,800 120,1220 L56,1220 Z" fill="#9b1b2a"/><path d="M456,76 L362,76 C382,400 372,800 392,1220 L456,1220 Z" fill="#9b1b2a"/>${f}<g transform="translate(512 0) scale(-1 1)">${f}</g>
 <path d="M56,76 L456,76 L456,130 C380,150 132,150 56,130 Z" fill="#7d1220"/><path d="M56,1150 L456,1150 L456,1220 L56,1220 Z" fill="#5a3a1a"/>${[120,200,290,380].map(x=>`<circle cx="${x}" cy="${180+(x%3)*40}" r="3" fill="#fff" opacity=".8"/>`).join('')}</g>`};
+
+  /* ===== developer outfit (SHOP_DEV) ===== */
+  /* long black coat: high collar, fitted at the chest, open and flaring from the waist down to the calves */
+  X.trench=(p,z)=>{const c=p.c,d=C(c,-.4),l=C(c,.22),ln='#24242a';
+    const pan=z?'M184,392 C206,378 222,372 230,368 L252,466 L252,600 C240,760 220,930 204,1100 L108,1100 C128,920 158,760 172,690 C182,650 186,620 186,600 C186,580 174,540 178,484 C174,460 170,420 184,392 Z'
+               :'M172,388 C198,374 218,368 228,364 L250,470 L250,600 C238,760 214,930 196,1104 L92,1104 C114,920 146,770 158,700 C160,640 162,560 162,488 C156,444 154,414 172,388 Z';
+    const lin=z?'M252,600 C240,760 220,930 204,1100 L216,1100 C230,930 248,760 254,630 Z':'M250,600 C238,760 214,930 196,1104 L208,1104 C224,930 246,760 254,630 Z';
+    /* the coat is closed up to the neck (covers the neckline) and its collar stands up around the neck as part of the same cloth:
+       no outline at the bottom, only the top edge with a thin lighter fold, and the closing seam running on down the front */
+    const front=z?'M226,364 C236,376 276,376 286,364 L264,470 L248,470 Z':'M224,360 C236,374 276,374 288,360 L262,474 L250,474 Z';
+    const col=z?'M224,372 C220,356 221,344 225,334 C236,341 246,344 256,345 L256,384 C242,384 232,380 224,372 Z':'M222,368 C218,352 219,340 223,330 C234,337 246,340 256,341 L256,382 C242,382 230,376 222,368 Z';
+    const top=z?'M225,334 C236,341 246,344 256,345':'M223,330 C234,337 246,340 256,341';
+    return `${both(J.slv(z),`fill="${c}"`)}${both(J.slv(z),`fill="none" stroke="${ln}" stroke-width="2"`)}${both(J.cuff(z),`fill="${d}"`)}
+${both(pan,`fill="${c}"`)}<path d="${mir(pan)}" fill="${d}" opacity=".3"/>${both(pan,`fill="none" stroke="${ln}" stroke-width="2"`)}${both(lin,'fill="#2a2a31"')}
+${both(z?'M186,600 C200,612 232,612 252,606':'M162,600 C190,612 226,612 250,606',`fill="none" stroke="${ln}" stroke-width="2.5"`)}
+<path d="${front}" fill="${c}"/>${both(col,`fill="${c}"`)}${both(z?'M225,334 C221,346 221,360 224,372':'M223,330 C219,342 219,356 222,368',`fill="none" stroke="${ln}" stroke-width="1.5" opacity=".8"`)}
+${both(top,`fill="none" stroke="${ln}" stroke-width="2"`)}${both(top.replace(/(\d+),(\d+)/g,(s,x,y)=>x+','+(+y+4)),`fill="none" stroke="${l}" stroke-width="2.5" opacity=".28"`)}
+<path d="M${z?236:234},${z?378:376} C246,384 266,384 ${z?276:278},${z?378:376}" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" opacity=".08"/><path d="M256,${z?348:344} L256,600" stroke="${ln}" stroke-width="2"/>
+${[430,490,550].map(y=>`<circle cx="${z?262:262}" cy="${y}" r="3.5" fill="#2e2e35"/>`).join('')}
+${both(z?'M150,610 C138,760 124,920 118,1090':'M134,610 C120,760 106,920 100,1094',`fill="none" stroke="${l}" stroke-width="8" stroke-linecap="round" opacity=".18"`)}
+<path d="M${z?196:184},470 C${z?200:188},520 ${z?200:188},560 ${z?196:184},600" fill="none" stroke="${l}" stroke-width="9" stroke-linecap="round" opacity=".22"/>`};
+  /* black trousers: belt with a square buckle and two buckled straps on each thigh */
+  X.tact=(p,z)=>{const c=p.c,d=C(c,.18),m='#b9bcc2',bk=(x,y)=>`<rect x="${x}" y="${y-7}" width="14" height="14" rx="2" fill="none" stroke="${m}" stroke-width="2.5"/>`;
+    const st=y=>both(z?`M184,${y} L240,${y+4} L240,${y+14} L184,${y+10} Z`:`M178,${y} L240,${y+4} L240,${y+14} L178,${y+10} Z`,`fill="${d}" stroke="#000" stroke-width="1"`);
+    return pantsBase(z,c)+`<path d="M${z?174:166},700 L${z?338:346},700 L${z?338:346},718 L${z?174:166},718 Z" fill="${d}"/>
+<rect x="240" y="698" width="32" height="22" rx="3" fill="none" stroke="${m}" stroke-width="3"/><path d="M256,700 L256,718" stroke="${m}" stroke-width="2.5"/>
+${st(790)}${st(850)}${bk(z?204:200,797)}${bk(z?294:298,797)}${bk(z?204:200,857)}${bk(z?294:298,857)}
+${both(z?'M192,880 C194,960 196,1040 196,1130':'M186,880 C188,960 190,1040 190,1130','fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".07"')}`};
+  /* black boots with two buckled straps */
+  X.combat=(p,z)=>{const m='#b9bcc2',T=p.top||1040,sb=(y)=>both(fz(`M162,${y} L248,${y-4} L248,${y+8} L163,${y+12} Z`,z),'fill="#34343a" stroke="#0b0b0c" stroke-width="1.5"')+both(fz(`M222,${y-4} L236,${y-5} L236,${y+9} L222,${y+10} Z`,z),`fill="none" stroke="${m}" stroke-width="2.5"`);
+    return X.boot(p,z)+sb(T+30)+sb(T+64)};
+  /* small oval dark sunglasses on a thin frame */
+  X.oval=(p,z,P)=>`${tint(P,'lo','#050607','#1d2a22')}<path d="M196,218 L160,214 M316,218 L352,214" stroke="#1a1a1d" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="220" cy="226" rx="22" ry="16" fill="url(#${P}lo)"/><ellipse cx="292" cy="226" rx="22" ry="16" fill="url(#${P}lo)"/>
+<ellipse cx="220" cy="226" rx="22" ry="16" fill="none" stroke="#1a1a1d" stroke-width="3"/><ellipse cx="292" cy="226" rx="22" ry="16" fill="none" stroke="#1a1a1d" stroke-width="3"/>
+<path d="M242,222 C250,216 262,216 270,222" fill="none" stroke="#1a1a1d" stroke-width="3"/><path d="M206,220 L216,216 M278,220 L288,216" stroke="#8fe6a8" stroke-width="3" stroke-linecap="round" opacity=".45"/>`;
+  /* background: falling green code on black */
+  X.kod=(p,z,P)=>{const ch='0123456789ABCDEFXZ7ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ';let t='';
+    /* every column is full height: streams that repeat with a gap, brightest at the falling head */
+    for(let i=0;i<18;i++){const x=68+i*22,L=14+(i*7)%11,sh=(i*29)%L;
+      for(let j=0;j<44;j++){const y=96+j*26,f=(j+sh)%L,u=f/(L-1);if(u<.3)continue;const h=f===L-1,o=h?1:(.12+.75*(u-.3)/.7).toFixed(2);
+        t+=`<text x="${x}" y="${y}" fill="${h?'#d8ffe2':'#33e070'}" opacity="${o}">${ch[(i*13+j*7)%ch.length]}</text>`}}
+    return `<defs><linearGradient id="${P}bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020a04"/><stop offset="1" stop-color="#062812"/></linearGradient><clipPath id="${P}bc"><rect ${R}/></clipPath></defs><rect ${R} fill="url(#${P}bk)"/>
+<g clip-path="url(#${P}bc)" font-family="monospace" font-size="22" font-weight="700" text-anchor="middle">${t}</g><ellipse cx="256" cy="1196" rx="170" ry="26" fill="#000" opacity=".5"/>`};
 
   const item=id=>BY[id]||null;
   let bgN=0;
@@ -3030,12 +3090,14 @@ function shCrop(r,s){
   if(['kapa','naoc','nau','nakit'].includes(k))return {head:1};
   if(k==='poz')return {};
   return {vb:{sal:'146 300 220 270',krav:'176 340 160 250',sat:z?'109 650 100 110':'93 652 100 110',torba:'86 320 360 560',
-    gore:d.k==='dress'?'96 330 320 880':'110 340 292 400',jakna:d.k==='coat'?'96 330 320 620':'96 330 320 420',dolje:'120 690 272 530',obuca:'110 1000 292 220'}[k]};
+    gore:d.k==='dress'?'96 330 320 880':'110 340 292 400',jakna:d.k==='trench'?'76 330 360 800':d.k==='coat'?'96 330 320 620':'96 330 320 420',dolje:'120 690 272 530',obuca:'110 1000 292 220'}[k]};
 }
 /* the rows a category shows: the shop sells this sex's things (and the ones for both); the wardrobe has what was bought plus the free clothes */
+const isDev=()=>signedIn()&&DEV_NAMES.includes(String(ACCT.name).toLowerCase());
+const DEV_IDS=new Set(SHOP_DEV.map(r=>r[0]));
 function shRows(mode,cat,s){
   const own=myShop().o;
-  let rows=SHOP.filter(r=>r[1]===cat&&(!r[3]||r[3]===s)&&(mode==='shop'||own.includes(r[0])));
+  let rows=SHOP.filter(r=>r[1]===cat&&(!r[3]||r[3]===s)&&(DEV_IDS.has(r[0])?mode==='ward'&&isDev():(mode==='shop'||own.includes(r[0]))));
   if(mode==='ward'){const slot={majice:'gore',hlace:'dolje',obuca:'obuca'}[cat];
     if(slot){const v=freePick(slot);rows=[[v,cat,slot,'',AV.NAMES[slot][v],0,null]].concat(rows)}}
   return rows.sort((a,b)=>a[5]-b[5]);
@@ -3069,7 +3131,8 @@ function shopDraw(){
   top.append(back,el('h2','',ward?'Ormar':'Shop'));
   const other=mkBtn(ward?'Shop ›':'Ormar ›','btn shback');other.style.marginLeft='auto';other.onclick=()=>{SHV.mode=ward?'shop':'ward';shopShow(SHV.mode)};top.append(other);
   /* the figure trying the thing on, what it costs, buy / put on */
-  const tr=el('div','shtry'),fig=el('div','shfig',avatarSVG(on)),info=el('div','shinfo');
+  const tr=el('div','shtry'),fig=el('div','shfig',avatarSVG(on,{nobg:1})),info=el('div','shinfo'),bg=SHX.bg(on).replace('viewBox="56 76 400 1144"','viewBox="56 76 400 980"');  /* the card is wide and low: show the middle of the picture, not only the ground */
+  if(bg){tr.classList.add('hasbg');tr.append(el('div','shbg',bg))}
   if(!r)info.append(el('span','shlbl',ward?'Tvoj ormar':'Shop'),el('p','shnote',ward?'Dodirni stvar da je obučeš ili skineš. Sve se odmah sprema.':'Dodirni stvar da je probaš na sebi. Kupuješ novcem osvojenim u kvizu.'));
   else{
     const has=!r[5]||own.includes(r[0]),worn=look[r[2]]===r[0];
@@ -3095,7 +3158,8 @@ function shopDraw(){
   shRows(SHV.mode,SHV.cat,s).forEach(x=>{
     const has=!x[5]||own.includes(x[0]),worn=look[x[2]]===x[0],poor=!has&&money<x[5];
     const c=el('button','shcard'+(SHV.tr===x[0]?' sel':'')+(has&&!ward?' own':'')+(poor&&!ward?' poor':''));c.type='button';
-    c.append(el('span','shpic',avatarSVG(Object.assign({},look,{[x[2]]:x[0]}),shCrop(x,s))));
+    const wear=Object.assign({},look,{[x[2]]:x[0]});  /* a background fills the whole little picture, the figure stands in front */
+    c.append(el('span','shpic'+(x[2]==='poz'?' bgpic':''),x[2]==='poz'?`<span class="shbg">${SHX.bg(wear).replace('viewBox="56 76 400 1144"','viewBox="56 76 400 880"')}</span>${avatarSVG(wear,{nobg:1})}`:avatarSVG(wear,shCrop(x,s))));
     if(worn)c.append(el('span','shtag on','Na tebi'));else if(has&&!ward)c.append(el('span','shtag','Imaš'));else if(SHV.tr===x[0]&&!ward)c.append(el('span','shtag','Probaš'));
     const n=el('b');n.textContent=x[4];c.append(n);
     c.append(el('span','p',ward?(worn?(SHOP_OPT.includes(x[2])?'Dodirni da skineš':'Na tebi'):'Dodirni da obučeš'):has?'U ormaru':poor?`${eur(x[5])} · fali ti ${eur(x[5]-money)}`:eur(x[5])));
