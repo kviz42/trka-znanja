@@ -282,6 +282,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 .memwarn b{color:var(--ink)}
 .memwarn a{color:var(--ink);font-weight:700;word-break:break-all}
 .memwarn[hidden],.sendbox[hidden]{display:none}
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.pcg div{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:10px 12px}.pcg small{display:block;color:var(--mute);font-size:13px;line-height:1.2}.pcg b{display:block;font:800 32px/1.1 "Barlow Condensed",sans-serif}.pcg b.on{color:var(--me)}#pcBox h2{margin:4px 0 8px;font-size:24px}#pcBox .team{margin-bottom:18px}
 .stats li{align-items:flex-start}.stats b{font-size:18px;line-height:1.2;flex:0 0 38%}
 .stats li span{white-space:normal;text-align:right}
 .raw{display:block;width:100%;min-height:140px;margin:10px 0 0;padding:8px 10px;font:13px/1.4 ui-monospace,monospace;background:var(--bg2);color:var(--ink);border:2px solid var(--edge);border-radius:12px}
@@ -568,7 +569,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">19ede034a4</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">44cc8371e1</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -658,6 +659,8 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     <section class="scr" id="s-stats">
       <h1 style="font-size:clamp(44px,10vw,80px)">Statistika</h1>
       <p class="lede" id="statsLede">Mobitel pamti zadnjih 300 završenih igara. Podaci se nikamo ne šalju sami: kopiraj ih ili pošalji kome želiš.</p>
+      <button class="go alt" id="pcBtn" hidden>Brojač igrača</button>
+      <div id="pcBox" hidden></div>
       <ul class="team stats" id="statsList"></ul>
       <div class="openrow"><button class="btn pri" id="statsCopy">Kopiraj podatke</button><button class="btn" id="statsShare" hidden>Pošalji</button><button class="btn" id="statsClear">Obriši</button></div>
       <p class="fb" id="statsFb" aria-live="polite"></p>
@@ -2455,6 +2458,7 @@ function showStats(){
   const a=loadStats(),ul=$('statsList');ul.innerHTML='';
   statsRows(a).forEach(([k,v])=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=k;s.textContent=v;li.append(b,s);ul.appendChild(li)});
   ['statsCopy','statsShare','statsClear'].forEach(id=>$(id).disabled=!a.length);
+  $('pcBtn').hidden=!isDev();$('pcBtn').textContent='Brojač igrača';$('pcBox').hidden=true;
   $('statsShare').hidden=false;$('statsFb').textContent='';$('statsRaw').hidden=true;$('statsClear').textContent='Obriši';
   $('statsLede').textContent=FORGETS?'Ovako otvorena igra pamti igre samo dok je ne zatvoriš. Pošalji podatke prije zatvaranja.':'Mobitel pamti zadnjih 300 završenih igara. Podaci se nikamo ne šalju sami: kopiraj ih ili pošalji kome želiš.';
 }
@@ -2464,6 +2468,26 @@ $('accHow').onclick=()=>{if($('howList').hidden)$('howBtn').click();else $('howL
 $('howBtn').onclick=()=>{const l=$('howList'),open=l.hidden;l.hidden=!open;$('howBtn').setAttribute('aria-expanded',open);
   if(open){if(!$('shareBox').hidden)$('shareBtn').click();setTimeout(()=>l.scrollIntoView({block:'nearest',behavior:'smooth'}),50)}};
 $('statsBack').onclick=home;
+/* player counter: only the DEV_NAMES account sees it; reads every users doc once per tap (no change for players) */
+$('pcBtn').onclick=async()=>{
+  const btn=$('pcBtn'),box=$('pcBox');btn.disabled=true;btn.textContent='Brojim…';
+  try{
+    const {F,db}=await fbLoad(),snap=await F.getDocs(F.collection(db,'users'));
+    const now=Date.now(),day=new Date().setHours(0,0,0,0),week=now-7*864e5;
+    const us=snap.docs.map(d=>d.data()).filter(u=>u&&u.name),played=u=>tsMs(u.st&&u.st.t);
+    const n=f=>us.filter(f).length,games=us.reduce((a,u)=>a+(+(u.st&&u.st.g)||0),0);
+    const tiles=[['Računa ukupno',us.length],['Aktivni sada',n(isOnline),'on'],['Igrali danas',n(u=>played(u)>=day)],
+      ['Igrali u zadnjih 7 dana',n(u=>played(u)>=week)],['Igrali barem jednom',n(u=>(u.st&&u.st.g)>0)],['Igara ukupno',games]];
+    box.innerHTML='<div class="pcg"></div><h2>Zadnji aktivni</h2><ul class="team stats"></ul>';
+    tiles.forEach(([k,v,c])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');
+      sm.textContent=k;b.textContent=v.toLocaleString('hr-HR');if(c&&v)b.className=c;d.append(sm,b);box.firstChild.appendChild(d)});
+    const last=u=>Math.max(tsMs(u.seen),played(u));
+    us.sort((a,b)=>last(b)-last(a)).slice(0,10).forEach(u=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');
+      b.textContent=u.name;sp.textContent=isOnline(u)?'sada':ago(last(u));li.append(b,sp);box.querySelector('ul').appendChild(li)});
+    box.hidden=false;btn.textContent='Osvježi brojač';
+  }catch(e){box.hidden=false;box.innerHTML='<p class="fb no">Brojač se nije učitao. Provjeri internet i pokušaj ponovno.</p>';btn.textContent='Brojač igrača'}
+  btn.disabled=false;
+};
 /* copy: clipboard API needs a secure page, which a file opened from WhatsApp is not, so fall back to select + execCommand, then to manual */
 function copyStats(fb,raw){
   const txt=statsText(),done=()=>{unsent=0;fb.className='fb ok';fb.textContent='Kopirano. Zalijepi u poruku i pošalji.'};
