@@ -453,7 +453,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">def0dae889</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">2cac0a296e</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1242,9 +1242,9 @@ function fastQ(el,q,dead,onRes,who){
 }
 
 /* clock */
-function makeClock(total,tick,end){
+function makeClock(total,tick,end,gap){
   let left=total*1000,last=performance.now(),paused=false,dead=false;
-  const id=setInterval(()=>{if(paused||dead)return;const n=performance.now();left-=n-last;last=n;
+  const id=setInterval(()=>{if(paused||dead)return;const n=performance.now();if(gap&&n-last>5000){last=n;gap();return}left-=n-last;last=n;
     if(left<=0){left=0;dead=true;clearInterval(id);tick(0);end()}else tick(left/1000)},100);
   return{pause(){paused=true},resume(){last=performance.now();paused=false},stop(){dead=true;clearInterval(id)},get left(){return left/1000},get dead(){return dead}};
 }
@@ -1335,7 +1335,8 @@ function drawTeam(pickable){
   T.players.forEach((p,i)=>{
     const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
     n.textContent=p.name;
-    if(pickable){li.className='pickable';li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-pressed',T.solo===i);s.textContent=T.solo===i?'igra finale':'odaberi';
+    if(pickable&&p.gone){li.className='out';s.textContent='nije više u igri'}
+    else if(pickable){li.className='pickable';li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-pressed',T.solo===i);s.textContent=T.solo===i?'igra finale':'odaberi';
       li.onclick=()=>{T.solo=i;drawTeam(true);$('turnGo').disabled=false;$('turnGo').textContent='Finale igra: '+p.name};
       li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click()}}}
     else if(i<T.idx){li.className=p.home?'home':'out';s.textContent=p.home?eur(p.amount)+' u banci':'izvan igre'}
@@ -1682,7 +1683,7 @@ $('statsClear').onclick=()=>{
    The cash round is played by everyone at once; the phone whose turn it is runs its own chase and tells the others
    what happens, so they can watch. Anyone who knows the room code could read the room's messages:
    they carry only first names and game moves. */
-const NETV=1,ROOM_MAX=4,FIN_GAP=400;  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
+const NETV=2,ROOM_MAX=4,FIN_GAP=400;  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
 const BROKERS=[{u:'wss://broker.hivemq.com:8884/mqtt'},{u:'wss://broker.emqx.io:8084/mqtt'},{u:'wss://public.cloud.shiftr.io',user:'public',pass:'public'}];
 const U8E=new TextEncoder(),U8D=new TextDecoder();
 /* a small MQTT 3.1.1 client: connects, subscribes to one topic, publishes and receives at QoS 0, reconnects by itself */
@@ -1805,14 +1806,18 @@ function netUp(){
 /* keep the screen on while in a room, and check the connection when the phone comes back */
 let WL=null;
 async function wakeLock(){try{if(NET.on&&!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NET.on){wakeLock();NET.conns.forEach(c=>c.check())}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'){NET.hidAt=Date.now();return}
+  if(NET.on){wakeLock();NET.conns.forEach(c=>c.check());if(NET.hidAt&&Date.now()-NET.hidAt>5000)hostAway()}
+  NET.hidAt=0;
+});
 addEventListener('online',()=>{if(NET.on)NET.conns.forEach(c=>c.check())});
 setInterval(()=>{if(NET.on)netSend({t:'ping'})},10000);
 setInterval(()=>{if(NET.on)netRefresh()},2000);
 
 function netConnect(code){
   netClose(0);
-  Object.assign(NET,{on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null});
+  Object.assign(NET,{on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null,hi:0,ht:0,byes:new Set(),hold:false,left:0,qmax:0,hidAt:0});
   NET.conns=BROKERS.map(b=>mqtt(b,'trkaznanja/v1/'+code,netRecv,netUp));
   netDot();wakeLock();
 }
@@ -1830,7 +1835,9 @@ function netJoin(code){
   NET.host=false;NET.name=cleanName(S.me);netConnect(code);NET.roster=[];netLobby();
   setTimeout(()=>{if(NET.on&&!NET.found&&NET.code===code)netNote('Soba '+code+' se ne javlja. Provjeri kod. Domaćin mora imati igru otvorenu.')},12000);
 }
-function netLeave(){if(NET.on)netSend({t:NET.host?'close':'bye'});netClose(400);home()}
+/* the host closes the room only outside a game; during a game everyone just leaves and the others go on */
+const netBye=()=>netSend({t:NET.host&&!(NET.g&&!onScr('s-end'))?'close':'bye'});
+function netLeave(){if(NET.on)netBye();netClose(400);home()}
 
 /* lobby */
 function netLobby(){
@@ -1893,6 +1900,7 @@ $('lobbyInvite').onclick=()=>{
 };
 
 /* every message from the room */
+const HOSTMSG=new Set(['turn','pick','final','f1','f2','end','fq','hq','fr','ha','clk','f1end','gone']);
 function netOn(m){
   const H=NET.host;
   switch(m.t){
@@ -1912,16 +1920,20 @@ function netOn(m){
     case 'full':netNote('Soba je puna: igra najviše 4 igrača.');return;
     case 'busy':netNote('U ovoj sobi igra je već u tijeku. Pričekaj da završi pa uđi ponovno.');return;
     case 'close':if(H)return;netClose(0);home();netNote('Domaćin je zatvorio sobu.');return;
+    case 'host':return onHost(m);
     case 'bye':
-      if(!H)return;
+      NET.byes.add(m.f);
+      if(!H){if(NET.g&&T.players[NET.hi]&&T.players[NET.hi].id===m.f){NET.seenAt[m.f]=0;netRefresh()}return}
       if(!NET.g){NET.roster=NET.roster.filter(p=>p.id!==m.f);hostRoom()}
       else{const i=T.players.findIndex(p=>p.id===m.f);if(i>=0&&!T.players[i].gone)netAll({t:'gone',i})}
       return;
   }
+  /* during a game only the current host leads; a host who was replaced and comes back is not listened to */
+  if(NET.g&&HOSTMSG.has(m.t)){const h=T.players[NET.hi];if(h&&m.f!==h.id)return}
   if(m.k&&m.k===NET.ph)return;  /* a phase this phone already went through, sent again */
   if(m.t==='start')return onStart(m);
   if(!NET.g)return;
-  if(m.k)NET.ph=m.k;
+  if(m.k){NET.ph=m.k;NET.last=m;NET.lastQ=null}
   const chaser=T.players[T.idx],fromChaser=chaser&&chaser.id===m.f&&T.phase==='chase';
   switch(m.t){
     case 'turn':return onTurn(m);
@@ -1954,15 +1966,15 @@ function netOn(m){
     case 'pick':return onPick();
     case 'final':return onFinal(m);
     case 'f1':return showF1();
-    case 'fq':return showFq(m);
+    case 'fq':NET.lastQ=m;return showFq(m);
     case 'fa':if(H)hostJudge(m);return;
     case 'fr':return showFr(m);
-    case 'clk':if(!H){const f=m.p==='f2';timerTick(f?'f2Time':'f1Time',f?'f2Bar':'f1Bar',FIN_S)(+m.left||0)}return;
-    case 'f1end':if(NET.fv)NET.fv.res=true;$('f1Q').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);return;
+    case 'clk':if(!H){NET.left=+m.left||0;const f=m.p==='f2';timerTick(f?'f2Time':'f1Time',f?'f2Bar':'f1Bar',FIN_S)(+m.left||0)}return;
+    case 'f1end':T.sub='f1x';if(NET.fv)NET.fv.res=true;$('f1Q').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);return;
     case 'f2':return showF2(m);
-    case 'hq':return showHq(m);
+    case 'hq':NET.lastQ=m;return showHq(m);
     case 'ha':return showHa(m);
-    case 'end':NET.fv=NET.hv=null;end(!!m.win);return;
+    case 'end':T.sub='end';NET.fv=NET.hv=null;end(!!m.win);return;
     case 'rx':return rxShow(m);
   }
 }
@@ -1984,7 +1996,7 @@ function onStart(m){
   const me=m.pl.findIndex(p=>p.id===NET.id);if(me<0)return;
   NET.ph=m.k;clearTimers();
   NET.g={gid:String(m.gid),h:HUNTERS.some(h=>h.id===m.h)?m.h:'barun',m:m.m==='open'?'open':'mc'};
-  Object.assign(NET,{me,cs:[],mine:null,fv:null,hv:null,spec:null,waiting:false});
+  Object.assign(NET,{me,cs:[],mine:null,fv:null,hv:null,spec:null,waiting:false,hi:0,ht:0,hold:false,left:0,qmax:0,byes:new Set()});
   used=new Set();G={tick:-1};
   T={players:m.pl.slice(0,ROOM_MAX).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač',av:avClean(p.av),home:false,amount:0,done:false,gone:false})),idx:-1,bank:0,hist:[],phase:'chase'};
   R={v:1,t:Date.now(),m:NET.g.m,h:NET.g.h,n:T.players.length,net:1,pl:[],fin:null};
@@ -2028,6 +2040,11 @@ function netWait(){
 }
 function netRefresh(){
   netDot();
+  if(NET.g&&!onScr('s-end')){
+    if(NET.host&&NET.ht&&Date.now()-(NET.annAt||0)>3500){NET.annAt=Date.now();netSend({t:'host',i:NET.me,ht:NET.ht})}
+    else if(!NET.host&&!NET.hold){const h=T.players[NET.hi];
+      if(h&&(h.gone||!online(h.id))&&T.players.findIndex((p,i)=>i!==NET.hi&&!p.gone&&online(p.id))===NET.me)hostTake()}
+  }
   if(onScr('s-lobby'))netLobbyList();
   else if(NET.g&&NET.waiting&&onScr('s-turn'))netWait();
   else if(NET.g&&NET.host&&T.phase==='chase'&&T.idx!==NET.me){const c=T.players[T.idx];if(c&&!c.done&&!online(c.id))netWait()}
@@ -2116,18 +2133,18 @@ function onPick(){
   T.phase='pick';T.solo=null;NET.waiting=false;
   show('s-turn','Finale');setPts('Banka',0);
   const go=$('turnGo');
-  $('turnTitle').textContent='Svi ste uhvaćeni';
+  $('turnTitle').textContent=T.players.some(p=>p.home)?'Finalist je izašao':'Svi ste uhvaćeni';
   if(NET.host){
     $('turnText').textContent=`Izaberi igrača koji sam igra finale za ${eur(RESCUE)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`;
     drawTeam(true);go.hidden=false;go.disabled=true;go.textContent='Odaberite igrača';
     go.onclick=()=>{if(T.solo==null)return;go.disabled=true;hostPhase({t:'final',head:1,prize:RESCUE,split:T.players.length,rescue:true,ans:[T.solo]})};
   }else{
-    $('turnText').textContent=`${nameOf(0)} bira tko sam igra finale za ${eur(RESCUE)}. Ako pobijedi, novac se dijeli na sve.`;
+    $('turnText').textContent=`${nameOf(NET.hi)} bira tko sam igra finale za ${eur(RESCUE)}. Ako pobijedi, novac se dijeli na sve.`;
     netTeam();go.hidden=true;
   }
 }
 function onFinal(m){
-  T.phase='final';NET.waiting=false;
+  T.phase='final';T.sub='wait';T.finMsg=m;NET.waiting=false;
   const ans=(Array.isArray(m.ans)?m.ans:[]).map(Number).filter(i=>T.players[i]);
   Object.assign(T,{head:+m.head||1,prize:+m.prize||0,split:+m.split||1,rescue:!!m.rescue,ans,solo:m.rescue?ans[0]:null});
   if(R)R.fin={head:T.head,res:T.rescue?1:0,run:bucket(),tgt:0,hc:0,hw:0,pt:0,pb:0,left:0};
@@ -2137,25 +2154,30 @@ function onFinal(m){
   $('turnText').textContent=(T.rescue?`${names} sam igra finale za ${eur(T.prize)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`
     :`U finalu ${ans.length===1?'je':'su'} ${ans.length} ${igrac(ans.length)}, pa krećete s ${T.head} ${korak(T.head)} prednosti. Igrate za ${eur(T.prize)}${ans.length>1?', a nagrada se dijeli na jednake dijelove':''}.`)
     +(mine?(ans.length>1?' Na svako pitanje vrijedi prvi odgovor bilo koga iz finala.':''):' Ti gledaš, a odgovara: '+names+'.')
-    +(NET.host?'':' Finale pokreće '+nameOf(0)+'.');
+    +(NET.host?'':' Finale pokreće '+nameOf(NET.hi)+'.');
   netTeam();
-  const go=$('turnGo');go.hidden=!NET.host;go.disabled=false;go.textContent='Kreni u finale';go.onclick=()=>{go.disabled=true;hostFin1()};
+  const go=$('turnGo');go.hidden=!NET.host;go.disabled=false;go.textContent='Kreni u finale';go.onclick=()=>{
+    go.disabled=true;
+    if(!T.ans.some(i=>!T.players[i].gone&&online(T.players[i].id))){hostPhase({t:'pick'});return}  /* every finalist left: a rescue final instead */
+    hostFin1()};
 }
 function showF1(){
-  if(!NET.host)G={steps:T.head,tick:-1,target:0,c:0};
+  T.sub='f1';if(!NET.host)G={steps:T.head,tick:-1,target:0,c:0};
   show('s-fin1','Finale: vaša trka');setPts('U igri',T.prize);$('f1N').textContent=G.steps;
   $('f1Time').textContent=FIN_S;$('f1Bar').style.width='100%';
   $('f1Note').textContent=(T.rescue?nameOf(T.solo)+' igra sam. ':'')+`Prednost: ${T.head} ${korak(T.head)}. Svaki točan odgovor je još jedan korak.`;
   $('f1Q').innerHTML='<p class="status">Prvo pitanje stiže…</p>';NET.fv=null;
 }
 function showF2(m){
-  if(!NET.host){G.c=0;G.target=+m.target||0;G.tick=-1}
+  T.sub='f2';if(!NET.host){G.c=0;G.target=+m.target||0;G.tick=-1}
   if(R&&R.fin)R.fin.tgt=G.target;
   const h=HUNT();show('s-fin2','Finale: lovac juri');drawMeter();$('f2Time').textContent=FIN_S;$('f2Bar').style.width='100%';$('f2Q').innerHTML='';
   status('f2Status',`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('vaš','tvoj')} točan odgovor donosi korak više.`);
 }
 function showFq(m){
   const ph=m.ph===2?2:1,el=$(ph===1?'f1Q':'f2Q');
+  if(+m.id<NET.qmax)return;  /* an older question, resent by a host who was replaced */
+  NET.qmax=Math.max(NET.qmax,+m.id||0);
   if(!Array.isArray(m.q)||(NET.fv&&NET.fv.id===m.id&&NET.fv.ph===ph))return;
   if(ph===1&&m.steps!=null){G.steps=+m.steps;$('f1N').textContent=G.steps}
   const can=T.ans.includes(NET.me),q=m.q,o=Array.isArray(m.o)?m.o:null;
@@ -2188,6 +2210,8 @@ function showFr(m){
     status('f2Status',ok?`<b>Točno!</b> ${V('Dobivate','Dobivaš')} korak više, lovac sad mora stići ${G.target}. Sat ponovno teče.`:V('Ni vi niste znali.','Ni to nije točno.')+' Sat ponovno teče.')}
 }
 function showHq(m){
+  if(+m.id<NET.qmax)return;  /* an older question, resent by a host who was replaced */
+  NET.qmax=Math.max(NET.qmax,+m.id||0);
   if(!Array.isArray(m.q)||(NET.hv&&NET.hv.id===m.id))return;
   const h=HUNT(),el=$('f2Q'),o=Array.isArray(m.o)?m.o:null;
   const v=NET.hv={id:m.id,q:m.q,o,btns:null,say:null,done:false};NET.fv=null;
@@ -2212,7 +2236,7 @@ function hostFin1(){
   clearTimers();
   G={steps:T.head,tick:-1,qid:0,over:false,sent:-1,c:0,target:0,cur:null};
   hostPhase({t:'f1'});
-  G.clk=makeClock(FIN_S,hostTick('f1'),()=>{G.cur=null;netAll({t:'f1end'});later(hostFin2,1500)});
+  G.clk=makeClock(FIN_S,hostTick('f1'),f1Done,hostAway);
   later(hostQ1,1200);
 }
 function hostQ1(){
@@ -2240,8 +2264,48 @@ function hostJudge(m){
 function hostFin2(){
   Object.assign(G,{c:0,target:G.steps,over:false,tick:-1,sent:-1,cur:null});
   hostPhase({t:'f2',target:G.target});
-  G.clk=makeClock(FIN_S,hostTick('f2'),()=>{if(G.over)return;G.over=true;G.cur=null;later(()=>hostPhase({t:'end',win:true}),900)});
+  G.clk=makeClock(FIN_S,hostTick('f2'),f2Done,hostAway);
   later(hostHunt,1500);
+}
+function f1Done(){G.cur=null;netAll({t:'f1end'});later(hostFin2,1500)}
+function f2Done(){if(G.over)return;G.over=true;G.cur=null;later(()=>hostPhase({t:'end',win:true}),900)}
+
+/* a new host when the old one leaves or goes silent during a game: the first remaining connected player takes over
+   (term NET.ht: a higher term wins, on a tie the lower player number) and carries on from where the game is */
+function hostTake(){
+  const old=T.players[NET.hi];
+  NET.host=true;NET.hi=NET.me;NET.ht++;NET.hold=false;NET.annAt=Date.now();
+  netSend({t:'host',i:NET.me,ht:NET.ht});
+  if(old&&!old.gone&&NET.byes.has(old.id))netAll({t:'gone',i:T.players.indexOf(old)});
+  hostResume();
+}
+function onHost(m){
+  if(!NET.g)return;
+  const i=+m.i,ht=+m.ht||0,p=T.players[i];
+  if(!p||p.id!==m.f||ht<NET.ht||ht===NET.ht&&i>=NET.hi)return;
+  const was=NET.host;NET.ht=ht;NET.hi=i;NET.host=false;NET.hold=false;
+  if(was&&T.phase==='final'){clearTimers();netSend({t:'hi',name:NET.name,av:myAv()})}  /* replaced while away: just watch from here */
+  if(T.phase==='final'&&T.sub==='wait'&&T.finMsg)onFinal(T.finMsg);
+  else if(T.phase==='pick')onPick();
+}
+/* the host's phone slept during the final: stop, and wait a moment to hear whether someone took over */
+function hostAway(){
+  if(!NET.host||!NET.g||NET.hold||T.phase!=='final'||!['f1','f1x','f2'].includes(T.sub))return;
+  if(G.clk&&!G.clk.dead)NET.left=G.clk.left;
+  clearTimers();NET.hold=true;netSend({t:'hi',name:NET.name,av:myAv()});
+  setTimeout(()=>{if(!NET.hold)return;NET.hold=false;if(NET.host&&NET.g)hostResume()},6000);
+}
+function hostResume(){
+  if(T.phase==='chase'){hostStep();if(NET.waiting&&onScr('s-turn'))netWait();return}
+  if(T.phase==='pick'){onPick();return}
+  if(T.phase!=='final')return;
+  if(T.sub==='wait'){if(T.finMsg)onFinal(T.finMsg);return}
+  clearTimers();
+  const left=Math.max(5,Math.min(FIN_S,NET.left||FIN_S));
+  Object.assign(G,{tick:-1,sent:-1,over:false,cur:null,qid:NET.qmax+1});
+  if(T.sub==='f1'){G.clk=makeClock(left,hostTick('f1'),f1Done,hostAway);later(hostQ1,800)}
+  else if(T.sub==='f1x')later(hostFin2,800);
+  else if(T.sub==='f2'){G.clk=makeClock(left,hostTick('f2'),f2Done,hostAway);later(hostHunt,1000)}
 }
 function hostHunt(){
   if(G.over||G.clk.dead)return;
@@ -2449,7 +2513,7 @@ function acctLive(){
   UNSUB.push(()=>{clearInterval(t2);document.removeEventListener('visibilitychange',wake);removeEventListener('online',invPoll);removeEventListener('pageshow',invPoll)});
 }
 $('acctOut').onclick=async()=>{
-  if(NET.on){netSend({t:NET.host?'close':'bye'});netClose(300)}
+  if(NET.on){netBye();netClose(300)}
   try{const {U,auth}=await fbLoad();await U.signOut(auth)}catch(e){}
   acctStop();ACCT=null;try{localStorage.removeItem('tz-acct')}catch(e){}authShow();
 };
@@ -2703,7 +2767,7 @@ $('invYes').onclick=()=>{
   if(!Q.length){$('invText').textContent='Pitanja se još učitavaju, pričekaj trenutak pa prihvati.';return}
   const i=dropInvite();
   if(!invQuiet())clearTimers();  /* accepted during a game: that game stops */
-  if(NET.on){netSend({t:NET.host?'close':'bye'});netClose(300)}
+  if(NET.on){netBye();netClose(300)}
   S.where='net';S.me=ACCT.name;saveSet();netJoin(i.code);
 };
 $('invNo').onclick=dropInvite;
