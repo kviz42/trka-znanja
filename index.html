@@ -581,7 +581,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">80168dea2c</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8addc9a04e</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -629,7 +629,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <div class="dnbar"><span id="dnHead"></span><span id="dnNum"></span></div>
       <div class="dnsq" id="dnProg"></div>
       <div class="bar"><i id="dnBar"></i></div>
-      <div class="hud"><span class="big" id="dnTime">15</span><span>s</span></div>
+      <div class="hud"><span class="big" id="dnTime">15</span><span>s</span><span class="sp"></span><span>točnih</span><span class="big me" id="dnOk">0</span></div>
       <div class="qcard" id="dnQ"></div>
     </section>
 
@@ -2549,14 +2549,14 @@ function dnNext(){
   if(k>=10){dnEnd();return}
   v.i=k+1;dnPut(D.d,v);
   const [qt,o,ri,cat]=D.qs[k],q=[qt,o[ri],o.filter((_,j)=>j!==ri),cat];
-  $('dnHead').textContent='Dnevni izazov #'+D.n;$('dnNum').textContent=(k+1)+' / 10';dnSq($('dnProg'),v.r);
+  $('dnHead').textContent='Dnevni izazov #'+D.n;$('dnNum').textContent=`Pitanje ${k+1} od 10`;$('dnOk').textContent=dnScore(v);dnSq($('dnProg'),v.r);
   G={tick:-1};
   let over=false,btns=[];const t0=performance.now();
   const done=i=>{
     if(over)return;over=true;G.clk.stop();
     const ok=i===ri,ms=i<0?DN_S*1000:Math.min(DN_S*1000,Math.round(performance.now()-t0));
     mark(btns,o,q,i);if(ok)sOk();else sBad();
-    v.r+=ok?'1':'0';v.t+=ms;dnPut(D.d,v);dnSq($('dnProg'),v.r);
+    v.r+=ok?'1':'0';v.t+=ms;dnPut(D.d,v);dnSq($('dnProg'),v.r);$('dnOk').textContent=dnScore(v);
     later(dnNext,ok?900:1800);
   };
   btns=renderQ($('dnQ'),q,o,i=>done(i));
