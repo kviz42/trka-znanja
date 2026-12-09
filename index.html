@@ -118,6 +118,17 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .row.fin{background:conic-gradient(#f3e6d6 25%,#1a1512 0 50%,#f3e6d6 0 75%,#1a1512 0) 0 0/16px 16px}
 .row.fin span{background:var(--chalk);color:#1a1512;padding:3px 8px;border-radius:5px}
 .row.fin.me{background:var(--me)}
+.hp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--hunt) 55%,transparent);background:var(--card);color:var(--ink);margin-bottom:6px}.hp[hidden]{display:none}
+.hp .hpi{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1f3346,#0d141c 72%);display:grid;place-items:center}
+.hp .hpi svg{width:28px;height:28px;fill:none;stroke:var(--hunt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hp b{display:block;font:800 20px/1.05 "Barlow Condensed",sans-serif}.hp em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--hunt);line-height:1.2;margin-top:2px}
+.hp[aria-pressed=true]{border-style:solid;border-color:var(--hunt);background:#1b2633}
+.team li.tlbl{min-height:0;padding:6px 0 0;border:0;background:none;font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.team li.hslot{border:2px dashed color-mix(in srgb,var(--hunt) 60%,transparent);background:transparent;justify-content:flex-start;cursor:pointer}
+.team li.hslot .plus{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--hunt);color:var(--huntInk);font:800 28px/1 Barlow,sans-serif}
+.team li.hslot b{color:var(--hunt)}.team li.hslot span{margin-left:auto}
+.team li.hman{border-color:var(--hunt);background:#1b2633;gap:8px}.team li.hman b{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.team li.hman span{color:var(--hunt);font-weight:800}.team li.hunt span{color:var(--hunt)}
+.team li.hman .btn{min-height:34px;padding:0 10px;font-size:14px}
 .rh{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 42%,#2a3a4d,#0b0a0e 80%);box-shadow:0 0 0 2px rgba(0,0,0,.3)}.board .row .rh svg{display:block;width:100%;height:100%}
 .board{container-type:inline-size}.row.hd{gap:4px}
 @container (max-width:100px){.row.hd{gap:3px;font-size:14px}.board .row.hd .rh{width:26px;height:26px}}  /* a narrow phone: the name still fits next to the head */
@@ -553,6 +564,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
           </div>
           <p class="hint" id="modeHint"></p>
           <span class="rl">Lovac</span>
+          <button class="hp" id="hpBtn" type="button" aria-pressed="false" hidden><span class="hpi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5c.6-4.2 3.6-6.6 7.5-6.6s6.9 2.4 7.5 6.6"/><path d="M17.5 3.5l2 2M19.5 3.5l-2 2"/></svg></span><span><b>Lovac je igrač</b><em>Ti ili netko od prijatelja lovi ostale</em></span></button>
           <div class="hunters" id="hunters"></div>
           <p class="hint" id="huntTag"></p>
           <button class="go" id="startBtn" disabled>Učitavam pitanja…</button>
@@ -584,7 +596,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">bb5ac84ab9</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">ccda30e698</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1814,7 +1826,7 @@ const LEN=8,ANSWER_S=5,CASH_S=60,FIN_S=120,PER=500,RESCUE=5000;
 const FSLOW={mc:1,open:2.1};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let Q=[],BY={},CATS=[],used=new Set(),G={},T={players:[],hist:[]},sel='barun',best=0,muted=false,AC=null,timers=[],micOff=false;
-let S={n:1,names:['','','',''],mode:'mc',where:'one',me:''};
+let S={n:1,names:['','','',''],mode:'mc',where:'one',me:'',hp:false};  /* hp: online, a player is the chaser */
 /* network play state (see "Svatko na svom mobitelu" below); g is set while a network game runs */
 const NET={on:false,host:false,code:'',name:'',id:Math.random().toString(36).slice(2,10),conns:[],seq:0,seen:new Set(),queue:[],roster:[],rs:null,seenAt:{},g:null,me:-1,ph:'',last:null,lastQ:null,cs:[],mine:null,fv:null,hv:null,myCash:0,waiting:false,found:false,hiAt:0,syncAt:0};
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
@@ -1823,7 +1835,12 @@ try{best=+localStorage.getItem('tz-best')||0;muted=localStorage.getItem('tz-mute
   const s=JSON.parse(localStorage.getItem('tz-set')||'null');if(s&&Array.isArray(s.names))S=Object.assign(S,s)}catch(e){}
 const saveLS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const saveSet=()=>saveLS('tz-set',JSON.stringify(S));
-const HUNT=()=>HUNTERS.find(h=>h.id===(NET.g?NET.g.h:sel));
+const HP_ID='pl',HC_S=10,PB_S=5,HUNT_WIN=5000;  /* a player chaser who wins gets a fixed 5.000 € (user, 9 Dec) */  /* a player as the chaser: HC_S seconds to answer in the chase, PB_S for the team after a miss in the final */
+const HP_LINES={offer:['Biraj pametno. Ja te čekam.','Uzmi koju hoćeš, stići ću te.'],catch:['Uhvaćen si!','Kraj trke za tebe.'],miss:['Ovaj put si imao sreće.','Idemo dalje.']};
+const HUNT=()=>{const id=NET.g?NET.g.h:sel;
+  if(id===HP_ID){const p=T.players.find(x=>x.hunter)||{name:'Lovac',av:null};return Object.assign({id:HP_ID,name:p.name,av:p.av,human:true,m:!(p.av&&p.av.s==='z'),acc:.8,speed:4},HP_LINES)}
+  return HUNTERS.find(h=>h.id===id)};
+const amHunter=()=>!!(NET.g&&T.players[NET.me]&&T.players[NET.me].hunter);
 const said=(h,m,f)=>h.m?m:f;
 const MODE=()=>NET.g?NET.g.m:S.mode;
 const OPEN=()=>MODE()==='open';
@@ -2116,7 +2133,7 @@ const RUN='<svg aria-hidden="true"><use href="#run"/></svg>';
 function drawTrack(el,me,hunt,opt){
   opt=opt||{};
   const h=HUNT(),you=opt.amount!=null?eur(opt.amount):'TI';
-  const hh=opt.heads&&h.img?`<span class="rh"><svg viewBox="${h.hc||'0 0 512 512'}"><image href="${h.img}" width="512" height="512"/></svg></span>`:RUN,
+  const hh=opt.heads&&h.img?`<span class="rh"><svg viewBox="${h.hc||'0 0 512 512'}"><image href="${h.img}" width="512" height="512"/></svg></span>`:opt.heads&&h.human?`<span class="rh">${avHead(h.av).innerHTML}</span>`:RUN,
     mh=opt.heads?`<span class="rh">${avHead(opt.av).innerHTML}</span>`:RUN;  /* in the game: heads instead of the running figure */
   let rows='';
   for(let i=0;i<=LEN;i++){
@@ -2147,7 +2164,7 @@ function setPts(lbl,n){$('ptsLbl').textContent=lbl;$('pts').textContent=eur(n)}
 function status(id,html){$(id).innerHTML=html}
 const P=()=>T.players[T.idx];
 const curAv=()=>{const p=T.players[T.idx];return p&&p.av||null};
-const many=()=>T.players.length>1;
+const many=()=>T.players.filter(p=>!p.hunter).length>1;  /* the player-chaser is not one of the team */
 const V=(pl,sg)=>many()&&!T.rescue?pl:sg;
 
 /* start screen; ACC = which big button is open (none at first) */
@@ -2180,12 +2197,15 @@ function drawSetup(){
   $('modeHint').textContent=S.mode==='open'
     ?'U brzoj rundi i finalu odgovor upisuješ'+(SR?' ili izgovaraš (drži gumb mikrofona dok govoriš, pa pusti)':'')+', a „Dalje” preskače pitanje. Male tipfelere i drukčiji izgovor stranih imena igra oprašta, a za osobe je dovoljno prezime. U bijegu od lovca uvijek su tri ponuđena odgovora.'
     :'Tri ponuđena odgovora u svim rundama. Kriv odgovor u brzoj rundi i finalu kratko te blokira.';
+  drawHunters();
 }
 function drawHunters(){
-  $('hunters').innerHTML=HUNTERS.map(h=>`<button class="hn" data-id="${h.id}" aria-pressed="${h.id===sel}"><span class="hav">${h.img?`<img src="${h.img}" alt="">`:'<svg><use href="#run"/></svg>'}</span><b>${h.name}</b><em>${h.lvl}</em></button>`).join('');
-  const H=HUNTERS.find(h=>h.id===sel)||HUNTERS[0];$('huntTag').textContent=`${H.name}: ${H.tag}`;
-  document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
+  const hpOn=ACC==='net'&&!!S.hp;$('hpBtn').hidden=ACC!=='net';$('hpBtn').setAttribute('aria-pressed',hpOn);
+  $('hunters').innerHTML=HUNTERS.map(h=>`<button class="hn" data-id="${h.id}" aria-pressed="${h.id===sel&&!hpOn}"><span class="hav">${h.img?`<img src="${h.img}" alt="">`:'<svg><use href="#run"/></svg>'}</span><b>${h.name}</b><em>${h.lvl}</em></button>`).join('');
+  const H=HUNTERS.find(h=>h.id===sel)||HUNTERS[0];$('huntTag').textContent=hpOn?'U sobi netko dodirne „Postani lovac” i postaje lovac. Igra kreće tek kad soba ima lovca.':`${H.name}: ${H.tag}`;
+  document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);if(S.hp){S.hp=false;saveSet()}drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
 }
+$('hpBtn').onclick=()=>{S.hp=true;saveSet();drawHunters()};
 function home(){clearTimers();show('s-start','Postavke igre');setMoney();drawStreak();drawDaily();drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})}
 
 /* team flow */
@@ -2198,6 +2218,7 @@ function newGame(){
 function drawTeam(pickable){
   const ul=$('teamList');ul.innerHTML='';
   T.players.forEach((p,i)=>{
+    if(p.hunter)return;
     const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
     n.textContent=p.name;
     if(pickable&&p.gone){li.className='out';s.textContent='nije više u igri'}
@@ -2250,8 +2271,8 @@ function startCash(){
   nextCash();
 }
 function nextCash(){
-  if(G.clk.dead)return;
-  fastQ($('cashQ'),pick(1,2,OPEN()),()=>G.clk.dead,(ok,open,ms,pass,how)=>{
+  if(!G.clk||G.clk.dead)return;
+  fastQ($('cashQ'),pick(1,2,OPEN()),()=>!G.clk||G.clk.dead,  /* G is reset when a game is broken off */(ok,open,ms,pass,how)=>{
     tally(RP()&&RP().cash,ok,ms,pass);
     if(ok){G.cash+=PER;G.n++;$('cashN').textContent=G.n;setPts('Novac',G.cash)}
     tell(Object.assign({t:'cr',ok,pass,cash:G.cash,n:G.n},how));
@@ -2284,34 +2305,43 @@ function startChase(pos,bank){
   later(chaseQ,500);
 }
 function chaseQ(){
-  const h=HUNT(),q=pick(1,3,false),o=opts(q,3),t0=performance.now();
-  const huntAt=h.speed*(.45+Math.random()*1.1)*1000;
-  tell({t:'chq',q:q.slice(0,5),o});
+  const h=HUNT(),hum=!!h.human,q=pick(1,3,false),o=opts(q,3),t0=performance.now(),n=G.qn=(G.qn||0)+1;
+  const huntAt=h.speed*(.45+Math.random()*1.1)*1000,hn=esc(h.name);
+  tell({t:'chq',q:q.slice(0,5),o,n});
   let mine=null,hp=null,shown=false,tm=0;
   $('chaseHud').style.visibility='hidden';$('chaseBar').style.width='100%';
-  status('chaseStatus',`Ti i ${h.name} odgovarate istodobno. Čim jedno odgovori, drugo ima ${ANSWER_S} sekundi.`);
-  const countdown=onEnd=>{$('chaseHud').style.visibility='visible';G.tick=-1;
+  status('chaseStatus',hum?`Ti i ${hn} odgovarate istodobno. Čim ${hn} odgovori, imaš još ${ANSWER_S} sekundi.`
+    :`Ti i ${hn} odgovarate istodobno. Čim jedno odgovori, drugo ima ${ANSWER_S} sekundi.`);
+  const countdown=onEnd=>{$('chaseTime').textContent=ANSWER_S;$('chaseBar').style.width='100%';$('chaseHud').style.visibility='visible';G.tick=-1;
     G.clk=makeClock(ANSWER_S,t=>{$('chaseBar').style.width=(t/ANSWER_S*100)+'%';$('chaseTime').textContent=Math.ceil(t);
       const s=Math.ceil(t);if(s!==G.tick&&s>0){G.tick=s;sTick()}},onEnd)};
   const both=()=>{if(mine===null||hp===null||shown)return;shown=true;if(G.clk)G.clk.stop();later(reveal,500)};
-  const huntLock=()=>{
+  /* k: the player-chaser's pick (-1 = no answer in time) */
+  const huntLock=k=>{
     if(hp!==null)return;
-    hp=huntPick(q,o,h.acc-.05*(q[4]-1));tell({t:'chl',w:'h'});
+    if(G.hclk){G.hclk.stop();G.hclk=null}G.onHca=null;
+    hp=hum?(k>=0&&k<o.length?k:-1):huntPick(q,o,h.acc-.05*(q[4]-1));tell({t:'chl',w:'h'});
     if(mine===null){
-      status('chaseStatus',`<b>${h.name}</b> ${said(h,'je odgovorio','je odgovorila')}. Imaš još <b>${ANSWER_S} sekundi</b>!`);
+      status('chaseStatus',hum&&hp<0?`<b>${hn}</b> nije ${said(h,'stigao','stigla')} odgovoriti. Imaš još <b>${ANSWER_S} sekundi</b>!`
+        :`<b>${hn}</b> ${said(h,'je odgovorio','je odgovorila')}. Imaš još <b>${ANSWER_S} sekundi</b>!`);
       countdown(()=>{if(mine!==null)return;mine=-1;btns.forEach(b=>b.disabled=true);sBad();
         status('chaseStatus','<b>Isteklo je vrijeme!</b> Odgovor se računa kao netočan.');both()});
     }else both();
   };
   const btns=renderQ($('chaseQ'),q,o,i=>{
     if(mine!==null)return;mine=i;tm=performance.now()-t0;tell({t:'chl',w:'p'});if(G.clk)G.clk.stop();btns[i].classList.add('pick');
-    if(hp===null){status('chaseStatus',`Čeka se ${h.name}…`);
-      later(huntLock,Math.min(Math.max(huntAt-(performance.now()-t0),600),(ANSWER_S-.5)*1000))}
+    if(hp===null){status('chaseStatus',`Čeka se ${hn}…`);
+      if(!hum)later(huntLock,Math.min(Math.max(huntAt-(performance.now()-t0),600),(ANSWER_S-.5)*1000))}
     else both();
   });
-  later(huntLock,huntAt);
+  if(hum){
+    /* the chaser's 10 s run unseen here (only the chaser sees them, user 9 Dec); the runner's 5 s start when he answers.
+       A little extra time for his answer to arrive over the network. */
+    G.hclk=makeClock(HC_S,()=>{},()=>later(()=>huntLock(-1),800));
+    G.onHca=m=>{if(+m.n===n)huntLock(+m.pick)};
+  }else later(huntLock,huntAt);
   function reveal(){
-    const ok=mine>=0&&o[mine]===q[1],hok=o[hp]===q[1];
+    const ok=mine>=0&&o[mine]===q[1],hok=hp>=0&&o[hp]===q[1];
     $('chaseHud').style.visibility='hidden';
     if(mine>=0)btns[mine].classList.remove('pick');
     mark(btns,o,q,mine,hp);log(q,ok);tell({t:'chr',mine,hp});
@@ -2324,7 +2354,7 @@ function chaseQ(){
       tell({t:'chs',me:G.me,hunt:G.hunt,bank:G.bank,res:G.me>=LEN?'home':G.hunt>=G.me?'caught':''});
       if(G.me>=LEN){if(RP())RP().home=1;P().home=true;P().amount=G.bank;T.bank+=G.bank;lights('win');setPts('Banka',T.bank);
         status('chaseStatus',`<b>Na cilju si!</b> ${eur(G.bank)} ide u banku.`);later(afterChase,1800);return}
-      if(G.hunt>=G.me){if(RP())RP().home=0;P().home=false;lights('lose');buzz(300);status('chaseStatus',`<b>${h.name}:</b> „${rnd(h.catch)}”`);later(afterChase,2000);return}
+      if(G.hunt>=G.me){if(RP())RP().home=0;P().home=false;lights('lose');buzz(300);status('chaseStatus',`<b>${hn}:</b> „${rnd(h.catch)}”`);later(afterChase,2000);return}
       if(gap===1)buzz(80);
       const msg=!hok&&ok?`„${rnd(h.miss)}” `:'';
       status('chaseStatus',`${msg}Do cilja još <b>${LEN-G.me}</b>. Lovac je <b>${gap}</b> ${korak(gap)} iza.`);
@@ -2344,8 +2374,8 @@ function startFin1(){
   nextFin1();
 }
 function nextFin1(){
-  if(G.clk.dead)return;
-  fastQ($('f1Q'),pick(1,2,OPEN()),()=>G.clk.dead,(ok,open,ms,pass)=>{
+  if((!G.clk||G.clk.dead))return;
+  fastQ($('f1Q'),pick(1,2,OPEN()),()=>(!G.clk||G.clk.dead),(ok,open,ms,pass)=>{
     tally(R&&R.fin&&R.fin.run,ok,ms,pass);
     if(ok){G.steps++;$('f1N').textContent=G.steps}
     later(nextFin1,ok?(open?600:350):(open?1300:1500));
@@ -2366,14 +2396,14 @@ function drawMeter(){
   $('f2C').textContent=G.c;$('f2T').textContent=G.target;
 }
 function huntTurn(){
-  if(G.over||G.clk.dead)return;
+  if(G.over||(!G.clk||G.clk.dead))return;
   const h=HUNT(),q=pick(1,2,OPEN()),el=$('f2Q');
   let o=null,btns=null,say=null;
   if(OPEN()){head(el,q,h.name+' odgovara');say=document.createElement('p');say.className='chs';say.textContent=h.name+' razmišlja…';el.appendChild(say)}
   else{o=opts(q,3);btns=renderQ(el,q,o,null,h.name+' odgovara')}
   const wait=h.speed*FSLOW[MODE()]*(.75+Math.random()*.5)*1000,t0=performance.now();
   const step=()=>{
-    if(G.over||G.clk.dead)return;
+    if(G.over||(!G.clk||G.clk.dead))return;
     if(performance.now()-t0<wait){later(step,100);return}
     const hok=Math.random()<h.acc+.03;let wrongTxt='';if(R&&R.fin)R.fin[hok?'hc':'hw']++;
     if(OPEN()){wrongTxt=rnd(q[2]);say.textContent=h.name+': '+(hok?q[1]:wrongTxt);say.className='chs '+(hok?'ok':'no')}
@@ -2410,7 +2440,8 @@ function pushback(q,o,wrongTxt){
 /* 5. end */
 function end(win,stage){
   clearTimers();
-  const h=HUNT(),box=$('endBox'),prize=win?T.prize:0;
+  const h=HUNT(),box=$('endBox'),hu=amHunter(),prize=win&&!hu?T.prize:0;
+  if(hu){endHunter(win);return}
   if(R){R.win=win?1:0;R.prize=prize;R.end=stage||'final';if(R.fin&&stage!=='chase'&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(win,myShare(prize))}
   endStatsBox();
   const rec=win&&prize>myBest();
@@ -2429,7 +2460,7 @@ function end(win,stage){
   const sl=$('shareList');sl.innerHTML='';
   if(win&&many()){
     const share=Math.floor(prize/T.split/10)*10;
-    T.players.filter(p=>T.rescue||p.home).forEach(p=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
+    T.players.filter(p=>!p.hunter&&(T.rescue||p.home)).forEach(p=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
       n.textContent=p.name;s.textContent=eur(share);li.className='home';li.append(n,s);sl.appendChild(li)});
   }
   const ok=T.hist.filter(x=>x.ok).length;
@@ -2439,6 +2470,25 @@ function end(win,stage){
     cb.type='checkbox';cb.id='rv'+i;cb.dataset.i=i;
     const t=document.createElement('span');t.textContent=x.q+' ';const s=document.createElement('small');s.textContent='Točno: '+x.a+(x.ok?'':' (promašeno)');
     t.appendChild(s);l.append(cb,t);li.appendChild(l);$('revList').appendChild(li)});
+}
+/* the end on the player-chaser's phone: team won = he lost */
+function endHunter(teamWin){
+  const won=!teamWin,box=$('endBox'),h=HUNT();
+  const prize=won?HUNT_WIN:0;
+  if(R){R.win=won?1:0;R.prize=prize;R.end='final';R.hc=1;if(R.fin&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(won,prize)}
+  if(won&&prize>myBest()&&ACCT&&ACCT.uid)saveLS('tz-best:'+ACCT.uid,prize);
+  if(won&&prize>best){best=prize;saveLS('tz-best',best)}
+  endStatsBox();
+  show('s-end',won?'Pobjeda':'Kraj igre');lights(won?'win':'lose');setMoney();
+  $('againBtn').hidden=!NET.host;$('homeBtn').textContent='Natrag u sobu';$('homeBtn').classList.remove('alt');$('againBtn').classList.add('alt');
+  const n=G.target||0;
+  box.innerHTML=`<h1>${won?'Uhvatio si ih!':'Ekipa ti je pobjegla'}</h1><p class="lede"></p>`;
+  box.querySelector('.lede').textContent=won?`Kao lovac ${said(h,'stigao si','stigla si')} ${n} ${korak(n)} prije isteka vremena.${T.prize?' Ekipa ne nosi kući '+eur(T.prize)+'.':''} Osvajaš ${eur(HUNT_WIN)}.`
+    :`Kao lovac nisi ${said(h,'stigao','stigla')} ${n} ${korak(n)} na vrijeme. Ekipa osvaja ${eur(T.prize)}.`;
+  const sl=$('shareList');sl.innerHTML='';
+  const ok=T.hist.filter(x=>x.ok).length;
+  $('revSum').textContent=`Pitanja iz ove igre (${T.hist.length}, točno ${ok})`;
+  $('revList').innerHTML='';
 }
 $('copyBtn').onclick=()=>{
   const txt=[...document.querySelectorAll('#revList input:checked')].map(c=>T.hist[+c.dataset.i]).map(x=>`- ${x.q} → ${x.a}`).join('\n');
@@ -2683,7 +2733,7 @@ $('statsClear').onclick=()=>{
    The cash round is played by everyone at once; the phone whose turn it is runs its own chase and tells the others
    what happens, so they can watch. Anyone who knows the room code could read the room's messages:
    they carry only first names and game moves. */
-const NETV=3,ROOM_MAX=4,FIN_GAP=400;  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
+const NETV=4,ROOM_MAX=4,FIN_GAP=400;  /* ROOM_MAX: players who run; with a player-chaser the room has one more */  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
 const BROKERS=[{u:'wss://broker.hivemq.com:8884/mqtt'},{u:'wss://broker.emqx.io:8084/mqtt'},{u:'wss://public.cloud.shiftr.io',user:'public',pass:'public'}];
 const U8E=new TextEncoder(),U8D=new TextDecoder();
 /* a small MQTT 3.1.1 client: connects, subscribes to one topic, publishes and receives at QoS 0, reconnects by itself */
@@ -2742,6 +2792,7 @@ const nameOf=i=>T.players[i]?T.players[i].name:'';
 const RX=[['👏','Bravo','Bravo!'],['🤯','Teško','Teško pitanje!'],['😬','Skoro','Skoro!'],['💪','Ajmo','Ajmo, možeš ti to!'],['😂','Haha','Hahaha'],['🔥','Vatra','Vatra!']];
 function rxCan(){
   if(!NET.g||NET.me<0||onScr('s-end'))return false;
+  if(amHunter())return T.phase==='final'&&T.sub!=='f2';
   if(T.phase==='chase')return T.idx!==NET.me;
   if(T.phase==='final')return !(T.ans||[]).includes(NET.me);
   return false;
@@ -2827,7 +2878,7 @@ setInterval(()=>{if(NET.on)netRefresh()},2000);
 
 function netConnect(code){
   netClose(0);
-  Object.assign(NET,{on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null,hi:0,ht:0,byes:new Set(),hold:false,left:0,qmax:0,hidAt:0});
+  Object.assign(NET,{hc:null,hcClk:null,on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null,hi:0,ht:0,byes:new Set(),hold:false,left:0,qmax:0,hidAt:0});
   NET.conns=BROKERS.map(b=>mqtt(b,'trkaznanja/v1/'+code,netRecv,netUp));
   netDot();wakeLock();
 }
@@ -2860,38 +2911,73 @@ function netLobby(){
 }
 function netLobbyList(){
   const r=NET.roster,ul=$('lobbyList');
+  const rs=NET.host?{h:S.hp?HP_ID:sel,m:S.mode,hc:NET.hc}:NET.rs,hp=!!rs&&rs.h===HP_ID,hc=hp?rs.hc:null,hu=hc&&r.find(p=>p.id===hc);
   /* the list is redrawn only when something in it changed, so a tap on a player (opens the profile) is not lost */
-  const key=JSON.stringify(r.map(p=>[p.id,p.name,online(p.id),p.av]))+NET.id+(ACCT_OK&&signedIn());
+  const key=JSON.stringify(r.map(p=>[p.id,p.name,online(p.id),p.av]))+NET.id+(ACCT_OK&&signedIn())+'|'+hp+'|'+(hu?hu.id:'');
   if(ul.dataset.k!==key){ul.dataset.k=key;ul.innerHTML='';
-  r.forEach((p,i)=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span'),on=online(p.id),t=[];
-    if(p.id===NET.id)t.push('ti');if(i===0)t.push('domaćin');if(!on)t.push('nije spojen');
-    n.textContent=p.name;s.textContent=t.join(', ')||'u sobi';li.className=on?'':'off';li.append(avHead(p.av),n,s);ul.appendChild(li);
-    if(ACCT_OK&&signedIn())tapOpen([li],()=>profOpen({name:p.name,av:p.av}))})}
-  const rs=NET.host?{h:sel,m:S.mode}:NET.rs,hn=rs&&HUNTERS.find(h=>h.id===rs.h);
-  $('lobbySet').textContent=hn?`Lovac: ${hn.name} · ${rs.m==='open'?'Upiši ili izgovori':'Ponuđeni odgovori'}`:'';
-  $('lobbyText').textContent=NET.host?(r.length<2?'Pošalji poziv ili reci kod ostalima. Kad netko uđe, pojavit će se ovdje.':'Kad su svi u sobi, dodirni Kreni.')
+    const row=(p,i)=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span'),on=online(p.id),t=[];
+      if(p.id===NET.id)t.push('ti');if(i===0)t.push('domaćin');if(!on)t.push('nije spojen');
+      n.textContent=p.name;s.textContent=t.join(', ')||'u sobi';li.className=on?'':'off';li.append(avHead(p.av),n,s);
+      if(ACCT_OK&&signedIn())tapOpen([li],()=>profOpen({name:p.name,av:p.av}));return li};
+    const lbl=t=>{const li=document.createElement('li');li.className='tlbl';li.textContent=t;ul.appendChild(li)};
+    if(hp){
+      lbl('Lovac');
+      if(hu){const li=row(hu,r.indexOf(hu)),me=hu.id===NET.id;  /* the label above says it is the chaser */
+        li.classList.add('hman');
+        if(me){li.onclick=null;li.classList.remove('tap');const x=mkBtn('Makni se','btn');x.onclick=e=>{e.stopPropagation();hcTap(false)};li.appendChild(x)}
+        ul.appendChild(li)}
+      else{const li=document.createElement('li');li.className='hslot';li.setAttribute('role','button');li.tabIndex=0;
+        li.innerHTML='<span class="plus" aria-hidden="true">+</span><b>Postani lovac</b><span>nitko još</span>';
+        li.onclick=()=>hcTap(true);li.onkeydown=e=>{if(e.key==='Enter')hcTap(true)};ul.appendChild(li)}
+      lbl('Bježe od lovca');
+    }
+    r.forEach((p,i)=>{if(!(hu&&p.id===hu.id))ul.appendChild(row(p,i))});
+  }
+  const hn=rs&&!hp&&HUNTERS.find(h=>h.id===rs.h),md=rs&&rs.m==='open'?'Upiši ili izgovori':'Ponuđeni odgovori';
+  $('lobbySet').textContent=hp?`Lovac: igrač${hu?' ('+hu.name+')':''} · ${md}`:hn?`Lovac: ${hn.name} · ${md}`:'';
+  const on=r.filter(p=>online(p.id)),hcOk=!!hu&&online(hu.id),n=on.length-(hcOk?1:0);
+  $('lobbyText').textContent=hp&&!hcOk?'Netko mora postati lovac: neka dodirne „Postani lovac”.'
+    :NET.host?(r.length<2?'Pošalji poziv ili reci kod ostalima. Kad netko uđe, pojavit će se ovdje.':'Kad su svi u sobi, dodirni Kreni.')
     :(NET.found?'Čeka se da '+(r[0]?r[0].name:'domaćin')+' pokrene igru.':'Spajam se na sobu…');
   /* the host can still change the chaser and the answer mode here */
   $('lobbyOpts').hidden=!NET.host;
   if(NET.host){
-    $('lobbyHunt').innerHTML=HUNTERS.map(h=>`<button data-id="${h.id}" aria-pressed="${h.id===sel}">${h.name}</button>`).join('');
-    $('lobbyHunt').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);hostRoom()});
+    $('lobbyHunt').innerHTML=[[HP_ID,'Igrač'],...HUNTERS.map(h=>[h.id,h.name])].map(([id,t])=>`<button data-id="${id}" aria-pressed="${S.hp?id===HP_ID:id===sel}">${t}</button>`).join('');
+    $('lobbyHunt').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;
+      if(id===HP_ID)S.hp=true;else{S.hp=false;sel=id;saveLS('tz-hunter',sel)}saveSet();hostRoom()});
     $('lobbyMode').innerHTML=[['mc','Ponuđeni odgovori'],['open','Upiši ili izgovori']].map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===S.mode}">${t}</button>`).join('');
     $('lobbyMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveSet();hostRoom()});
   }
-  const go=$('lobbyGo'),n=r.filter(p=>online(p.id)).length;
-  go.hidden=!NET.host;go.disabled=n<2;go.textContent=n<2?'Čeka se još barem jedan igrač':`Kreni (${n} ${igrac(n)})`;
+  const go=$('lobbyGo');go.hidden=!NET.host;
+  if(hp){go.disabled=!hcOk||n<1||n>ROOM_MAX;go.textContent=!hcOk?'Čeka se lovac':n<1?'Čeka se još barem jedan igrač':n>ROOM_MAX?`Bježati može najviše ${ROOM_MAX} igrača`:`Kreni (lovac + ${n} ${igrac(n)})`}
+  else{go.disabled=n<2||n>ROOM_MAX;go.textContent=n<2?'Čeka se još barem jedan igrač':n>ROOM_MAX?`S ovim lovcem igra najviše ${ROOM_MAX} igrača`:`Kreni (${n} ${igrac(n)})`}
   lobbyFriends();
 }
-function hostRoom(){netSend({t:'room',pl:NET.roster,h:sel,m:S.mode,g:!!NET.g});if(onScr('s-lobby'))netLobbyList()}
+function hcTap(on){if(NET.host)hostSetHc(NET.id,on);else netSend({t:'hcs',on})}
+function hostSetHc(id,on){
+  if(!S.hp||!NET.roster.some(p=>p.id===id))return;
+  const cur=NET.hc&&NET.roster.find(p=>p.id===NET.hc&&online(p.id));
+  if(on){if(!cur)NET.hc=id}else if(NET.hc===id)NET.hc=null;
+  hostRoom();
+}
+function hostRoom(){netSend({t:'room',pl:NET.roster,h:S.hp?HP_ID:sel,m:S.mode,g:!!NET.g,hc:S.hp?NET.hc:null});if(onScr('s-lobby'))netLobbyList()}
 function hostPhase(m){m.k=(m.gid||NET.g.gid)+':'+m.t+(m.i!=null?':'+m.i:'');NET.last=m;NET.lastQ=null;netAll(m)}
 function hostStart(){
   if(!NET.host)return;
-  const pl=NET.roster.filter(p=>online(p.id));
+  const pl=NET.roster.filter(p=>online(p.id)),gid=Math.random().toString(36).slice(2,8);
+  if(S.hp){
+    /* a player is the chaser: he goes last in the list, flagged, and never has a turn of his own */
+    const hu=pl.find(p=>p.id===NET.hc),run=pl.filter(p=>p!==hu);
+    if(!hu||run.length<1||run.length>ROOM_MAX){netLobby();netNote(!hu?'Netko mora postati lovac.':run.length<1?'Uz lovca treba barem jedan igrač.':`Bježati može najviše ${ROOM_MAX} igrača.`);return}
+    NET.roster=pl;
+    hostPhase({t:'start',gid,pl:shuffle(run).concat([Object.assign({},hu,{hunter:1})]),h:HP_ID,m:S.mode});
+    hostStep();return;
+  }
   if(pl.length<2){netLobby();netNote('Za igru trebaju barem dva spojena igrača.');return}
+  if(pl.length>ROOM_MAX){netLobby();netNote(`S ovim lovcem igra najviše ${ROOM_MAX} igrača.`);return}
   NET.roster=pl;
   /* the turn order is drawn at random, not the order of joining the room */
-  hostPhase({t:'start',gid:Math.random().toString(36).slice(2,8),pl:shuffle(pl),h:sel,m:S.mode});
+  hostPhase({t:'start',gid,pl:shuffle(pl),h:sel,m:S.mode});
   hostStep();
 }
 $('mkRoom').onclick=()=>{
@@ -2925,23 +3011,24 @@ function netOn(m){
     case 'hi':return onHi(m);
     case 'room':{
       if(H)return;
-      NET.found=true;NET.rs={h:m.h,m:m.m};
-      NET.roster=(Array.isArray(m.pl)?m.pl:[]).slice(0,ROOM_MAX).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač',av:avClean(p.av)}));
+      NET.found=true;NET.rs={h:m.h,m:m.m,hc:m.hc?String(m.hc):null};
+      NET.roster=(Array.isArray(m.pl)?m.pl:[]).slice(0,ROOM_MAX+1).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač',av:avClean(p.av)}));
       NET.roster.forEach(p=>{if(!NET.seenAt[p.id])NET.seenAt[p.id]=Date.now()});
-      if(NET.roster.some(p=>p.id===NET.id))$('lobbyNote').textContent='';
+      if(NET.roster.some(p=>p.id===NET.id)&&!(NET.noteKeep>Date.now()))$('lobbyNote').textContent='';
       else if(!m.g&&Date.now()-NET.hiAt>3000){NET.hiAt=Date.now();netSend({t:'hi',name:NET.name,av:myAv()})}
       if(m.g)netResync();
       if(onScr('s-lobby'))netLobbyList();
       return;
     }
-    case 'full':netNote('Soba je puna: igra najviše 4 igrača.');return;
+    case 'full':netNote('Soba je puna.');return;
     case 'busy':netNote('U ovoj sobi igra je već u tijeku. Pričekaj da završi pa uđi ponovno.');return;
     case 'close':if(H)return;netClose(0);home();netNote('Domaćin je zatvorio sobu.');return;
     case 'host':return onHost(m);
+    case 'hcs':if(H&&!NET.g)hostSetHc(m.f,!!m.on);return;  /* someone takes or leaves the chaser's place in the room */
     case 'bye':
       NET.byes.add(m.f);
       if(!H){if(NET.g&&T.players[NET.hi]&&T.players[NET.hi].id===m.f){NET.seenAt[m.f]=0;netRefresh()}return}
-      if(!NET.g){NET.roster=NET.roster.filter(p=>p.id!==m.f);hostRoom()}
+      if(!NET.g){NET.roster=NET.roster.filter(p=>p.id!==m.f);if(NET.hc===m.f)NET.hc=null;hostRoom()}
       else{const i=T.players.findIndex(p=>p.id===m.f);if(i>=0&&!T.players[i].gone)netAll({t:'gone',i})}
       return;
   }
@@ -2963,6 +3050,8 @@ function netOn(m){
     case 'chq':if(fromChaser)specQ(m);return;
     case 'chl':if(fromChaser)specLock(m);return;
     case 'chr':if(fromChaser)specRev(m);return;
+    case 'hca':{const hu=T.players.find(p=>p.hunter);if(T.phase==='chase'&&T.idx===NET.me&&hu&&hu.id===m.f&&G.onHca)G.onHca(m);return}  /* the player-chaser's answer in my chase */
+    case 'hfa':if(H)hostHuntJudge(m);return;  /* the player-chaser's answer in the final */
     case 'chdone':{
       const p=T.players[m.i];if(!p)return;
       if(!p.done){
@@ -2974,6 +3063,7 @@ function netOn(m){
     }
     case 'gone':{
       const p=T.players[m.i];if(!p||p.gone)return;
+      if(p.hunter){p.gone=true;hcAbort();return}  /* the player-chaser left: the game stops, everyone back to the room */
       p.gone=true;if(T.phase==='chase'&&!p.done){p.done=true;p.home=false}
       T.bank=T.players.reduce((a,x)=>a+(x.home?x.amount:0),0);
       goneNote(m.i);
@@ -3002,7 +3092,7 @@ function onHi(m){
   if(!NET.host)return;
   let p=NET.roster.find(x=>x.id===m.f);
   if(!NET.g){
-    if(!p){if(NET.roster.length>=ROOM_MAX){netSend({t:'full',to:m.f});return}p={id:m.f,name:''};NET.roster.push(p)}
+    if(!p){if(NET.roster.length>=ROOM_MAX+(S.hp?1:0)){netSend({t:'full',to:m.f});return}p={id:m.f,name:''};NET.roster.push(p)}
     p.name=cleanName(m.name)||'Igrač '+NET.roster.length;p.av=avClean(m.av);hostRoom();return;
   }
   if(T.players.some(x=>x.id===m.f)){hostRoom();if(NET.last)netSend(NET.last);if(NET.lastQ)netSend(NET.lastQ)}
@@ -3014,13 +3104,17 @@ function onStart(m){
   if(!Array.isArray(m.pl))return;
   const me=m.pl.findIndex(p=>p.id===NET.id);if(me<0)return;
   NET.ph=m.k;clearTimers();
-  NET.g={gid:String(m.gid),h:HUNTERS.some(h=>h.id===m.h)?m.h:'barun',m:m.m==='open'?'open':'mc'};
+  NET.g={gid:String(m.gid),h:m.h===HP_ID||HUNTERS.some(h=>h.id===m.h)?m.h:'barun',m:m.m==='open'?'open':'mc'};
   Object.assign(NET,{me,cs:[],mine:null,fv:null,hv:null,spec:null,waiting:false,hi:Math.max(0,m.pl.findIndex(p=>p.id===m.f)),ht:0,hold:false,left:0,qmax:0,byes:new Set()});
   used=new Set();G={tick:-1};
-  T={players:m.pl.slice(0,ROOM_MAX).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač',av:avClean(p.av),home:false,amount:0,done:false,gone:false})),idx:-1,bank:0,hist:[],phase:'chase'};
-  R={v:1,t:Date.now(),m:NET.g.m,h:NET.g.h,n:T.players.length,net:1,pl:[],fin:null};
+  T={players:m.pl.slice(0,ROOM_MAX+1).map(p=>({id:String(p.id),name:cleanName(p.name)||'Igrač',av:avClean(p.av),home:false,amount:0,done:false,gone:false,hunter:NET.g.h===HP_ID&&!!p.hunter})),idx:-1,bank:0,hist:[],phase:'chase'};
+  if(NET.g.h===HP_ID&&!T.players.some(p=>p.hunter))NET.g.h='barun';  /* a start without a chaser cannot happen; be safe */
+  T.players.forEach(p=>{if(p.hunter){p.done=true}});
+  R={v:1,t:Date.now(),m:NET.g.m,h:NET.g.h,n:T.players.filter(p=>!p.hunter).length,net:1,pl:[],fin:null};
   show('s-turn','Ekipa');setPts('Banka',0);$('turnGo').hidden=true;$('turnTitle').textContent='Igra počinje';
-  $('turnText').textContent='Redoslijed je izvučen nasumce: '+T.players.map(p=>p.name).join(', ')+'. Igrate jedan po jedan: brza runda pa bijeg od lovca, a ostali gledaju uživo. U finalu odgovarate svi, a vrijedi prvi odgovor.';
+  const run=T.players.filter(p=>!p.hunter),hu=T.players.find(p=>p.hunter);
+  $('turnText').textContent=(hu?(amHunter()?'Ti si lovac! ':'Lovac je '+hu.name+'. '):'')+'Redoslijed je izvučen nasumce: '+run.map(p=>p.name).join(', ')+'. Igrate jedan po jedan: brza runda pa bijeg od lovca, a ostali gledaju uživo. U finalu odgovarate svi, a vrijedi prvi odgovor.'
+    +(hu?` Lovac u bijegu ima ${HC_S} sekundi za odgovor, a onda igrač još ${ANSWER_S}.`:'');
   netTeam();
 }
 function netChaseDone(){
@@ -3038,7 +3132,8 @@ function netTeam(){
   T.players.forEach((p,i)=>{
     const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
     let st,cl='';
-    if(p.gone){st='nije više u igri';cl='out'}
+    if(p.hunter){st=p.gone?'lovac, nije više u igri':'lovac';cl='hunt'}
+    else if(p.gone){st='nije više u igri';cl='out'}
     else if(T.phase==='chase'&&!p.done){if(i===T.idx){st='na redu';cl='now'}else st='čeka'}
     else{st=p.home?eur(p.amount)+' u banci':'izvan igre';cl=p.home?'home':'out'}
     if(!p.gone&&!online(p.id)){st+=' · nije spojen';cl='off'}
@@ -3051,7 +3146,7 @@ function netWait(){
   if(!onScr('s-turn'))show('s-turn','Ekipa');
   setPts('Banka',T.bank);
   $('turnTitle').textContent=live?'Na redu: '+p.name:'Ekipa';
-  $('turnText').textContent=live&&T.idx!==NET.me?p.name+' igra brzu rundu, a zatim bježi lovcu. Gledaš uživo čim krene.':'Čeka se sljedeći igrač.';
+  $('turnText').textContent=live&&T.idx!==NET.me?(amHunter()?p.name+' igra brzu rundu, a zatim bježi tebi. Ti si lovac: u bijegu odgovaraš na svom mobitelu.':p.name+' igra brzu rundu, a zatim bježi lovcu. Gledaš uživo čim krene.'):'Čeka se sljedeći igrač.';
   netTeam();
   const stuck=NET.host&&live&&T.idx!==NET.me&&!online(p.id);
   go.hidden=!stuck;
@@ -3074,7 +3169,7 @@ function hostStep(){
   const c=T.players[T.idx];if(!c||c.done||c.gone)hostNextTurn(T.idx);
 }
 function hostNextTurn(from){
-  let i=from+1;while(i<T.players.length&&T.players[i].gone)i++;
+  let i=from+1;while(i<T.players.length&&(T.players[i].gone||T.players[i].hunter))i++;
   if(i<T.players.length){hostPhase({t:'turn',i});return}
   const fin=T.players.map((_,j)=>j).filter(j=>T.players[j].home&&!T.players[j].gone);
   if(fin.length)hostPhase({t:'final',head:fin.length,prize:Math.max(0,T.bank),split:fin.length,rescue:false,ans:fin});
@@ -3135,15 +3230,33 @@ function specState(m){
 function specQ(m){
   if(!Array.isArray(m.q)||!Array.isArray(m.o))return;
   NET.waiting=false;specScreen();
+  if(NET.hcClk){NET.hcClk.stop();NET.hcClk=null}
+  if(amHunter()){hcQ(m);return}
   NET.spec={q:m.q,o:m.o,btns:renderQ($('chaseQ'),m.q,m.o,null,nameOf(T.idx)+' odgovara')};
   status('chaseStatus',`${esc(nameOf(T.idx))} i ${HUNT().name} odgovaraju istodobno.`);
 }
+/* the player-chaser's phone in a chase: he answers the same question, with HC_S seconds */
+function hcQ(m){
+  const name=esc(nameOf(T.idx)),to=T.players[T.idx]&&T.players[T.idx].id;
+  const v=NET.spec={q:m.q,o:m.o,btns:null,done:false,hc:true};
+  const stop=()=>{v.done=true;if(NET.hcClk){NET.hcClk.stop();NET.hcClk=null}};
+  v.btns=renderQ($('chaseQ'),m.q,m.o,i=>{if(v.done)return;stop();v.btns[i].classList.add('pick');
+    const a={t:'hca',n:m.n,pick:i,to};netSend(a);later(()=>netSend(Object.assign({},a)),700);  /* sent twice: a lost message would cost the answer */
+    status('chaseStatus',`Čeka se ${name}…`)},'Ti si lovac');
+  $('chaseHud').style.visibility='visible';G.tick=-1;
+  NET.hcClk=makeClock(HC_S,t=>{$('chaseBar').style.width=(t/HC_S*100)+'%';$('chaseTime').textContent=Math.ceil(t);
+    const s=Math.ceil(t);if(s<=3&&s!==G.tick&&s>0){G.tick=s;sTick()}},
+    ()=>{if(v.done)return;stop();v.btns.forEach(b=>b.disabled=true);sBad();status('chaseStatus','<b>Isteklo je vrijeme!</b> Računa se kao netočan odgovor.')});
+  status('chaseStatus',`<b>Ti si lovac.</b> Imaš ${HC_S} sekundi, a čim odgovoriš, ${name} ima još ${ANSWER_S}.`);
+}
 function specLock(m){
   const h=HUNT();
+  if(amHunter()&&m.w==='h')return;
   status('chaseStatus',m.w==='h'?`<b>${h.name}</b> ${said(h,'je odgovorio','je odgovorila')}.`:`<b>${esc(nameOf(T.idx))}</b> ima odgovor.`);
 }
 function specRev(m){
   const v=NET.spec;if(!v)return;
+  if(v.hc){if(NET.hcClk){NET.hcClk.stop();NET.hcClk=null}v.done=true;$('chaseHud').style.visibility='hidden';v.btns.forEach(b=>b.classList.remove('pick'))}
   mark(v.btns,v.o,v.q,+m.mine,+m.hp,nameOf(T.idx).toUpperCase());
   if(+m.mine>=0)(v.o[+m.mine]===v.q[1]?sOk:sBad)();
 }
@@ -3157,7 +3270,7 @@ function onPick(){
   if(NET.host){
     $('turnText').textContent=`Izaberi igrača koji sam igra finale za ${eur(RESCUE)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`;
     drawTeam(true);go.hidden=false;go.disabled=true;go.textContent='Odaberite igrača';
-    go.onclick=()=>{if(T.solo==null)return;go.disabled=true;hostPhase({t:'final',head:1,prize:RESCUE,split:T.players.length,rescue:true,ans:[T.solo]})};
+    go.onclick=()=>{if(T.solo==null)return;go.disabled=true;hostPhase({t:'final',head:1,prize:RESCUE,split:T.players.filter(p=>!p.hunter).length,rescue:true,ans:[T.solo]})};
   }else{
     $('turnText').textContent=`${nameOf(NET.hi)} bira tko sam igra finale za ${eur(RESCUE)}. Ako pobijedi, novac se dijeli na sve.`;
     netTeam();go.hidden=true;
@@ -3173,7 +3286,7 @@ function onFinal(m){
   $('turnTitle').textContent='Finale';
   $('turnText').textContent=(T.rescue?`${names} sam igra finale za ${eur(T.prize)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`
     :`U finalu ${ans.length===1?'je':'su'} ${ans.length} ${igrac(ans.length)}, pa krećete s ${T.head} ${korak(T.head)} prednosti. Igrate za ${eur(T.prize)}${ans.length>1?', a nagrada se dijeli na jednake dijelove':''}.`)
-    +(mine?(ans.length>1?' Na svako pitanje vrijedi prvi odgovor bilo koga iz finala.':''):' Ti gledaš, a odgovara: '+names+'.')
+    +(mine?(ans.length>1?' Na svako pitanje vrijedi prvi odgovor bilo koga iz finala.':''):amHunter()?' Ti si lovac: prvo gledaš njihovu trku, a onda ih juriš na svom mobitelu.':' Ti gledaš, a odgovara: '+names+'.')
     +(NET.host?'':' Finale pokreće '+nameOf(NET.hi)+'.');
   netTeam();
   const go=$('turnGo');go.hidden=!NET.host;go.disabled=false;go.textContent='Kreni u finale';go.onclick=()=>{
@@ -3192,7 +3305,9 @@ function showF2(m){
   T.sub='f2';if(!NET.host){G.c=0;G.target=+m.target||0;G.tick=-1}
   if(R&&R.fin)R.fin.tgt=G.target;
   const h=HUNT();show('s-fin2','Finale: lovac juri');drawMeter();$('f2Time').textContent=FIN_S;$('f2Bar').style.width='100%';$('f2Q').innerHTML='';
-  status('f2Status',`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('vaš','tvoj')} točan odgovor donosi korak više.`);
+  status('f2Status',amHunter()?`<b>Ti si lovac.</b> Moraš stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješiš, sat stane, a ekipa ima ${PB_S} sekundi za točan odgovor.`
+    :h.human?`<b>${esc(h.name)}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('imate','imaš')} ${PB_S} sekundi za točan odgovor koji donosi korak više.`
+    :`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('vaš','tvoj')} točan odgovor donosi korak više.`);
 }
 function showFq(m){
   const ph=m.ph===2?2:1,el=$(ph===1?'f1Q':'f2Q');
@@ -3206,6 +3321,8 @@ function showFq(m){
   if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i})}:null,who);
   else if(can)renderOpen(el,q,c=>netAnswer({id:m.id,txt:c}),who);
   else{head(el,q,who);const p=document.createElement('p');p.className='chs';p.textContent='Odgovara: '+T.ans.map(nameOf).join(', ');el.appendChild(p)}
+  if(ph===2&&HUNT().human){let n=PB_S;
+    const tk=()=>{if(v.res||NET.fv!==v)return;status('f2Status',(can?`Sat stoji! ${V('Imate','Imaš')} još <b>${n}</b> s za točan odgovor.`:`Sat stoji! Ekipa ima još <b>${n}</b> s za odgovor.`));if(n<=3)sTick();if(--n>0)later(tk,1000)};tk()}
 }
 /* an answer goes to the host; if no result comes back, it is sent again */
 function netAnswer(a){
@@ -3217,17 +3334,17 @@ function netAnswer(a){
 }
 function showFr(m){
   const v=NET.fv;if(!v||v.id!==m.id||v.res)return;v.res=true;
-  const ok=!!m.ok,by=+m.by,q=v.q,name=nameOf(by),several=T.ans.length>1;
+  const ok=!!m.ok,by=+m.by,q=v.q,name=by>=0?nameOf(by):'',several=T.ans.length>1,late=!!m.timeout;
   v.el.querySelectorAll('button,input').forEach(b=>b.disabled=true);
   if(v.o&&v.btns){const k=+m.pick;v.btns.forEach(b=>b.classList.remove('pick'));mark(v.btns,v.o,q,k);if(several&&v.btns[k])addTag(v.btns[k],'m',name.toUpperCase())}
   else{let fb=v.el.querySelector('.fb');if(!fb){fb=document.createElement('p');v.el.appendChild(fb)}
     fb.className='fb '+(ok?'ok':'no');
-    fb.textContent=(several||by!==NET.me?name+': ':'')+(ok?'Točno! '+q[1]:(m.pass?'Dalje. ':'„'+String(m.txt||'')+'” nije točno. ')+'Točan odgovor: '+q[1])}
+    fb.textContent=late?'Vrijeme je isteklo. Točan odgovor: '+q[1]:(several||by!==NET.me?name+': ':'')+(ok?'Točno! '+q[1]:(m.pass?'Dalje. ':'„'+String(m.txt||'')+'” nije točno. ')+'Točan odgovor: '+q[1])}
   log(q,ok);ok?sOk():sBad();
   if(R&&R.fin){if(v.ph===1)tally(R.fin.run,ok,by===NET.me?performance.now()-v.t0:0,!!m.pass);else{R.fin.pt++;if(ok)R.fin.pb++}}
   if(v.ph===1){G.steps=+m.steps||G.steps;$('f1N').textContent=G.steps}
   else{G.target=+m.target||G.target;drawMeter();
-    status('f2Status',ok?`<b>Točno!</b> ${V('Dobivate','Dobivaš')} korak više, lovac sad mora stići ${G.target}. Sat ponovno teče.`:V('Ni vi niste znali.','Ni to nije točno.')+' Sat ponovno teče.')}
+    status('f2Status',ok?`<b>Točno!</b> ${amHunter()?'Ekipa dobiva':V('Dobivate','Dobivaš')} korak više, lovac sad mora stići ${G.target}. Sat ponovno teče.`:late?'Vrijeme je isteklo. Sat ponovno teče.':(amHunter()?'Ni ekipa nije znala.':V('Ni vi niste znali.','Ni to nije točno.'))+' Sat ponovno teče.')}
 }
 function showHq(m){
   if(+m.id<NET.qmax)return;  /* an older question, resent by a host who was replaced */
@@ -3235,6 +3352,12 @@ function showHq(m){
   if(!Array.isArray(m.q)||(NET.hv&&NET.hv.id===m.id))return;
   const h=HUNT(),el=$('f2Q'),o=Array.isArray(m.o)?m.o:null;
   const v=NET.hv={id:m.id,q:m.q,o,btns:null,say:null,done:false};NET.fv=null;
+  if(amHunter()){
+    const send=a=>{if(v.sent)return;v.sent=true;huntAns(Object.assign({id:m.id},a))};
+    if(o)v.btns=renderQ(el,m.q,o,i=>{v.btns[i].classList.add('pick');send({pick:i})},'Ti odgovaraš');
+    else{renderOpen(el,m.q,c=>send({txt:c}),'Ti odgovaraš');v.say=document.createElement('p');v.say.className='chs';el.appendChild(v.say)}
+    return;
+  }
   if(o)v.btns=renderQ(el,m.q,o,null,h.name+' odgovara');
   else{head(el,m.q,h.name+' odgovara');v.say=document.createElement('p');v.say.className='chs';v.say.textContent=h.name+' razmišlja…';el.appendChild(v.say)}
 }
@@ -3242,11 +3365,21 @@ function showHa(m){
   const v=NET.hv,h=HUNT();if(!v||v.id!==m.id||v.done)return;v.done=true;
   const hok=!!m.hok,hp=+m.hp;
   if(R&&R.fin)R.fin[hok?'hc':'hw']++;
+  if(v.btns)v.btns.forEach(b=>b.classList.remove('pick'));
   if(v.o&&v.btns){if(hok)v.btns.forEach((b,i)=>b.classList.add(i===hp?'ok':'dim'));else if(v.btns[hp])v.btns[hp].classList.add('no');if(v.btns[hp])addTag(v.btns[hp],'h',h.name.toUpperCase())}
   else if(v.say){v.say.textContent=h.name+': '+(hok?v.q[1]:String(m.wrong||''));v.say.className='chs '+(hok?'ok':'no')}
   if(hok){G.c=+m.c||0;drawMeter();beep(520,.08,'triangle',.06);
     if(G.c>=G.target){lights('lose');buzz(400);status('f2Status',`<b>${h.name}:</b> „${rnd(h.catch)}”`)}}
-  else{sBad();buzz(60);status('f2Status',`<b>${h.name}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`)}
+  else{sBad();buzz(60);status('f2Status',amHunter()?`${said(h,'Pogriješio','Pogriješila')} si. Sat stoji, a ekipa ima ${PB_S} sekundi za točan odgovor.`
+    :`<b>${esc(h.name)}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`)}
+}
+/* the player-chaser's answer in the final goes to the host; sent again if no result comes back */
+function huntAns(a){
+  const m=Object.assign({t:'hfa'},a);
+  if(NET.host){hostHuntJudge(Object.assign(m,{f:NET.id}));return}
+  netSend(m);let n=0;
+  const again=()=>{const v=NET.hv;if(!v||v.id!==a.id||v.done||++n>3)return;netSend(Object.assign({},m));later(again,2500)};
+  later(again,2500);
 }
 /* host side of the final */
 function hostTick(p){const disp=timerTick(p==='f1'?'f1Time':'f2Time',p==='f1'?'f1Bar':'f2Bar',FIN_S);
@@ -3260,7 +3393,7 @@ function hostFin1(){
   later(hostQ1,1200);
 }
 function hostQ1(){
-  if(G.clk.dead)return;
+  if((!G.clk||G.clk.dead))return;
   const q=pick(1,2,OPEN()),o=OPEN()?null:opts(q,3);
   G.cur={id:++G.qid,q,o,ph:1,done:false};
   hostQ({t:'fq',id:G.cur.id,q:q.slice(0,5),o,ph:1,steps:G.steps});
@@ -3316,6 +3449,7 @@ function hostAway(){
   setTimeout(()=>{if(!NET.hold)return;NET.hold=false;if(NET.host&&NET.g)hostResume()},6000);
 }
 function hostResume(){
+  if(!NET.g)return;  /* the game was stopped meanwhile (the player-chaser left) */
   if(T.phase==='chase'){hostStep();if(NET.waiting&&onScr('s-turn'))netWait();return}
   if(T.phase==='pick'){onPick();return}
   if(T.phase!=='final')return;
@@ -3328,26 +3462,51 @@ function hostResume(){
   else if(T.sub==='f2'){G.clk=makeClock(left,hostTick('f2'),f2Done,hostAway);later(hostHunt,1000)}
 }
 function hostHunt(){
-  if(G.over||G.clk.dead)return;
+  if(G.over||(!G.clk||G.clk.dead))return;
   const h=HUNT(),q=pick(1,2,OPEN()),o=OPEN()?null:opts(q,3),id=++G.qid;
   hostQ({t:'hq',id,q:q.slice(0,5),o});
+  if(h.human){G.cur={id,q,o,ph:'h',done:false};return}  /* a player is the chaser: his answer comes as 'hfa' */
   const wait=h.speed*FSLOW[MODE()]*(.75+Math.random()*.5)*1000,t0=performance.now();
   const step=()=>{
-    if(G.over||G.clk.dead)return;
+    if(G.over||(!G.clk||G.clk.dead))return;
     if(performance.now()-t0<wait){later(step,100);return}
     const hok=Math.random()<h.acc+.03;let hp=-1,wrong='';
     if(o){const ci=o.indexOf(q[1]);hp=hok?ci:rnd(o.map((_,i)=>i).filter(i=>i!==ci));wrong=hok?'':o[hp]}else wrong=hok?'':rnd(q[2]);
-    if(hok){
-      G.c++;netAll({t:'ha',id,hok:true,hp,c:G.c});
-      if(G.c>=G.target){G.over=true;G.clk.stop();later(()=>hostPhase({t:'end',win:false}),1800);return}
-      later(hostHunt,420+FIN_GAP);
-    }else{
-      G.clk.pause();netAll({t:'ha',id,hok:false,hp,wrong,c:G.c});
-      later(()=>{const left=o?shuffle(o.filter(t=>t!==wrong)):null;G.cur={id:++G.qid,q,o:left,ph:2,done:false};
-        hostQ({t:'fq',id:G.cur.id,q:q.slice(0,5),o:left,ph:2,wrong})},900);
-    }
+    hostHuntRes(id,q,o,hok,hp,wrong);
   };
   later(step,100);
+}
+function hostHuntJudge(m){
+  const c=G.cur,hu=T.players.find(p=>p.hunter);
+  if(!c||c.ph!=='h'||c.done||+m.id!==c.id||!hu||m.f!==hu.id||G.over||!G.clk||G.clk.dead)return;
+  let hok=false,hp=-1,wrong='';
+  if(c.o){const k=+m.pick;if(!(k>=0&&k<c.o.length))return;hp=k;hok=c.o[k]===c.q[1];wrong=hok?'':c.o[k]}
+  else{const a=Array.isArray(m.txt)?m.txt.slice(0,4).map(x=>String(x).slice(0,80)):null;hok=!!a&&a.some(t=>isRight(t,c.q));wrong=hok?'':(a?a[0]:'Dalje')}
+  c.done=true;hostHuntRes(c.id,c.q,c.o,hok,hp,wrong);
+}
+function hostHuntRes(id,q,o,hok,hp,wrong){
+  if(hok){
+    G.c++;netAll({t:'ha',id,hok:true,hp,c:G.c});
+    if(G.c>=G.target){G.over=true;G.clk.stop();later(()=>hostPhase({t:'end',win:false}),1800);return}
+    later(hostHunt,420+FIN_GAP);
+  }else{
+    G.clk.pause();netAll({t:'ha',id,hok:false,hp,wrong,c:G.c});
+    later(()=>{const left=o?shuffle(o.filter(t=>t!==wrong)):null,pid=++G.qid;G.cur={id:pid,q,o:left,ph:2,done:false};
+      hostQ({t:'fq',id:pid,q:q.slice(0,5),o:left,ph:2,wrong});
+      /* with a player-chaser the team has PB_S seconds, then the game goes on */
+      if(HUNT().human)later(()=>{const c=G.cur;if(!c||c.id!==pid||c.done||G.over)return;c.done=true;
+        netAll({t:'fr',id:pid,ok:false,pass:true,by:-1,timeout:1,target:G.target});
+        later(()=>{if(G.over)return;G.clk.resume();hostHunt()},1200+FIN_GAP)},PB_S*1000+700);
+    },900);
+  }
+}
+/* the player-chaser left during the game: it stops, is not counted, and everyone goes back to the room */
+function hcAbort(){
+  clearTimers();[G.clk,G.hclk].forEach(c=>c&&c.stop&&c.stop());R=null;G={tick:-1};
+  if(NET.hcClk){NET.hcClk.stop();NET.hcClk=null}
+  if(NET.host){const hu=T.players.find(p=>p.hunter);NET.hc=null;if(hu&&NET.byes.has(hu.id))NET.roster=NET.roster.filter(p=>p.id!==hu.id)}
+  netLobby();netNote('Lovac je izašao iz igre. Igra je prekinuta i ne broji se.');NET.noteKeep=Date.now()+15000;
+  if(NET.host)hostRoom();
 }
 
 /* ===== Account and friends =====
@@ -4070,7 +4229,7 @@ function myShare(prize){
   if(!prize)return 0;
   if(!many())return prize;
   const me=NET.on?T.players[NET.me]:(T.players.find(p=>signedIn()&&p.name===ACCT.name)||T.players[0]);
-  if(!me||!(T.rescue||me.home))return 0;
+  if(!me||me.hunter||!(T.rescue||me.home))return 0;
   return Math.floor(prize/Math.max(1,T.split)/10)*10;
 }
 function acctGame(win,prize){
