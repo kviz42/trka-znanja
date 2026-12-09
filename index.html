@@ -465,6 +465,23 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .pfb span{display:block;margin-top:2px;font-size:12px;line-height:1.25;color:var(--mute)}
 .pfb.yes{border-color:var(--me);box-shadow:0 0 14px -8px var(--me)}.pfb.no{opacity:.45;filter:grayscale(1)}
 .pfnote{margin:4px 0;color:var(--mute);font-size:14px;line-height:1.35}.pfnote.bad{color:var(--bad)}
+
+/* gift card (users/{uid}/gifts) and the developer's gift button on a profile */
+.gift{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#000b;animation:giftin .3s ease-out}
+.gift[hidden]{display:none}
+@keyframes giftin{from{opacity:0}to{opacity:1}}
+.giftc{width:100%;max-width:360px;padding:22px 18px 16px;border-radius:22px;border:2px solid #f0cc5e;background:radial-gradient(circle at 50% 0,#3b2f12,var(--bg2) 60%);text-align:center;box-shadow:0 20px 60px #000e}
+.gifti{display:block;font-size:46px;line-height:1;animation:giftbob 1.4s ease-in-out infinite}
+@keyframes giftbob{50%{transform:translateY(-6px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.gift,.gifti{animation:none}}
+.giftc h2{margin:6px 0 10px;font:800 30px/1 "Barlow Condensed",sans-serif;color:#f6d36a}
+.giftc .giftpic{width:120px;height:120px;margin:0 auto 10px;border:3px solid #f0cc5e;box-shadow:0 0 30px #f0cc5e55}
+.giftc p{margin:0 0 14px;color:var(--mute);font-size:16px;line-height:1.35}
+.giftc p b,.giftc p strong{color:var(--ink)}
+.giftc .go{width:100%}
+.giftc .giftno{width:100%;margin-top:8px;min-height:40px}
+.giftc .giftmsg{margin:8px 0 0;font-size:14px;min-height:1em}
+.pfgift{border-color:#f0cc5e;color:#f6d36a}
 </style>
 </head>
 <body>
@@ -551,7 +568,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">7443a345bc</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8e0ce69946</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -697,6 +714,9 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </div>
     </div>
   </div>
+  <div class="gift" id="giftBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="giftText"><div class="giftc">
+    <span class="gifti" aria-hidden="true">🎁</span><h2>Stigao ti je poklon!</h2><div class="giftpic avh" id="giftPic"></div><p id="giftText"></p>
+    <button class="go" id="giftYes">Prihvati i probaj</button><button class="btn giftno" id="giftNo">Kasnije</button><p class="giftmsg" id="giftMsg"></p></div></div>
   <div class="inv" id="invBox" hidden role="alertdialog" aria-labelledby="invText"><span id="invHd"></span><p id="invText"></p><div><button class="btn pri" id="invYes">Prihvati</button><button class="btn" id="invNo">Odbij</button></div></div>
   <div class="instw" id="instW" hidden role="dialog" aria-modal="true" aria-labelledby="instH"><div class="instc">
     <span class="chip" id="instChip">Pozivnica</span><h2 id="instH"></h2>
@@ -1137,6 +1157,11 @@ const SHOP=[
 /* developer outfit (long black coat look): not sold, never in prices(); only the developer accounts in DEV_NAMES
    see it in the wardrobe, and the database rules (devOk) let only those accounts wear it */
 const DEV_NAMES=['vlady42'];
+/* gifts (SHOP_GIFT): never sold; a player gets one only as a gift from a DEV_NAMES account (users/{uid}/gifts/{item id}) */
+const SHOP_GIFT=[
+  ['g-zlatne','naocale','naoc','','Zlatne sunčane',0,{k:'giftgold',gift:1}]
+];
+SHOP.push(...SHOP_GIFT);
 const SHOP_DEV=[
   ['dev-komplet','kompleti','komplet','','Matrix odijelo',0,{k:'suit',parts:{gore:'dev-majica',dolje:'dev-hlace',obuca:'dev-cizme',jakna:'dev-kaput',naoc:'dev-naoc'}}],
   /* its parts (part:1): drawn only inside the suit, never listed on their own */
@@ -1241,6 +1266,15 @@ const SHX=(()=>{
   X.gold=(p,z,P)=>`${tint(P,'lg','#6b4a22','#c49a5a')}${temples('#e0b84c')}<path d="${lens(220,26,204,244)}" fill="url(#${P}lg)" opacity=".85"/><path d="${lens(292,26,204,244)}" fill="url(#${P}lg)" opacity=".85"/>
 <path d="${lens(220,26,204,244)}" fill="none" stroke="#f0cc5e" stroke-width="4"/><path d="${lens(292,26,204,244)}" fill="none" stroke="#f0cc5e" stroke-width="4"/>
 <path d="M246,214 C252,206 260,206 266,214" fill="none" stroke="#f0cc5e" stroke-width="4"/><circle cx="196" cy="208" r="3" fill="#fff"/><circle cx="316" cy="208" r="3" fill="#fff"/>${shine}`;
+  /* gift glasses: round 70s hippie sunglasses – thin gold wire, big round dark lenses with a warm sheen, a high arched bridge */
+  X.giftgold=(p,z,P)=>{const c=(x)=>`<circle cx="${x}" cy="226" r="27"`;
+    return `<defs><radialGradient id="${P}gg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#3a2a16"/><stop offset=".55" stop-color="#140e08"/><stop offset="1" stop-color="#050404"/></radialGradient>
+<linearGradient id="${P}gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#e2b23c"/><stop offset="1" stop-color="#a6741a"/></linearGradient></defs>
+<path d="M193,218 L158,212 M319,218 L354,212" stroke="url(#${P}gf)" stroke-width="3" stroke-linecap="round"/>
+${c(220)} fill="url(#${P}gg)"/>${c(292)} fill="url(#${P}gg)"/>
+${c(220)} fill="none" stroke="url(#${P}gf)" stroke-width="3.5"/>${c(292)} fill="none" stroke="url(#${P}gf)" stroke-width="3.5"/>
+<path d="M247,221 C251,215 261,215 265,221" fill="none" stroke="url(#${P}gf)" stroke-width="3" stroke-linecap="round"/>
+<path d="M203,214 C207,206 214,203 221,203" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".5"/><path d="M275,214 C279,206 286,203 293,203" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".5"/>`};
   X.sport=(p,z,P)=>`${tint(P,'ls','#2a6fd6','#f08a3c')}${temples('#1b1b1f')}<path d="M184,206 C220,194 292,194 328,206 C332,224 322,242 302,246 C284,248 270,238 256,232 C242,238 228,248 210,246 C190,242 180,224 184,206 Z" fill="url(#${P}ls)"/>
 <path d="M184,206 C220,194 292,194 328,206" fill="none" stroke="#1b1b1f" stroke-width="6" stroke-linecap="round"/><path d="M196,216 C210,208 226,206 240,208" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
   X.black=(p,z,P)=>{const L='M182,214 C206,207 236,207 250,213 C251,236 243,252 221,254 C198,255 186,240 182,214 Z';
@@ -3223,7 +3257,7 @@ const isDev=()=>signedIn()&&DEV_NAMES.includes(String(ACCT.name).toLowerCase());
 const DEV_IDS=new Set(SHOP_DEV.map(r=>r[0]));
 function shRows(mode,cat,s){
   const own=myShop().o;
-  let rows=SHOP.filter(r=>r[1]===cat&&(!r[3]||r[3]===s)&&!r[6].part&&(DEV_IDS.has(r[0])?mode==='ward'&&isDev():(mode==='shop'||own.includes(r[0]))));  /* parts of a komplet are not listed */
+  let rows=SHOP.filter(r=>r[1]===cat&&(!r[3]||r[3]===s)&&!r[6].part&&(DEV_IDS.has(r[0])?mode==='ward'&&isDev():r[6].gift?mode==='ward'&&own.includes(r[0]):(mode==='shop'||own.includes(r[0]))));  /* gifts: only in the wardrobe of who got one */  /* parts of a komplet are not listed */
   if(mode==='ward'){const slot={majice:'gore',hlace:'dolje',obuca:'obuca'}[cat];
     if(slot){const v=freePick(slot);rows=[[v,cat,slot,'',AV.NAMES[slot][v],0,null]].concat(rows)}}
   return rows.sort((a,b)=>a[5]-b[5]);
@@ -3438,6 +3472,8 @@ function acctLive(){
   UNSUB.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('from','==',uid)),s=>{FR.out=s.docs.map(d=>Object.assign({id:d.id},d.data()));drawFriends()},err));
   const inv=F.collection(db,'users',uid,'invites');
   UNSUB.push(F.onSnapshot(inv,s=>s.docChanges().forEach(c=>{if(c.type==='added')gotInvite(c.doc)}),err));
+  UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'gifts'),s=>gotGifts(s.docs),err));
+  UNSUB.push(()=>{GIFTS=[];$('giftBox').hidden=true});
   /* phones (iPhones most) let the database link fall asleep in the background or with the screen off, and invites
      then never arrive: on return the link is woken, and while the game is visible the server is asked again –
      every 45 s while a friend is online (only they can invite), otherwise every 3 min (each ask is a paid read) */
@@ -3725,6 +3761,9 @@ function profDraw(){
       acts.append(el('p','pfnote',name+' te želi dodati za prijatelja.'),a,n)}
     else if(out){const b=mkBtn('Zahtjev poslan','btn');b.disabled=true;const c=mkBtn('Odustani','pfrm');c.onclick=()=>{c.disabled=true;FB.F.deleteDoc(FB.F.doc(FB.db,'requests',out.id)).catch(()=>{})};acts.append(b,c)}
     else{const b=mkBtn('+ Dodaj za prijatelja','btn pri');b.onclick=()=>{b.textContent='Šaljem…';sendReq(id,name,b)};acts.append(b)}
+    /* the developer account can give a gift (SHOP_GIFT); the player gets a message the next time they are in the game */
+    if(isDev())SHOP_GIFT.forEach(r=>{if(sh.o.includes(r[0])){acts.append(el('p','pfnote',name+' već ima poklon: '+r[4]+'.'));return}
+      const b=mkBtn('🎁 Pošalji poklon: '+r[4],'btn pfgift');b.onclick=()=>sendGift(id,r,b);acts.append(b)});
   }
   /* statistics */
   const pct=S1.g?Math.round(100*S1.w/S1.g):0,tiles=el('div','pftiles');
@@ -3748,6 +3787,44 @@ function profDraw(){
   const card=el('div','setup pfsetup');card.append(...parts);  /* where the start screen has Igraj online / offline */
   box.append(back,hero,card);
 }
+
+/* gifts: users/{uid}/gifts/{item id} = {from, at}, written only by a DEV_NAMES account (rules). The player sees a card
+   when not in a game; Prihvati adds the thing to the wardrobe for free (the rules allow it while the gift note exists),
+   puts it on and opens the wardrobe */
+async function sendGift(id,r,b){
+  b.disabled=true;b.textContent='Šaljem…';
+  try{const {F,db}=await fbLoad();await F.setDoc(F.doc(db,'users',id,'gifts',r[0]),{from:ACCT.name,at:F.serverTimestamp()});b.textContent='🎁 Poklon poslan'}
+  catch(e){b.textContent=e&&e.code==='permission-denied'?'Poklon je već poslan, čeka da ga prihvati':'Nije poslano, provjeri internet';b.disabled=false}
+}
+let GIFTS=[],GIFT_LATER=false;  /* „Kasnije”: not again until the game is opened next time */
+function gotGifts(docs){
+  const own=myShop().o;
+  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&r[6].gift&&!own.includes(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false});  /* unknown or already owned: drop */
+  showGift();
+}
+function showGift(){
+  const box=$('giftBox'),g=GIFTS[0];
+  if(!g){box.hidden=true;return}
+  if(GIFT_LATER||!box.hidden||!invQuiet()||!$('invBox').hidden||onScr('s-shop'))return;
+  const r=SHX.item(g.id),v=g.data()||{},a=SHX.wear(myAv()||{},r);
+  $('giftPic').innerHTML=avatarSVG(a,{head:1});
+  const b=document.createElement('b');b.textContent=cleanName(v.from)||'Netko';$('giftText').replaceChildren(b,' vam je poslao poklon: ',Object.assign(document.createElement('strong'),{textContent:r[4]}));
+  $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);
+}
+setInterval(()=>{if(GIFTS.length&&$('giftBox').hidden)showGift()},3000);
+$('giftYes').onclick=async()=>{
+  const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id);
+  $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
+  const sh={o:myShop().o.concat([r[0]]),s:myShop().s},av=avClean(SHX.wear(myAv(),r));
+  try{
+    const {F,db}=await fbLoad(),w=F.writeBatch(db);
+    w.update(F.doc(db,'users',ACCT.uid),{sh,av});w.delete(g.ref);await w.commit();
+    ACCT.sh=sh;ACCT.av=av;saveLS('tz-sh:'+ACCT.uid,JSON.stringify(sh));saveLS('tz-av:'+ACCT.uid,JSON.stringify(av));
+    GIFTS.shift();$('giftBox').hidden=true;
+    SHV.cat=r[1];shopShow('ward');SHV.tr=r[0];SHV.msg='Poklon je u tvom ormaru i već ga nosiš!';SHV.mcls='ok';shopDraw();
+  }catch(e){$('giftYes').disabled=false;$('giftMsg').textContent='Nije uspjelo. Provjeri internet i pokušaj ponovno.'}
+};
+$('giftNo').onclick=()=>{$('giftBox').hidden=true;GIFT_LATER=true};  /* later: it comes back the next time the game is opened */
 
 /* invites: inviting makes a room (or uses the one you host) and leaves a note for the friend */
 async function inviteFriend(id,btn){
