@@ -100,6 +100,7 @@ h1 b{color:var(--me)}
 h1 .kv{display:block;width:max-content;font-size:.9em;margin-bottom:.02em;transform:skewX(-6deg);transform-origin:left bottom;filter:drop-shadow(0 .05em 0 rgba(0,0,0,.55)) drop-shadow(0 0 .25em rgba(214,245,59,.28))}
 .herol h1{margin-top:-12px;margin-bottom:2px;font-size:clamp(50px,11.7vw,100px)}
 @media(max-width:600px){.herol h1{font-size:clamp(40px,10.8vw,58px)}}
+.logo{display:block;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .brand .kv{display:block;font-size:.8em;line-height:1}.brand .tz{display:block;line-height:1}
 .lede{font-size:17px;color:var(--mute);margin:0 0 18px;max-width:34em}
 h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
@@ -181,6 +182,20 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .pb.op small{color:#3b4a08}.pb.op svg{stroke:var(--meInk)}.pb.op .ch{transform:rotate(180deg)}
 .acc{display:grid;gap:8px;margin-top:-10px;border:2px solid var(--me);border-top:0;border-radius:0 0 14px 14px;padding:12px 12px 8px;background:var(--bg);animation:drop .22s ease-out}
 .acc[hidden]{display:none}
+.pb .ch{transform:rotate(-90deg)}
+.pop{position:fixed;inset:0;z-index:55;background:#000b;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));animation:fade .15s ease-out}.pop[hidden]{display:none}
+.popc{width:100%;max-width:480px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border:2px solid var(--me);border-radius:18px;padding:16px 14px 14px;box-shadow:0 10px 40px #000a;display:grid;gap:8px}
+.popc h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:0}.popc #popSub{margin:-2px 0 2px;font-size:14px}.popc #popSub:empty{display:none}
+.popc .acc{margin:0;border:0;border-radius:0;padding:0;background:none;animation:none}.popc #accHow{display:none}.popc #popBack{margin:4px 0 0}
+.acc.isnet .offo{display:none!important}
+#s-lobby .rl{display:block;font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+#s-lobby .hint{margin:8px 0 0}#s-lobby .hint:empty,#lobbyNote:empty{display:none}
+.lobseg button{flex:1 1 40%}.lobseg.ro button,.lobh .hn.ro{cursor:default}
+.lobh{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.lobh .hn{padding:6px 3px 8px;gap:4px}.lobh .hn b{font-size:clamp(13px,3.8vw,18px);overflow-wrap:anywhere}.lobh .hn em{font-size:11px}
+.lobh .hav svg.avp{left:0;top:0;width:100%;height:100%}.lobh .hav .plus{position:absolute;inset:0;display:grid;place-items:center;color:var(--hunt);font:800 46px/1 Barlow,sans-serif}
+.lobbtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 8px}.lobbtns .go{margin:0;min-height:54px;padding:0 6px;font-size:clamp(16px,4.6vw,22px);line-height:1.05}.lobbtns .go[hidden]{display:none}
+.popc .netbox:not(:has(input:not([hidden]))){display:none!important}.popc .fb:empty{display:none}.popc .netbox .go{margin-top:0}
+@keyframes fade{from{opacity:0}}
 .acc .hint{margin:0;font-size:13px;line-height:1.4}.acc .hint[hidden]{display:none}
 .accg{display:grid;gap:8px}
 .acc .rl{font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 -2px}
@@ -518,7 +533,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 <div class="app">
   <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b style="left:12%"></b><b style="left:38%"></b><b style="left:64%"></b><b style="left:90%"></b></div>
   <header class="top">
-    <div class="brand"><span class="kv">KVIZ:</span> <span class="tz">Trka <b>znanja</b></span><button class="metag" id="meTag" hidden aria-label="Moj račun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span id="meName"></span><span class="fl" id="streak" hidden></span></button></div>
+    <div class="brand"><button type="button" class="logo" id="logoBtn" aria-label="Naslovna"><span class="kv">KVIZ:</span> <span class="tz">Trka <b>znanja</b></span></button><button class="metag" id="meTag" hidden aria-label="Moj račun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span id="meName"></span><span class="fl" id="streak" hidden></span></button></div>
     <div class="phase" id="phase">Postavke igre</div>
     <div class="sp"></div>
     <span class="net" id="netDot" hidden></span>
@@ -531,15 +546,15 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     <section class="scr on" id="s-start">
       <div class="hero">
         <div class="herol"><h1><span class="kv">KVIZ:</span> Trka <b>znanja</b></h1>
-        <div class="avrow"><button type="button" class="avside" id="wardBtn" hidden aria-label="Ormar: tvoje stvari"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M12 2.5v19M9.5 10.5v3M14.5 10.5v3M4 18h16"/></svg><span>Ormar</span></button><button type="button" class="meav" id="meAv" hidden aria-label="Tvoj lik. Dodirni za promjenu."></button><button type="button" class="avside shop" id="shopBtn" hidden aria-label="Shop: kupi stvari za lik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>Shop</span></button></div>
+        <div class="avrow"><button type="button" class="avside" id="wardBtn" hidden aria-label="Ormar: tvoje stvari"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M12 2.5v19M9.5 10.5v3M14.5 10.5v3M4 18h16"/></svg><span>Ormar</span></button><button type="button" class="meav" id="meAv" hidden aria-label="Tvoj lik. Dodirni za svoj profil."></button><button type="button" class="avside shop" id="shopBtn" hidden aria-label="Shop: kupi stvari za lik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>Shop</span></button></div>
         <p class="lede" id="heroLede">Skupi novac u brzoj rundi, pobjegni lovcu niz ploču do cilja, a onda ga s ekipom nadmudri u finalnoj trci.</p>
         <button type="button" class="heroshare" id="heroShare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli s prijateljima</button></div>
         <div class="board" id="demoTrack"></div>
       </div>
       <div class="setup">
-        <button class="pb" id="pbNet" data-k="net" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>Do 5 ljudi: 4 bježe, jedan lovi</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <button class="pb" id="pbOne" data-k="one" aria-expanded="false" aria-controls="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <button class="pb" id="pbDn" data-k="dn" aria-expanded="false" aria-controls="dnAcc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 15l2 2 3.5-4"/></svg><span><span id="dnTitle">Dnevni izazov</span><small id="dnSub"></small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="pb" id="pbNet" data-k="net" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>Do 5 ljudi: 4 bježe, jedan lovi</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="pb" id="pbOne" data-k="one" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="pb" id="pbDn" data-k="dn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 15l2 2 3.5-4"/></svg><span><span id="dnTitle">Dnevni izazov</span><small id="dnSub"></small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="acc dnacc" id="dnAcc" hidden>
           <p class="hint" id="dnText"></p>
           <div class="dnsq" id="dnSq"></div>
@@ -555,18 +570,18 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
           </div>
           <div class="netbox" id="netBox" hidden>
             <input type="text" id="netName" maxlength="16" placeholder="Tvoje ime" aria-label="Tvoje ime" autocomplete="off">
-            <p class="hint">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra do 5 ljudi: do 4 bježe, a lovi AI lovac ili jedan od vas. Svi trebaju internet, a mreže mogu biti različite.</p>
+            <p class="hint offo">Jedan igrač napravi sobu i izabere lovca i način odgovaranja, a ostali uđu s kodom sobe. Igra do 5 ljudi: do 4 bježe, a lovi AI lovac ili jedan od vas. Svi trebaju internet, a mreže mogu biti različite.</p>
           </div>
-          <span class="rl">Odgovori</span>
-          <div class="seg" id="modeSeg">
+          <span class="rl offo">Odgovori</span>
+          <div class="seg offo" id="modeSeg">
             <button data-m="mc">Ponuđeni</button>
             <button data-m="open">Upiši ili izgovori</button>
           </div>
-          <p class="hint" id="modeHint"></p>
-          <span class="rl">Lovac</span>
-          <button class="hp" id="hpBtn" type="button" aria-pressed="false" hidden><span class="hpi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5c.6-4.2 3.6-6.6 7.5-6.6s6.9 2.4 7.5 6.6"/><path d="M17.5 3.5l2 2M19.5 3.5l-2 2"/></svg></span><span><b>Lovac je igrač</b><em>Ti ili netko od prijatelja lovi ostale</em></span></button>
-          <div class="hunters" id="hunters"></div>
-          <p class="hint" id="huntTag"></p>
+          <p class="hint offo" id="modeHint"></p>
+          <span class="rl offo">Lovac</span>
+          <button class="hp offo" id="hpBtn" type="button" aria-pressed="false" hidden><span class="hpi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5c.6-4.2 3.6-6.6 7.5-6.6s6.9 2.4 7.5 6.6"/><path d="M17.5 3.5l2 2M19.5 3.5l-2 2"/></svg></span><span><b>Lovac je igrač</b><em>Ti ili netko od prijatelja lovi ostale</em></span></button>
+          <div class="hunters offo" id="hunters"></div>
+          <p class="hint offo" id="huntTag"></p>
           <button class="go" id="startBtn" disabled>Učitavam pitanja…</button>
           <div class="netbox" id="netGo" hidden>
             <button class="go" id="mkRoom">Napravi sobu</button>
@@ -596,7 +611,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">29a5f13cef</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8543816471</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -693,14 +708,17 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <p class="who">Kod sobe</p>
       <div class="code" id="lobbyCode"></div>
       <p class="lede" id="lobbyText"></p>
+      <span class="rl">Odgovori</span>
+      <div class="seg lobseg" id="lobbyMode"></div>
+      <span class="rl">Lovac</span>
+      <div class="hunters lobh" id="lobbyHunt"></div>
+      <p class="hint" id="lobbyHTag"></p>
+      <span class="rl" id="lobbyWho">U sobi</span>
       <ul class="team" id="lobbyList"></ul>
-      <p class="hint" id="lobbySet"></p>
-      <div id="lobbyOpts" hidden><div class="seg" id="lobbyHunt"></div><div class="seg" id="lobbyMode" style="margin-top:8px"></div></div>
       <p class="fb no" id="lobbyNote" aria-live="polite"></p>
+      <p class="hint" id="lobbyWhy"></p>
+      <div class="lobbtns"><button class="go" id="lobbyGo">Kreni</button><button class="go alt" id="lobbyInvite">Pošalji poziv</button><button class="go alt" id="lobbyLeave">Izađi iz sobe</button></div>
       <div id="lobbyFr" hidden><h2>Pozovi prijatelje</h2><ul class="team fr" id="lobbyFrList"></ul></div>
-      <button class="go" id="lobbyGo">Kreni</button>
-      <button class="go alt" id="lobbyInvite">Pošalji poziv</button>
-      <button class="go alt" id="lobbyLeave">Izađi iz sobe</button>
     </section>
 
     <section class="scr" id="s-stats">
@@ -768,6 +786,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     <span class="gifti" aria-hidden="true">🎁</span><h2>Stigao ti je poklon!</h2><div class="giftpic avh" id="giftPic"></div><p id="giftText"></p>
     <button class="go" id="giftYes">Prihvati i probaj</button><button class="btn giftno" id="giftNo">Kasnije</button><p class="giftmsg" id="giftMsg"></p></div></div>
   <div class="inv" id="invBox" hidden role="alertdialog" aria-labelledby="invText"><span id="invHd"></span><p id="invText"></p><div><button class="btn pri" id="invYes">Prihvati</button><button class="btn" id="invNo">Odbij</button></div></div>
+  <div class="pop" id="popW" hidden role="dialog" aria-modal="true" aria-labelledby="popH"><div class="popc"><h2 id="popH"></h2><p class="hint" id="popSub"></p><div id="popBody"></div><button class="go alt" id="popBack">Natrag</button></div></div>
   <div class="instw" id="instW" hidden role="dialog" aria-modal="true" aria-labelledby="instH"><div class="instc">
     <span class="chip" id="instChip">Pozivnica</span><h2 id="instH"></h2>
     <div id="instA" hidden><p id="instAp">Dodaj igru na mobitel i igraj je preko cijelog zaslona, kao pravu aplikaciju.</p><button class="go" id="instGo">Dodaj igru na mobitel</button><p class="sm" id="instAs">Mobitel će pitati „Instalirati?” – samo potvrdi.</p></div>
@@ -1097,6 +1116,7 @@ const SHOP=[
   /* ---- men */
   ['m-beanie','kape','kapa','m','Vunena kapa',800,{k:'beanie',c:'#3b5b7a'}],
   ['m-sil','kape','kapa','m','Šilterica',1500,{k:'cap',c:'#b8322c'}],
+  ['m-ravna','kape','kapa','m','Ravna kapa',3000,{k:'flatcap',c:'#26262c'}],
   ['m-fedora','kape','kapa','m','Šešir',7000,{k:'fedora',c:'#4a4038'}],
   ['m-kauboj','kape','kapa','m','Kaubojski šešir',12000,{k:'cowboy',c:'#8a5a32'}],
   ['m-okrugle','naocale','naoc','m','Okrugle naočale',1000,{k:'round'}],
@@ -1147,6 +1167,7 @@ const SHOP=[
   ['z-pompon','kape','kapa','z','Kapa s pomponom',900,{k:'beanie',c:'#d9607e',pom:1}],
   ['z-sil','kape','kapa','z','Šilterica',1500,{k:'cap',c:'#f1efe6',logo:'#d9607e'}],
   ['z-beretka','kape','kapa','z','Beretka',3000,{k:'beret',c:'#8e1f36'}],
+  ['z-francuska','kape','kapa','z','Francuska kapa',3000,{k:'beret',c:'#1d1d22'}],
   ['z-slamnati','kape','kapa','z','Slamnati šešir',4500,{k:'straw'}],
   ['z-elegant','kape','kapa','z','Elegantni šešir',15000,{k:'wide',c:'#1b1b20',band:'#b3202a'}],
   ['z-okrugle','naocale','naoc','z','Okrugle naočale',1000,{k:'round'}],
@@ -1294,10 +1315,21 @@ const SHX=(()=>{
 <path d="M152,186 C148,126 192,82 256,82 C320,82 364,126 360,186 Z" fill="#ecd08f"/><path d="M300,88 C340,104 362,140 360,186 L324,186 C328,146 322,110 300,88 Z" fill="#c9a55e" opacity=".55"/>
 <path d="M152,156 C200,166 312,166 360,156 L360,184 C312,194 200,194 152,184 Z" fill="#d9607e"/>
 <path d="M330,168 C350,180 356,204 344,222 M338,170 C362,174 372,190 370,210" fill="none" stroke="#d9607e" stroke-width="7" stroke-linecap="round"/></g>`};
-  X.beret=(p)=>{const c=p.c,d=C(c,-.3);
-    return `<path d="M156,178 C138,128 200,92 268,96 C344,100 386,132 368,170 C344,190 190,194 156,178 Z" fill="${c}"/>
+  const big=(a,s,y)=>a&&a.kosa==='kovrce'?`<g transform="translate(256 ${y}) scale(${s}) translate(-256 -${y})">`:'<g>';  /* curls: the hat grows up and sideways from its lower edge y, never over the eyes */
+  X.beret=(p,z,P,a)=>{const c=p.c,d=C(c,-.3);
+    return big(a,'1.24 1.3',190)+`<path d="M156,178 C138,128 200,92 268,96 C344,100 386,132 368,170 C344,190 190,194 156,178 Z" fill="${c}"/>
 <path d="M300,100 C350,110 382,136 368,170 C352,178 330,182 306,184 C330,160 326,126 300,100 Z" fill="${d}" opacity=".55"/><path d="M164,178 C220,188 320,186 364,172" fill="none" stroke="${d}" stroke-width="5"/>
-<path d="M262,96 L266,82" stroke="${d}" stroke-width="5" stroke-linecap="round"/><path d="M196,126 C214,110 236,104 254,104" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".18"/>`};
+<path d="M262,96 L266,82" stroke="${d}" stroke-width="5" stroke-linecap="round"/><path d="M196,126 C214,110 236,104 254,104" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".18"/></g>`};
+  X.flatcap=(p,z,P,a)=>{const c=p.c,d=C(c,-.35),l=C(c,.16),id=(P||'')+'tw';  /* a low tweed flat cap, the short brim right on the brows */
+    const crown='M124,186 C112,152 126,116 166,106 C204,98 308,98 346,106 C386,116 400,152 388,186 C334,174 178,174 124,186 Z',brim='M148,180 C198,166 314,166 364,180 C368,198 328,210 256,210 C184,210 144,198 148,180 Z';
+    return big(a,'1.1 1.24',218)+`<defs><pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0,0 L6,6 M6,6 L0,12 M6,0 L12,6 M12,6 L6,12" stroke="${l}" stroke-width="1.6" opacity=".55"/></pattern></defs>
+<path d="${crown}" fill="${c}"/><path d="${crown}" fill="url(#${id})"/>
+<path d="M338,106 C384,116 400,152 388,186 C374,182 360,180 346,178 C356,152 354,124 338,106 Z" fill="${d}" opacity=".55"/>
+<path d="M134,176 C170,148 342,148 378,176" fill="none" stroke="${d}" stroke-width="4" opacity=".7"/>
+<path d="${brim}" fill="${C(c,-.15)}"/><path d="${brim}" fill="url(#${id})" opacity=".6"/>
+<path d="M156,190 C204,200 308,200 356,190" fill="none" stroke="${l}" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>
+<path d="M152,198 C194,212 318,212 360,198 C344,212 302,218 256,218 C210,218 168,212 152,198 Z" fill="${d}"/>
+<path d="M176,116 C200,108 228,105 252,104" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".14"/></g>`};
   X.wide=(p)=>{const c=p.c;
     return `<path d="M82,198 C110,160 196,150 256,150 C316,150 402,160 430,198 C392,220 120,220 82,198 Z" fill="${c}"/><path d="M96,196 C162,210 350,210 416,196" fill="none" stroke="#3a3a44" stroke-width="3"/>
 <path d="M154,190 C150,124 192,76 256,76 C320,76 362,124 358,190 Z" fill="${c}"/><path d="M302,82 C340,98 360,140 358,190 L324,190 C328,146 322,108 302,82 Z" fill="#3a3a44" opacity=".6"/>
@@ -1706,7 +1738,7 @@ ${both(z?'M192,880 C194,960 196,1040 196,1130':'M186,880 C188,960 190,1040 190,1
 
   const item=id=>BY[id]||null;
   let bgN=0;
-  const draw=(a,slot,z,P)=>{const r=item(a[slot]);if(!r||r[2]!==slot)return '';const f=X[r[6].k];return f?`<g id="s-${slot}">${f(r[6],z,P)}</g>`:''};
+  const draw=(a,slot,z,P)=>{const r=item(a[slot]);if(!r||r[2]!==slot)return '';const f=X[r[6].k];return f?`<g id="s-${slot}">${f(r[6],z,P,a)}</g>`:''};
   return {
     item, X, C,
     /* an item fits this slot and sex */
@@ -1940,7 +1972,7 @@ const digits=s=>s.replace(/[^0-9]/g,'');
 const UNIT=/^(c|km|m|cm|mm|kg|g|l|h|min|s)?$/;
 const NUMW={nula:0,jedan:1,jedna:1,jedno:1,dva:2,dvije:2,tri:3,cetiri:4,pet:5,sest:6,sedam:7,osam:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,petnaest:15,sesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20};
 const numw=n=>n.split(' ').map(t=>t in NUMW?NUMW[t]:t).join(' ');
-const PERSON=/(^|\s)(tko|čiji|čija|čije)\s/i;
+const PERSON=/(^|\s)(tko|čiji|čija|čije)\s/i,PERSON2=/(^|\s)(koga|kome|kim|čijem|čijim)\s/i;
 /* everyday names of countries whose answer is the long official one („Kina” for „Narodna Republika Kina”) */
 const ALIAS={'narodna republika kina':['kina'],'republika kina':['tajvan'],'sjedinjene americke drzave':['sad','amerika','sjedinjene drzave'],
   'demokratska republika kongo':['dr kongo','kongo kinshasa'],'republika kongo':['kongo brazzaville'],'juznoafricka republika':['jar','juzna afrika'],
@@ -1990,14 +2022,15 @@ const NAMEFIX={michael:'majkl',george:'dzordz',james:'dzejms',charles:'carls',ri
 const ph=n=>n.split(' ').map(w=>NAMEFIX[w]||w).join(' ')
   .replace(/\bwr/g,'r').replace(/igh/g,'i').replace(/ew\b/g,'u').replace(/ch(?=[rl])/g,'k').replace(/c(?=[aoulrkt])/g,'k')
   .replace(/sch|sh/g,'s').replace(/tch|ch/g,'c').replace(/dz/g,'j').replace(/ph/g,'f').replace(/th/g,'t').replace(/gh/g,'g')
-  .replace(/ck/g,'k').replace(/qu/g,'kv').replace(/q/g,'k').replace(/w/g,'v').replace(/x/g,'ks').replace(/y/g,'i')
+  .replace(/ck/g,'k').replace(/c\b/g,'k').replace(/qu/g,'kv').replace(/q/g,'k').replace(/w/g,'v').replace(/x/g,'ks').replace(/y/g,'i')
   .replace(/ee|ea|ie/g,'i').replace(/oo|ou/g,'u').replace(/\Bh/g,'').replace(/([^aeiou ])e(s?)\b/g,'$1$2')
   .replace(/([a-z])\1+/g,'$1');
 /* looser still, only for people's names: every vowel sound counts the same (Vajld = Wilde, Bejl = Bale) */
 const loose=n=>ph(n).replace(/([aeiou])j/g,'$1').replace(/[aeiou]+/g,'a');
 /* answers that are people's names: „Tko…” questions, and „Koji pisac / skladatelj…” with a name of 2+ words */
-const PROLE=/(^|\s)(koji|koja|kojeg|koje)\s+(\S+\s+)?(pisac|književnik|književnica|skladatelj|skladateljica|slikar|slikarica|kipar|redatelj|redateljica|znanstvenik|znanstvenica|izumitelj|fizičar|kemičar|matematičar|filozof|pjesnik|pjesnikinja|glumac|glumica|pjevač|pjevačica|predsjednik|predsjednica|kralj|kraljica|car|carica|astronaut|istraživač|moreplovac|sportaš|tenisač|tenisačica|nogometaš|arhitekt|vladar|papa)\b/i;
-const isPerson=q=>PERSON.test(q[0])||(PROLE.test(q[0])&&/^\S+(\s+\S+){1,3}$/.test(String(q[1]).trim())&&!/\d/.test(q[1]));
+const PROLE=new RegExp('(^|\\s)(koji|koja|kojeg|kojega|kojem|kojemu|kojim|kojoj|koje|koju)\\s+(\\S+\\s+)?('+['pisa?c','književni[kc]','skladatelj','slikar','kipar','redatelj','znanstveni[kc]','izumitelj','fizičar','kemičar','matematičar','filozof','pjesni[kc]','gluma?c','glumic','pjevač','predsjedni[kc]','kralj','kraljic','car','caric','astronaut','istraživač','moreplova?c','sportaš','tenisač','nogometaš','arhitekt','vladar','pap'].join('|')+')(a|e|i|o|u|om|em|ima|ama|ice|ici|icu|icom)?(?![a-zčćšžđ])','i');
+const NAMESHAPE=/^\p{Lu}\S*(\s+\p{Lu}\S*){0,3}$/u;
+const isPerson=q=>PERSON.test(q[0])||(PERSON2.test(q[0])&&NAMESHAPE.test(String(q[1]).trim())&&!/\d/.test(q[1]))||(PROLE.test(q[0])&&/^\S+(\s+\S+){1,3}$/.test(String(q[1]).trim())&&!/\d/.test(q[1]));
 function judge(n,q,person,F){
   if(!F){
     const dc=dist(n,q[1],person);
@@ -2020,7 +2053,14 @@ function judge(n,q,person,F){
   for(const t of V)if(Math.abs(t.length-n.length)<=dc&&!mine.includes(t)&&(t===n||lev(n,t)<=dc))return false;
   return dc;
 }
-const VCACHE=new Map();let WORDS=null;
+/* every word without its case ending (only an exact match counts, no typos on top) (Meksiko, Meksiku, Meksika → meksik; Francuska, Francuskoj → francusk) */
+const SUF=['ama','ima','oga','ome','omu','emu','ega','ova','ove','ovi','om','em','og','oj','ih','im','a','e','i','o','u'];
+/* -ski/-ska words keep which one they are: „Španjolski” (jezik) is not „Španjolska” (država) */
+const stem=n=>n.split(' ').map(w=>{if(w.length<4||/\d/.test(w))return w;
+  const m=w.match(/^(.{2,}[sc]k)(a|e|oj|u|i|og|oga|om|ome|omu|im|ih|ima|o)$/);if(m)return m[1]+(/^(a|e|oj|u)$/.test(m[2])?'a':m[2]==='om'?'om':'i');
+  for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3)return w.slice(0,-x.length);return w}).join(' ');
+const stemph=n=>ph(stem(n));
+const VCACHE=new Map();let WORDS=null,STEMS=null;
 function isRight(txt,q){
   const n=norm(txt).replace(PREP,'');if(!n)return false;
   const person=isPerson(q),d=judge(n,q,person,null);
@@ -2028,9 +2068,14 @@ function isRight(txt,q){
   /* not exact: if a word of the answer is itself a word of another answer in the base („Amerika” for
      „Afrika”, „Wilder” for „Wilde”), it is that other answer, not a typo */
   WORDS=WORDS||new Set(VOCAB.flatMap(f=>f.split(' ')).filter(w=>w.length>=3));
-  const rw=new Set(forms(q[1]).flatMap(f=>f.split(' ')));
-  if(n.split(' ').some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)))return false;
-  return d!==false||judge(n,q,person,ph)!==false||(person&&judge(n,q,person,loose)!==false);
+  const rw=new Set(forms(q[1]).flatMap(f=>f.split(' '))),rs=new Set([...rw].flatMap(w=>[stem(w),stemph(w)]));
+  /* the same word in another case („Meksiku” for „Meksiko”) is not another answer */
+  if(n.split(' ').some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)&&!rs.has(stem(w))&&!rs.has(stemph(w))))return false;
+  /* the whole input is another answer of the base in another case („u Mongoliji”, „u Švedskoj”): not this one */
+  STEMS=STEMS||[stem,stemph].map(F=>new Set(VOCAB.map(F)));
+  const own=forms(q[1]);if(person)own.slice().forEach(f=>own.push(f.split(' ').pop()));
+  if([stem,stemph].some((F,i)=>{const x=F(n);return STEMS[i].has(x)&&!own.some(f=>F(f)===x)}))return false;
+  return d!==false||judge(n,q,person,ph)!==false||judge(n,q,person,stem)===0||judge(n,q,person,stemph)===0||(person&&judge(n,q,person,loose)!==false);
 }
 /* words people say around a spoken answer („mislim da je …”, „… valjda”); only used to try one more reading */
 const FILL1=/^((mislim|da|je|to|odgovor|ovaj|ovo|pa|hm+|e+|m+|valjda|mozda|znaci|a|ja|bi|bio|bila|bilo)\s+)+/,FILL2=/(\s+(mislim|valjda|jel|je li|li|mozda))+$/;
@@ -2152,7 +2197,7 @@ function drawTrack(el,me,hunt,opt){
 
 /* screens */
 function lights(m){$('lights').className='lights'+(m?' '+m:'')}
-function show(id,phase){lights('');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('phase').textContent=phase;scrollTo(0,0)}
+function show(id,phase){lights('');if(id!=='s-start'&&typeof popHide==='function'){POPH=false;popHide()}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('phase').textContent=phase;scrollTo(0,0)}
 /* the record shown at the top: a signed-in player's own (account st.b, also kept per account on this phone, so a new
    account starts at 0 €); where accounts are off (file copy, artifact) the record of this phone (tz-best) */
 function myBest(){
@@ -2180,24 +2225,16 @@ function drawSetup(){
   $('cntSeg').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===S.n}">${n===1?'Sam':n}</button>`).join('');
   $('cntSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;saveSet();drawSetup()});
   $('oneBox').hidden=net;$('names').hidden=$('oneHint').hidden=S.n<2;$('netBox').hidden=!net;$('netGo').hidden=!net;$('startBtn').hidden=net;
-  /* two big buttons; the one tapped opens the options (accordion) right under itself */
-  const accEl=$('acc');accEl.hidden=!ACC;
-  accEl.hidden=!ACC||ACC==='dn';$('dnAcc').hidden=ACC!=='dn';
-  ['pbNet','pbOne','pbDn'].forEach(id=>{const b=$(id),o=ACC===b.dataset.k;b.classList.toggle('op',o);b.setAttribute('aria-expanded',o);
-    b.onclick=()=>{
-      /* closing makes the page much shorter: hold its height so the button stays under the finger, then glide to the top (user: "skoči") */
-      const closing=ACC===b.dataset.k&&scrollY>0;
-      if(closing)document.body.style.minHeight=document.documentElement.scrollHeight+'px';
-      ACC=ACC===b.dataset.k?null:b.dataset.k;if(ACC&&ACC!=='dn'){S.where=ACC;saveSet()}drawSetup();if(ACC)setTimeout(()=>b.scrollIntoView({block:'start',behavior:'smooth'}),30);
-      if(closing){let done=false;const free=()=>{if(done)return;done=true;document.body.style.minHeight='';removeEventListener('scrollend',free)};
-        addEventListener('scrollend',free);setTimeout(free,1200);scrollTo({top:0,behavior:'smooth'})}}});
-  if(ACC&&ACC!=='dn')$(ACC==='net'?'pbNet':'pbOne').after(accEl);
+  /* three big buttons; each opens its own window in the middle of the screen (popOpen) */
+  const accEl=$('acc');accEl.hidden=!ACC||ACC==='dn';$('dnAcc').hidden=ACC!=='dn';accEl.classList.toggle('isnet',ACC==='net');
+  ['pbNet','pbOne','pbDn'].forEach(id=>{const b=$(id);b.onclick=()=>popOpen(b.dataset.k)});
+  if(ACC)$('popBody').append(ACC==='dn'?$('dnAcc'):accEl);
   const nn=$('netName'),acc=ACCT_OK&&signedIn();nn.readOnly=acc;nn.hidden=acc;  /* signed in: the name is in the header */
   if(acc){S.me=ACCT.name;nn.value=ACCT.name}else if(document.activeElement!==nn)nn.value=S.me||'';
   nn.oninput=()=>{if(!nn.readOnly){S.me=nn.value;saveSet()}};
   const box=$('names');box.innerHTML='';
   for(let i=0;i<S.n;i++){const inp=document.createElement('input');inp.type='text';inp.id='name'+i;inp.maxLength=16;
-    inp.placeholder='Igrač '+(i+1);inp.value=S.names[i]||'';inp.setAttribute('aria-label','Ime igrača '+(i+1));
+    inp.placeholder=i===0&&ACCT_OK&&signedIn()?ACCT.name:'Igrač '+(i+1);  /* player 1 is the signed-in account */inp.value=S.names[i]||'';inp.setAttribute('aria-label','Ime igrača '+(i+1));
     inp.oninput=()=>{S.names[i]=inp.value;saveSet()};box.appendChild(inp)}
   $('modeSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===S.mode);b.onclick=()=>{S.mode=b.dataset.m;saveSet();drawSetup()}});
   $('modeHint').textContent=S.mode==='open'
@@ -2205,6 +2242,21 @@ function drawSetup(){
     :'Tri ponuđena odgovora u svim rundama. Kriv odgovor u brzoj rundi i finalu kratko te blokira.';
   drawHunters();
 }
+/* the window for Igraj online / Igraj offline / Dnevni izazov; Natrag, a tap outside and the phone's Back close it */
+var POPH=false;
+const POPT={net:['Igraj online','Napravi novu sobu ili upiši kod sobe koji ti je poslao prijatelj. Lovca i odgovore biraš u sobi.'],one:['Igraj offline',''],dn:['Dnevni izazov','']};
+function popOpen(k){
+  if(k==='dn'&&$('pbDn').hidden)return;
+  ACC=k;if(k!=='dn'){S.where=k;saveSet()}
+  $('popH').textContent=k==='dn'?$('dnTitle').textContent:POPT[k][0];$('popSub').textContent=POPT[k][1];
+  drawSetup();drawHunters();$('popW').hidden=false;document.body.style.overflow='hidden';$('popW').querySelector('.popc').scrollTop=0;
+  if(!POPH){POPH=true;try{history.pushState({pop:1},'')}catch(e){}}
+}
+function popHide(){if($('popW').hidden)return;$('popW').hidden=true;document.body.style.overflow='';ACC=null;$('acc').hidden=$('dnAcc').hidden=true}
+function popClose(){const h=POPH;POPH=false;popHide();if(onScr('s-start'))drawSetup();if(h&&history.state&&history.state.pop)try{history.back()}catch(e){}}
+$('popBack').onclick=popClose;
+$('popW').onclick=e=>{if(e.target===$('popW'))popClose()};
+addEventListener('popstate',()=>{if(POPH){POPH=false;popHide();if(onScr('s-start'))drawSetup()}});
 function drawHunters(){
   const hpOn=ACC==='net'&&!!S.hp;$('hpBtn').hidden=ACC!=='net';$('hpBtn').setAttribute('aria-pressed',hpOn);
   $('hunters').innerHTML=HUNTERS.map(h=>`<button class="hn" data-id="${h.id}" aria-pressed="${h.id===sel&&!hpOn}"><span class="hav">${h.img?`<img src="${h.img}" alt="">`:'<svg><use href="#run"/></svg>'}</span><b>${h.name}</b><em>${h.lvl}</em></button>`).join('');
@@ -2217,7 +2269,7 @@ function home(){clearTimers();show('s-start','Postavke igre');setMoney();drawStr
 /* team flow */
 function newGame(){
   clearTimers();used=new Set();
-  T={players:Array.from({length:S.n},(_,i)=>({name:(S.names[i]||'').trim()||'Igrač '+(i+1),av:i===0?myAv():null,home:false,amount:0})),idx:0,bank:0,hist:[]};
+  T={players:Array.from({length:S.n},(_,i)=>({name:(S.names[i]||'').trim()||(i===0&&ACCT_OK&&signedIn()?ACCT.name:'')||'Igrač '+(i+1),av:i===0?myAv():null,home:false,amount:0})),idx:0,bank:0,hist:[]};
   R={v:1,t:Date.now(),m:S.mode,h:sel,n:S.n,pl:[],fin:null};
   if(many())turnScreen();else startCash();
 }
@@ -2226,14 +2278,14 @@ function drawTeam(pickable){
   T.players.forEach((p,i)=>{
     if(p.hunter)return;
     const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
-    n.textContent=p.name;
+    n.textContent=p.name+(NET.on&&i===NET.me?' (ti)':'');
     if(pickable&&p.gone){li.className='out';s.textContent='nije više u igri'}
     else if(pickable){li.className='pickable';li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-pressed',T.solo===i);s.textContent=T.solo===i?'igra finale':'odaberi';
       li.onclick=()=>{T.solo=i;drawTeam(true);$('turnGo').disabled=false;$('turnGo').textContent='Finale igra: '+p.name};
       li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click()}}}
     else if(i<T.idx){li.className=p.home?'home':'out';s.textContent=p.home?eur(p.amount)+' u banci':'izvan igre'}
     else{li.className=i===T.idx?'now':'';s.textContent=i===T.idx?'na redu':'čeka'}
-    li.append(n,s);ul.appendChild(li)});
+    li.append(avHead(p.av),n,s);ul.appendChild(li)});
 }
 function turnScreen(){
   show('s-turn','Ekipa');setPts('Banka',T.bank);
@@ -2925,43 +2977,45 @@ function netLobbyList(){
       if(p.id===NET.id)t.push('ti');if(i===0)t.push('domaćin');if(!on)t.push('nije spojen');
       n.textContent=p.name;s.textContent=t.join(', ')||'u sobi';li.className=on?'':'off';li.append(avHead(p.av),n,s);
       if(ACCT_OK&&signedIn())tapOpen([li],()=>profOpen({name:p.name,av:p.av}));return li};
-    const lbl=t=>{const li=document.createElement('li');li.className='tlbl';li.textContent=t;ul.appendChild(li)};
-    if(hp){
-      lbl('Lovac');
-      if(hu){const li=row(hu,r.indexOf(hu)),me=hu.id===NET.id;  /* the label above says it is the chaser */
-        li.classList.add('hman');
-        if(me){li.onclick=null;li.classList.remove('tap');const x=mkBtn('Makni se','btn');x.onclick=e=>{e.stopPropagation();hcTap(false)};li.appendChild(x)}
-        ul.appendChild(li)}
-      else{const li=document.createElement('li');li.className='hslot';li.setAttribute('role','button');li.tabIndex=0;
-        li.innerHTML='<span class="plus" aria-hidden="true">+</span><b>Postani lovac</b><span>nitko još</span>';
-        li.onclick=()=>hcTap(true);li.onkeydown=e=>{if(e.key==='Enter')hcTap(true)};ul.appendChild(li)}
-      lbl('Bježe od lovca');
-    }
     r.forEach((p,i)=>{if(!(hu&&p.id===hu.id))ul.appendChild(row(p,i))});
   }
-  const hn=rs&&!hp&&HUNTERS.find(h=>h.id===rs.h),md=rs&&rs.m==='open'?'Upiši ili izgovori':'Ponuđeni odgovori';
-  $('lobbySet').textContent=hp?`Lovac: igrač${hu?' ('+hu.name+')':''} · ${md}`:hn?`Lovac: ${hn.name} · ${md}`:'';
+  $('lobbyWho').textContent=hp?'Bježe od lovca':'U sobi';
+  /* answers and the chaser: the host chooses, the others see the choice. „Postani lovac” is for anyone,
+     and a player chaser stays until the host picks an AI chaser. */
+  const md=$('lobbyMode'),hb=$('lobbyHunt'),meHu=!!hu&&hu.id===NET.id;
+  /* drawn again only when the choice changes, so a tap is never lost to a redraw */
+  const ck=JSON.stringify([rs&&rs.h,rs&&rs.m,hu&&hu.id,hu&&hu.name,hu&&hu.av,NET.host,meHu]);
+  if(hb.dataset.k!==ck){hb.dataset.k=ck;
+  md.classList.toggle('ro',!NET.host);
+  md.innerHTML=[['mc','Ponuđeni odgovori'],['open','Upiši ili izgovori']].map(([m,t])=>`<button data-m="${m}" aria-pressed="${!!rs&&m===rs.m}">${t}</button>`).join('');
+  if(NET.host)md.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveSet();hostRoom()});
+  hb.innerHTML='';
+  const tile=(press,pic,name,sub,ro)=>{const b=mkBtn('','hn'+(ro?' ro':''));b.setAttribute('aria-pressed',press);
+    const v=document.createElement('span');v.className='hav';v.innerHTML=pic;const n=document.createElement('b');n.textContent=name;const e=document.createElement('em');e.textContent=sub;b.append(v,n,e);hb.appendChild(b);return b};
+  const ph=tile(hp,hu&&hu.av?avatarSVG(avClean(hu.av),{head:1}).replace('<svg','<svg class="avp"'):'<span class="plus" aria-hidden="true">+</span>',
+    hu?hu.name:'Postani lovac',hu?(meHu?'ti · dodirni za van':'lovi'):'netko od vas',!!hu&&!meHu);
+  ph.onclick=()=>{if(meHu)hcTap(false);else if(!hu)hcTap(true)};
+  HUNTERS.forEach(h=>{const t=tile(!!rs&&!hp&&rs.h===h.id,h.img?`<img src="${h.img}" alt="">`:'<svg><use href="#run"/></svg>',h.name,h.lvl,!NET.host);
+    if(NET.host)t.onclick=()=>{S.hp=false;sel=h.id;saveLS('tz-hunter',sel);NET.hc=null;saveSet();hostRoom()}});
+  }
+  const hn=rs&&!hp&&HUNTERS.find(h=>h.id===rs.h);
+  $('lobbyHTag').textContent=hp?(hu?(meHu?'Ti si lovac: lovit ćeš ostale na svom mobitelu.':hu.name+' je lovac.'):'Lovac je jedan od vas: tko dodirne „Postani lovac”, lovi ostale.'):hn?`${hn.name}: ${hn.tag}`:'';
   const on=r.filter(p=>online(p.id)),hcOk=!!hu&&online(hu.id),n=on.length-(hcOk?1:0);
   $('lobbyText').textContent=hp&&!hcOk?'Netko mora postati lovac: neka dodirne „Postani lovac”.'
     :NET.host?(r.length<2?'Pošalji poziv ili reci kod ostalima. Kad netko uđe, pojavit će se ovdje.':'Kad su svi u sobi, dodirni Kreni.')
     :(NET.found?'Čeka se da '+(r[0]?r[0].name:'domaćin')+' pokrene igru.':'Spajam se na sobu…');
-  /* the host can still change the chaser and the answer mode here */
-  $('lobbyOpts').hidden=!NET.host;
-  if(NET.host){
-    $('lobbyHunt').innerHTML=[[HP_ID,'Igrač'],...HUNTERS.map(h=>[h.id,h.name])].map(([id,t])=>`<button data-id="${id}" aria-pressed="${S.hp?id===HP_ID:id===sel}">${t}</button>`).join('');
-    $('lobbyHunt').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;
-      if(id===HP_ID)S.hp=true;else{S.hp=false;sel=id;saveLS('tz-hunter',sel)}saveSet();hostRoom()});
-    $('lobbyMode').innerHTML=[['mc','Ponuđeni odgovori'],['open','Upiši ili izgovori']].map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===S.mode}">${t}</button>`).join('');
-    $('lobbyMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveSet();hostRoom()});
-  }
-  const go=$('lobbyGo');go.hidden=!NET.host;
-  if(hp){go.disabled=!hcOk||n<1||n>ROOM_MAX;go.textContent=!hcOk?'Čeka se lovac':n<1?'Čeka se još barem jedan igrač':n>ROOM_MAX?`Bježati može najviše ${ROOM_MAX} igrača`:`Kreni (lovac + ${n} ${igrac(n)})`}
-  else{go.disabled=n<2||n>ROOM_MAX;go.textContent=n<2?'Čeka se još barem jedan igrač':n>ROOM_MAX?`S ovim lovcem igra najviše ${ROOM_MAX} igrača`:`Kreni (${n} ${igrac(n)})`}
+  /* Kreni stays short in the row of buttons; why it cannot start yet is written above it */
+  const go=$('lobbyGo');go.hidden=!NET.host;go.textContent='Kreni';let why='';
+  if(hp){go.disabled=!hcOk||n<1||n>ROOM_MAX;why=!hcOk?'Čeka se lovac.':n<1?'Čeka se još barem jedan igrač.':n>ROOM_MAX?`Bježati može najviše ${ROOM_MAX} igrača.`:`Spremno: lovac + ${n} ${igrac(n)}.`}
+  else{go.disabled=n<2||n>ROOM_MAX;why=n<2?'Čeka se još barem jedan igrač.':n>ROOM_MAX?`S ovim lovcem igra najviše ${ROOM_MAX} igrača.`:`Spremno: ${n} ${igrac(n)}.`}
+  $('lobbyWhy').textContent=NET.host?why:'';
   lobbyFriends();
 }
 function hcTap(on){if(NET.host)hostSetHc(NET.id,on);else netSend({t:'hcs',on})}
 function hostSetHc(id,on){
-  if(!S.hp||!NET.roster.some(p=>p.id===id))return;
+  if(!NET.roster.some(p=>p.id===id))return;
+  if(on&&!S.hp){S.hp=true;NET.hc=null;saveSet()}
+  if(!S.hp)return;
   const cur=NET.hc&&NET.roster.find(p=>p.id===NET.hc&&online(p.id));
   if(on){if(!cur)NET.hc=id}else if(NET.hc===id)NET.hc=null;
   hostRoom();
@@ -3560,7 +3614,7 @@ function meAvDraw(){
     const h=b.closest('.herol');let g=h.querySelector('.herobg');if(!g){g=document.createElement('div');g.className='herobg';g.setAttribute('aria-hidden','true');h.prepend(g)}
     g.innerHTML=av?SHX.bg(av):'';h.classList.toggle('hasbg',!!g.innerHTML)}  /* a bought background fills the whole area around the figure */
 }
-$('meAv').onclick=()=>{if(onScr('s-start')&&!NET.g&&myAv())avShow(myAv(),home)};  /* changing an existing look: Natrag on step 1 goes back to the start screen */
+$('meAv').onclick=()=>{if(onScr('s-start')&&!NET.g&&myAv())myProf()};  /* your own profile; the look is changed from there (Promijeni izgled) */
 var AVBACK=false;  /* true while the editor owns a history entry */
 function avShow(start,cancel){
   clearTimers();frClose();show('s-avatar','Tvoj lik');
@@ -3979,7 +4033,16 @@ Object.entries(PANELS).forEach(([k,[p,b]])=>{
   $(b).onclick=()=>$(p).hidden?pOpen(k):frClose();
   $(p).onclick=e=>{if(e.target===$(p))frClose()};
 });
-$('meTag').onclick=()=>$('frPanel').hidden?pOpen('fr'):frClose();  /* the name in the header opens the account and friends panel */
+$('meTag').onclick=()=>{if(onScr('s-prof')&&PROF.id===ACCT.uid)return;if(preGame()&&!onScr('s-avatar')&&!onScr('s-auth')&&!onScr('s-uname')&&!NET.on)myProf()};  /* the name in the header opens your own profile */
+/* the logo goes to the start screen, but never out of a game, a room or the sign-in */
+$('logoBtn').onclick=()=>{
+  if(NET.on||!(preGame()||onScr('s-end')||onScr('s-dnend'))||onScr('s-auth')||onScr('s-uname')||(onScr('s-avatar')&&!AVBACK))return;
+  if(anyPanel())frClose();
+  if(onScr('s-start')){if(!$('popW').hidden)popClose();scrollTo({top:0,behavior:'smooth'});return}
+  if(onScr('s-prof')){PROF.from='start';profExit();return}
+  if(onScr('s-shop')){shopOut();return}
+  if(onScr('s-avatar')){avPop();home();return}
+  home()};
 $('frClose').onclick=()=>frClose();
 $('lbClose').onclick=()=>frClose();
 addEventListener('popstate',()=>frClose(true));
@@ -4049,6 +4112,7 @@ const BADGES=[
   ['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💶','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],
   ['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['💯','Veteran','100 igara',s=>s.g>=100],
   ['👑','Šampion','50 pobjeda',s=>s.w>=50],['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
+function myProf(){if(signedIn())profOpen({id:ACCT.uid,name:ACCT.name,av:myAv(),st:ACCT.st})}
 function profOpen(o){
   if(!signedIn())return;
   const from=!$('lbPanel').hidden?'lb':!$('frPanel').hidden?'fr':onScr('s-lobby')?'lobby':onScr('s-prof')?PROF.from:'start';
@@ -4086,12 +4150,14 @@ function profDraw(){
   /* the same layout as the start screen: their figure on their background with the user name above it, the board on the right */
   const hero=el('div','hero pfhome'),hl=el('div','herol');
   if(av){const bg=SHX.bg(av);if(bg){const g=el('div','herobg');g.setAttribute('aria-hidden','true');g.innerHTML=bg;hl.append(g);hl.classList.add('hasbg')}}
-  const on=!me&&isOnline(d),stt=me?'To si ti':d.seen?(on?'Aktivan sad':'Zadnji put '+ago(tsMs(d.seen))):'';
+  const nf=FR.list.length,on=!me&&isOnline(d),stt=me?'To si ti · '+nf+' '+(nf%10===1&&nf%100!==11?'prijatelj':'prijatelja'):d.seen?(on?'Aktivan sad':'Zadnji put '+ago(tsMs(d.seen))):'';
   hl.append(el('h1','pfname',name));if(stt)hl.append(el('span','pfst'+(on?' on':''),stt));
   const row=el('div','avrow'),fig=el('div','meav');fig.innerHTML=av?avatarSVG(av,{nobg:1}):'';row.append(fig);hl.append(row);
   const board=el('div','board');drawTrack(board,4,1,{amount:6000});hero.append(hl,board);
   /* buttons: add / request sent / accept / invite / remove */
   const acts=el('div','pfacts');
+  if(me&&myAv()){const b=mkBtn('Promijeni izgled','btn');b.onclick=()=>{PROF.back=false;if(history.state&&history.state.prof)try{history.replaceState({},'')}catch(e){}avShow(myAv(),myProf)};
+    const f=mkBtn('Prijatelji ('+nf+')','btn');f.onclick=()=>{PROF.from='start';profExit();setTimeout(()=>pOpen('fr'),0)};acts.append(b,f)}
   if(id&&!me){
     const fr=FR.list.includes(id),out=FR.out.find(r=>r.to===id),inc=FR.inc.find(r=>r.from===id),inRoom=NET.on&&NET.roster.some(p=>p.name.toLowerCase()===name.toLowerCase());
     if(fr){
@@ -4305,7 +4371,7 @@ $('mute').onclick=()=>{muted=!muted;saveLS('tz-mute',muted?'1':'0');muteDraw()};
 muteDraw();
 
 /* an invite link (…#soba=ABCDE) opens the join form with the code filled in */
-{const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';ACC='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>$('netGo').scrollIntoView({block:'center'}),400)}}
+{const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(onScr('s-start'))popOpen('net')},400)}}
 if(ACCT_OK&&!signedIn())authShow();else home();
 acctStart();
 
