@@ -612,7 +612,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">dcd1662545</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">7066838ee0</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1978,11 +1978,12 @@ const PERSON=/(^|\s)(tko|čiji|čija|čije)\s/i,PERSON2=/(^|\s)(koga|kome|kim|č
 const ALIAS={'narodna republika kina':['kina'],'republika kina':['tajvan'],'sjedinjene americke drzave':['sad','amerika','sjedinjene drzave'],
   'demokratska republika kongo':['dr kongo','kongo kinshasa'],'republika kongo':['kongo brazzaville'],'juznoafricka republika':['jar','juzna afrika'],
   'ujedinjeni arapski emirati':['uae','emirati','arapski emirati'],'ujedinjeno kraljevstvo':['velika britanija','britanija','uk'],
-  'ujedinjenog kraljevstva':['velike britanije','britanije'],'dominikanska republika':['dominikana']};
+  'ujedinjenog kraljevstva':['velike britanije','britanije'],'munchen':['minhen'],'bruxelles':['brisel','bruksel'],'dominikanska republika':['dominikana']};
 function forms(ans){
   const a=String(ans).replace(/[„”"]/g,''),parts=[a,a.replace(/\([^)]*\)/g,' ')];
   (a.match(/\(([^)]+)\)/g)||[]).forEach(x=>parts.push(x.slice(1,-1)));
-  if(/^[^:]{4,}:\s/.test(a))parts.push(a.split(':')[0]);  /* „Gospodar prstenova: Prstenova družina” → „Gospodar prstenova” */
+  if(/^[^:]{4,}:\s/.test(a))parts.push(a.split(':')[0]);
+  if(GENA.test(norm(a)))parts.push(norm(a).replace(GENA,''));  /* „Mount Everest” → „Everest”, „The Beatles” → „Beatles” */  /* „Gospodar prstenova: Prstenova družina” → „Gospodar prstenova” */
   const v=new Set();
   for(const p of parts){const n=norm(p).replace(PREP,'');if(n){v.add(n);v.add(n.replace(/ (zupanija|jezik)$/,''));(ALIAS[n]||[]).forEach(x=>v.add(x))}}
   return [...v].filter(Boolean);
@@ -1990,7 +1991,9 @@ function forms(ans){
 /* "w a mozart", "wa mozart", "wolfgang mozart" and "mozart" all match "wolfgang amadeus mozart" */
 function nameDist(n,f){
   const A=f.split(' '),I=n.split(' ');if(A.length<2)return Infinity;
-  const sur=A[A.length-1];if(sur.length<3)return Infinity;
+  const sur=A[A.length-1];
+  if(/^[ivxlc]+$/.test(sur)){if(I.length<2||I[I.length-1]!==sur)return Infinity;const B=A.slice(0,-1),J=I.slice(0,-1);return B.length>1?nameDist(J.join(' '),B.join(' ')):typo(J.join(' '),B[0])}
+  if(sur.length<3||EPI.test(sur))return Infinity;
   const d=typo(I[I.length-1],sur);if(d===Infinity)return Infinity;
   const G=A.slice(0,-1);let g=0;
   for(const t of I.slice(0,-1)){
@@ -2020,7 +2023,12 @@ let VOCAB=[];
    meets „Shakespeare”, „John”, „Tchaikovsky”. Used on both sides, after the exact check has failed. */
 const NAMEFIX={michael:'majkl',george:'dzordz',james:'dzejms',charles:'carls',richard:'rickard',joseph:'dzozef',stephen:'stiven',steven:'stiven',
   william:'viljam',thomas:'tomas',paul:'pol',mary:'meri',jane:'dzejn',kate:'kejt',david:'dejvid',jean:'zan',jacques:'zak',pierre:'pjer'};
-const ph=n=>n.split(' ').map(w=>NAMEFIX[w]||w).join(' ')
+/* only in words spelled the English way: Python → pajton, Kyoto → kjoto, Joyce → jojs, Hawking → hoking, Disney → disni, Facebook → fejsbuk */
+const FOREIGN=/[wyqx]|th|sh|ch|oo|ee|ea|ei|ou|ck|ay|ey|aw|au/;
+const en=w=>w.replace(/^geor/,'dzor').replace(/rge/g,'rdze').replace(/ace(?=[^aeiou])/g,'ejs').replace(/^y(?=[aeiou])/,'j').replace(/([^aeiou])y(?=[aeiou])/g,'$1j').replace(/([^aeiou])y(?=[^aeiou])/g,'$1aj')
+  .replace(/c(?=[eiy])/g,'s').replace(/(ey|ie)$/,'i').replace(/ew$/,'ju').replace(/ow(?=n|er)/g,'au').replace(/owl/g,'oul').replace(/ay/g,'ej').replace(/aw|au/g,'o').replace(/ei/g,'e')
+  .replace(/a(?=[^aeiouy]es?$)/,'ej').replace(/i(?=[^aeiou]e$)/,'aj');
+const ph=n=>n.split(' ').map(w=>NAMEFIX[w]||(FOREIGN.test(w)?en(w):w)).join(' ')
   .replace(/\bwr/g,'r').replace(/igh/g,'i').replace(/ew\b/g,'u').replace(/ch(?=[rl])/g,'k').replace(/c(?=[aoulrkt])/g,'k')
   .replace(/sch|sh/g,'s').replace(/tch|ch/g,'c').replace(/dz/g,'j').replace(/ph/g,'f').replace(/th/g,'t').replace(/gh/g,'g')
   .replace(/ck/g,'k').replace(/c\b/g,'k').replace(/qu/g,'kv').replace(/q/g,'k').replace(/w/g,'v').replace(/x/g,'ks').replace(/y/g,'i')
@@ -2029,16 +2037,16 @@ const ph=n=>n.split(' ').map(w=>NAMEFIX[w]||w).join(' ')
 /* looser still, only for people's names: every vowel sound counts the same (Vajld = Wilde, Bejl = Bale) */
 const loose=n=>ph(n).replace(/([aeiou])j/g,'$1').replace(/[aeiou]+/g,'a');
 /* answers that are people's names: „Tko…” questions, and „Koji pisac / skladatelj…” with a name of 2+ words */
-const PROLE=new RegExp('(^|\\s)(koji|koja|kojeg|kojega|kojem|kojemu|kojim|kojoj|koje|koju)\\s+(\\S+\\s+)?('+['pisa?c','književni[kc]','skladatelj','slikar','kipar','redatelj','znanstveni[kc]','izumitelj','fizičar','kemičar','matematičar','filozof','pjesni[kc]','gluma?c','glumic','pjevač','predsjedni[kc]','kralj','kraljic','car','caric','astronaut','istraživač','moreplova?c','sportaš','tenisač','nogometaš','arhitekt','vladar','pap'].join('|')+')(a|e|i|o|u|om|em|ima|ama|ice|ici|icu|icom)?(?![a-zčćšžđ])','i');
+const PROLE=new RegExp('(^|\\s)(koji|koja|kojeg|kojega|kojem|kojemu|kojim|kojoj|koje|koju)\\s+(\\S+\\s+){0,4}('+['pisa?c','književni[kc]','skladatelj','slikar','kipar','redatelj','znanstveni[kc]','izumitelj','fizičar','kemičar','matematičar','filozof','pjesni[kc]','gluma?c','glumic','pjevač','predsjedni[kc]','kralj','kraljic','car','caric','astronaut','istraživač','moreplova?c','sportaš','tenisač','nogometaš','arhitekt','vladar','pap','premijer','boksač','plivač','atletičar','biciklist','košarkaš','vozač','glazbeni[kc]','umjetni[kc]','gitarist','bubnjar','reper','kantautor','frontmen','poduzetni[kc]','osnivač','general','vojskovođ','diktator','političar','državni[kc]','novina[rk]','astronom','biolog','liječni[kc]','inženjer','autor','dizajner','kuhar','manekenk'].join('|')+')(a|e|i|o|u|om|em|ima|ama|ice|ici|icu|icom|ka|ke|ki|ku|kom)?(?![a-zčćšžđ])','i');
 const NAMESHAPE=/^\p{Lu}\S*(\s+\p{Lu}\S*){0,3}$/u;
-const isPerson=q=>PERSON.test(q[0])||(PERSON2.test(q[0])&&NAMESHAPE.test(String(q[1]).trim())&&!/\d/.test(q[1]))||(PROLE.test(q[0])&&/^\S+(\s+\S+){1,3}$/.test(String(q[1]).trim())&&!/\d/.test(q[1]));
+const isPerson=q=>PERSON.test(q[0])||(/pod kojim (je )?imenom/i.test(q[0])&&NAMESHAPE.test(String(q[1]).trim()))||(PERSON2.test(q[0])&&NAMESHAPE.test(String(q[1]).trim())&&!/\d/.test(q[1]))||(PROLE.test(q[0])&&/^\S+(\s+\S+){1,3}$/.test(String(q[1]).trim())&&!/\d/.test(q[1]));
 function judge(n,q,person,F){
   if(!F){
     const dc=dist(n,q[1],person);
     if(dc===Infinity)return false;
     if(q[2].some(w=>dist(n,w,person)<=dc))return false;
     if(dc>0){const mine=forms(q[1]);
-      for(const t of VOCAB)if(Math.abs(t.length-n.length)<=dc&&!mine.includes(t)&&lev(n,t)<=dc)return false}
+      for(const t of VOCAB)if(Math.abs(t.length-n.length)<=dc&&!mine.includes(t)&&typo(n,t)<=dc)return false}
     return dc;
   }
   n=F(n);
@@ -2050,8 +2058,8 @@ function judge(n,q,person,F){
   if(q[2].some(w=>dd(w)<=dc))return false;
   /* any other answer in the base that sounds the same or as close: not accepted */
   const V=(VCACHE.get(F)||VCACHE.set(F,[...new Set(VOCAB.map(F))]).get(F)),mine=fm(q[1]);
-  if(person)mine.slice().forEach(f=>mine.push(f.split(' ').pop()));   /* the surname alone is the right answer too */
-  for(const t of V)if(Math.abs(t.length-n.length)<=dc&&!mine.includes(t)&&(t===n||lev(n,t)<=dc))return false;
+  if(person)mine.slice().forEach(f=>{const w=f.split(' ').pop();if(!EPI.test(F(w)))mine.push(w)});   /* the surname alone is the right answer too */
+  for(const t of V)if(Math.abs(t.length-n.length)<=dc&&!mine.includes(t)&&(t===n||typo(n,t)<=dc))return false;
   return dc;
 }
 /* every word without its case ending (only an exact match counts, no typos on top) (Meksiko, Meksiku, Meksika → meksik; Francuska, Francuskoj → francusk) */
@@ -2062,8 +2070,31 @@ const stem=n=>n.split(' ').map(w=>{if(w.length<4||/\d/.test(w))return w;
   for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3)return w.slice(0,-x.length);return w}).join(' ');
 const stemph=n=>ph(stem(n));
 const VCACHE=new Map();let WORDS=null,STEMS=null;
+/* letters said by name: „open ej aj” = OpenAI, „aj bi em” = IBM, „ju es open” = US Open (Croatian and English names) */
+const LETN={a:'a',be:'b',ce:'c',de:'d',e:'e',ef:'f',ge:'g',ha:'h',i:'i',je:'j',ka:'k',el:'l',em:'m',en:'n',o:'o',pe:'p',er:'r',es:'s',te:'t',u:'u',ve:'v',ze:'z',
+  ej:'a',ei:'a',bi:'b',si:'c',di:'d',dzi:'g',ejc:'h',ejdz:'h',aj:'i',dzej:'j',kej:'k',ou:'o',pi:'p',kju:'q',kvu:'q',ar:'r',ti:'t',ju:'u',vi:'v',iks:'x',eks:'x',vaj:'y',zi:'z',zed:'z',dablju:'w'};
+const letters=n=>{const W=n.replace(/\bdabl ju\b/g,'dablju').split(' '),out=[];
+  for(let i=0;i<W.length;){let j=i;while(j<W.length&&LETN[W[j]])j++;
+    if(j-i>=2){out.push(W.slice(i,j).map(w=>LETN[w]).join(''));i=j}else out.push(W[i++])}
+  return out.join(' ')};
+/* a general word said before the answer: „(u) gradu Londonu”, „rijeka Dunav”, „planet Mars”, „bend Queen” */
+const GEN=/^(grad[au]?|drzav[aieu]|rijek[aeu]|rijeci|otok[au]?|planin[aieu]|jezer[aou]|vrh[au]?|planet[au]?|mount|mt|mont|lake|the|grup[aeu]|grupi|bend[au]?|sastav[au]?|film[au]?|knjig[aeu]|knjizi|tvrtk[aeiu]|kompanij[aeiu]|igr[aeiu]|serij[aeiu]|pjesm[aeiu]|album[au]?) (?=\S)/;
+const GENA=/^(mount|mt|mont|lake|the|rijeka|otok|planina|jezero|planet) (?=\S)/;
+const sq=x=>x.replace(/ /g,'');
 function isRight(txt,q){
-  const n=norm(txt).replace(PREP,'');if(!n)return false;
+  const n0=norm(txt).replace(PREP,'');if(!n0)return false;
+  const L=letters(n0),g=VOCAB.includes(n0)?[]:[n0.replace(GEN,''),L.replace(GEN,'')],V=[...new Set([n0,L,...g])].filter(Boolean);
+  if(V.some(n=>isRight1(n,q)))return true;
+  /* the same letters with or without spaces („open ai”, „Nju Jork” = „New York”): only an exact match, and only if no other answer is the same */
+  const same=(a,n)=>forms(a).some(f=>sq(f)===sq(n)||sq(ph(f))===sq(ph(n)));
+  return V.some(n=>n.length>=4&&same(q[1],n)&&!q[2].some(w=>same(w,n))&&!VOCAB.some(t=>!forms(q[1]).includes(t)&&(sq(t)===sq(n)||sq(ph(t))===sq(ph(n)))));
+}
+/* a ruler's number must be the same („Henrik VII.” is not „Henrik VIII.”), and „Veliki” alone is not a name */
+const ROM=w=>w.length>1&&/^x{0,3}(ix|iv|v?i{0,3})$/.test(w)||w==='v'||w==='x';
+const EPI=/^(velik|mal|svet|starij|mlad|prv|drug|trec)[aeiou]?$/;
+function isRight1(n,q){
+  const R=new Set(forms(q[1]).flatMap(f=>f.split(' ')).filter(ROM));
+  if(R.size&&n.split(' ').some(w=>ROM(w)&&!R.has(w)))return false;
   const person=isPerson(q),d=judge(n,q,person,null);
   if(d===0)return true;
   /* not exact: if a word of the answer is itself a word of another answer in the base („Amerika” for
@@ -2074,9 +2105,11 @@ function isRight(txt,q){
   if(n.split(' ').some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)&&!rs.has(stem(w))&&!rs.has(stemph(w))))return false;
   /* the whole input is another answer of the base in another case („u Mongoliji”, „u Švedskoj”): not this one */
   STEMS=STEMS||[stem,stemph].map(F=>new Set(VOCAB.map(F)));
-  const own=forms(q[1]);if(person)own.slice().forEach(f=>own.push(f.split(' ').pop()));
-  if([stem,stemph].some((F,i)=>{const x=F(n);return STEMS[i].has(x)&&!own.some(f=>F(f)===x)}))return false;
-  return d!==false||judge(n,q,person,ph)!==false||judge(n,q,person,stem)===0||judge(n,q,person,stemph)===0||(person&&judge(n,q,person,loose)!==false);
+  const own=forms(q[1]);if(person)own.slice().forEach(f=>{const w=f.split(' ').pop();if(!EPI.test(w))own.push(w)});
+  if([stem,stemph].some((F,i)=>STEMS[i].has(F(n)))&&!own.some(f=>stem(f)===stem(n)||stemph(f)===stemph(n)))return false;
+  return d!==false||judge(n,q,person,ph)!==false||judge(n,q,person,stem)===0||judge(n,q,person,stemph)===0||(person&&judge(n,q,person,loose)!==false)
+    /* English spelling said the Croatian way („Pajton” = Python): every vowel counts the same, only an exact match of 5+ letters */
+    ||(FOREIGN.test(norm(q[1]))&&loose(n).replace(/ /g,'').length>=5&&judge(n,q,person,loose)===0);
 }
 /* words people say around a spoken answer („mislim da je …”, „… valjda”); only used to try one more reading */
 const FILL1=/^((mislim|da|je|to|odgovor|ovaj|ovo|pa|hm+|e+|m+|valjda|mozda|znaci|a|ja|bi|bio|bila|bilo)\s+)+/,FILL2=/(\s+(mislim|valjda|jel|je li|li|mozda))+$/;
@@ -2107,32 +2140,39 @@ function renderOpen(el,q,cb,who){
   if(mic){
     /* The phone stops listening at the first short pause. While the button is held it starts again at once,
        and every heard part is kept (segs: one list of alternatives per part), so „Ivan … Gundulić” is one answer. */
-    let down=0,held=false,segs=[],cur='',empty=0;
+    let down=0,held=false,segs=[],cur='',empty=0,qt=0;
+    /* after a short tap: stop 1,5 s after the last word heard (or after 8 s of nothing), then answer */
+    const quiet=ms=>{clearTimeout(qt);const r=rec;qt=setTimeout(()=>{if(rec===r&&r&&!held&&!done){try{r.stop()}catch(x){}}},ms)};
     const idle=()=>{rec=null;if(mic.isConnected){mic.setAttribute('aria-pressed','false');mic.classList.remove('on');mic.textContent='Drži i govori'}};
     const off=msg=>{micOff=true;if(mic.isConnected)mic.remove();fb.textContent=msg};
-    const heard=()=>segs.map(s=>s[0]).concat(cur?[cur]:[]).join(' ').trim();
+    /* some Android phones repeat everything heard so far in every new part: then the new part replaces the old ones */
+    const has=(a,b)=>!!b&&norm(a).startsWith(norm(b));
+    const add=alt=>{const prev=segs.map(s=>s[0]).join(' ');
+      if(segs.length&&norm(alt[0])===norm(segs[segs.length-1][0]))return;
+      if(has(alt[0],prev))segs=[alt];else segs.push(alt)};
+    const heard=()=>{const p=segs.map(s=>s[0]).join(' ');return (has(cur,p)?cur:(p+' '+cur)).trim()};
     const cands=()=>{const all=segs.concat(cur?[[cur]]:[]);if(!all.length)return null;
       const pre=all.slice(0,-1).map(s=>s[0]).join(' ');
-      const out=[...new Set(all[all.length-1].map(x=>(pre+' '+x).trim()).filter(Boolean))];
+      const out=[...new Set(all[all.length-1].map(x=>(has(x,pre)?x:pre+' '+x).trim()).filter(Boolean))];
       out.slice().forEach(x=>{const y=unfill(x);if(y&&!out.includes(y))out.push(y)});   /* „mislim da je Zagreb” → „Zagreb” too */
       return out.length?out:null};
     const answer=()=>{const a=cands();if(!a){fb.className='fb';fb.textContent='Nisam te čuo. Drži gumb i govori.';return}
       if(a.some(x=>norm(x)==='dalje'))finish(null);else{spoken=true;finish(a)}};
     const listen=()=>{
       try{
-        const r=rec=new SR();r.lang='hr-HR';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;
+        const r=rec=new SR();r.lang='hr-HR';r.maxAlternatives=5;r.interimResults=true;r.continuous=held;   /* held: keep listening through pauses, no gap between parts */
         let got=0,any=false;
         r.onaudiostart=()=>{if(rec===r&&mic.isConnected&&!done){mic.classList.add('on');mic.textContent='Govori!';
           if(!segs.length){try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}}}};
         r.onresult=e=>{if(rec!==r)return;cur='';any=true;
           for(let i=got;i<e.results.length;i++){const x=e.results[i];
-            if(x.isFinal){const alt=[...x].map(a=>a.transcript.trim()).filter(Boolean);if(alt.length)segs.push(alt);got=i+1}
+            if(x.isFinal){const alt=[...x].map(a=>a.transcript.trim()).filter(Boolean);if(alt.length)add(alt);got=i+1}
             else cur=(cur+' '+x[0].transcript).trim()}
           inp.value=heard();
-          if(!held&&!cur&&segs.length)answer()};
+          if(!held)quiet(1500)};   /* the answer is given when listening ends (onend), so a later part is not lost */
         r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){held=false;rec=null;off('Mikrofon ovdje nije dopušten. Upiši odgovor.')}};
         r.onend=()=>{if(done||rec!==r)return;
-          if(cur){segs.push([cur]);cur=''}   /* ended before the last part was final: keep what was heard */
+          if(cur){add([cur]);cur=''}   /* ended before the last part was final: keep what was heard */
           empty=any?0:empty+1;
           if(held&&empty<4){listen();return}   /* still holding: listen on, so a pause does not cut the answer */
           idle();if(!held)answer()};
@@ -2143,8 +2183,9 @@ function renderOpen(el,q,cb,who){
       if(rec){try{rec.stop()}catch(x){}return}   /* second tap in tap mode: stop and answer */
       down=performance.now();held=true;segs=[];cur='';empty=0;fb.textContent='';listen()};
     const up=()=>{if(!held)return;held=false;
-      if(performance.now()-down<350)return;   /* a short tap: keep listening until the speaker stops */
-      if(rec){try{rec.stop()}catch(x){}}else answer()};   /* stopping gives the last part, then it answers */
+      if(performance.now()-down<350){quiet(8000);return}   /* a short tap: keep listening until the speaker stops */
+      /* people let go while saying the last word: listen 0,6 s longer, then stop (stopping gives the last part, then it answers) */
+      if(rec){const r=rec;setTimeout(()=>{if(rec===r&&!held&&!done){try{r.stop()}catch(x){}}},600)}else answer()};
     mic.onpointerup=up;mic.onpointercancel=up;
     mic.oncontextmenu=e=>e.preventDefault();
     mic.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!rec){e.preventDefault();held=false;segs=[];cur='';empty=0;listen()}};
@@ -3489,7 +3530,7 @@ function hostJudge(m){
   const c=G.cur;if(!c||c.done||+m.id!==c.id||!T.ans.includes(+m.i))return;
   let ok=false,pass=false,txt='';
   if(c.o){const k=+m.pick;if(!(k>=0&&k<c.o.length))return;ok=c.o[k]===c.q[1]}
-  else{const a=Array.isArray(m.txt)?m.txt.slice(0,4).map(x=>String(x).slice(0,80)):null;pass=!a;txt=a?a[0]:'';ok=!!a&&a.some(t=>isRight(t,c.q))}
+  else{const a=Array.isArray(m.txt)?m.txt.slice(0,12).map(x=>String(x).slice(0,120)):null;pass=!a;txt=a?a[0]:'';ok=!!a&&a.some(t=>isRight(t,c.q))}
   c.done=true;
   if(c.ph===1){
     if(ok)G.steps++;
@@ -3568,7 +3609,7 @@ function hostHuntJudge(m){
   if(!c||c.ph!=='h'||c.done||+m.id!==c.id||!hu||m.f!==hu.id||G.over||!G.clk||G.clk.dead)return;
   let hok=false,hp=-1,wrong='';
   if(c.o){const k=+m.pick;if(!(k>=0&&k<c.o.length))return;hp=k;hok=c.o[k]===c.q[1];wrong=hok?'':c.o[k]}
-  else{const a=Array.isArray(m.txt)?m.txt.slice(0,4).map(x=>String(x).slice(0,80)):null;hok=!!a&&a.some(t=>isRight(t,c.q));wrong=hok?'':(a?a[0]:'Dalje')}
+  else{const a=Array.isArray(m.txt)?m.txt.slice(0,12).map(x=>String(x).slice(0,120)):null;hok=!!a&&a.some(t=>isRight(t,c.q));wrong=hok?'':(a?a[0]:'Dalje')}
   c.done=true;hostHuntRes(c.id,c.q,c.o,hok,hp,wrong);
 }
 function hostHuntRes(id,q,o,hok,hp,wrong){
