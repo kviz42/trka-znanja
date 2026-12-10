@@ -614,7 +614,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">f4321099e4</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">abcbee0eb4</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2560,11 +2560,16 @@ function huntTurn(){
     if(hok){
       G.c++;drawMeter();beep(520,.08,'triangle',.06);
       if(G.c>=G.target){G.over=true;G.clk.stop();lights('lose');buzz(400);status('f2Status',`<b>${h.name}:</b> „${rnd(h.catch)}”`);later(()=>end(false),1800);return}
-      later(huntTurn,420);
+      hold(huntTurn,420);
     }else pushback(q,o,wrongTxt);
   };
   later(step,100);
 }
+/* after the chaser's right answer the next question comes after `ms` on the clock, as before; with typed answers the
+   clock then stops for SHOW_MS more, so the right answer can be read (user: it flashed for a split second) */
+const SHOW_MS=1600;
+function hold(next,ms){later(()=>{if(G.over||!G.clk||G.clk.dead)return;if(!OPEN()){next();return}
+  G.clk.pause();later(()=>{if(G.over||!G.clk||G.clk.dead)return;G.clk.resume();next()},SHOW_MS)},ms)}
 function pushback(q,o,wrongTxt){
   const h=HUNT();G.clk.pause();sBad();buzz(60);
   status('f2Status',`<b>${h.name}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`);
@@ -2572,7 +2577,7 @@ function pushback(q,o,wrongTxt){
     if(R&&R.fin){R.fin.pt++;if(ok)R.fin.pb++}
     if(ok){G.target++;drawMeter();status('f2Status',`<b>Točno!</b> ${V('Dobivate','Dobivaš')} korak više, lovac sad mora stići ${G.target}. Sat ponovno teče.`)}
     else status('f2Status',V('Ni vi niste znali.','Ni to nije točno.')+' Sat ponovno teče.');
-    later(()=>{G.clk.resume();huntTurn()},1200);
+    later(()=>{G.clk.resume();huntTurn()},OPEN()?2400:1200);   /* the clock stands still: time to read the right answer */
   };
   later(()=>{
     if(OPEN()){
@@ -3586,7 +3591,7 @@ function hostJudge(m){
   }else{
     if(ok)G.target++;
     netAll({t:'fr',id:c.id,ok,pass,by:+m.i,pick:+m.pick,txt,target:G.target});
-    later(()=>{if(G.over)return;G.clk.resume();hostHunt()},1200+FIN_GAP);
+    later(()=>{if(G.over)return;G.clk.resume();hostHunt()},(OPEN()?2400:1200)+FIN_GAP);
   }
 }
 function hostFin2(){
@@ -3663,7 +3668,7 @@ function hostHuntRes(id,q,o,hok,hp,wrong){
   if(hok){
     G.c++;netAll({t:'ha',id,hok:true,hp,c:G.c});
     if(G.c>=G.target){G.over=true;G.clk.stop();later(()=>hostPhase({t:'end',win:false}),1800);return}
-    later(hostHunt,420+FIN_GAP);
+    hold(hostHunt,420+FIN_GAP);
   }else{
     G.clk.pause();netAll({t:'ha',id,hok:false,hp,wrong,c:G.c});
     later(()=>{const left=o?shuffle(o.filter(t=>t!==wrong)):null,pid=++G.qid;G.cur={id:pid,q,o:left,ph:2,done:false};
@@ -3671,7 +3676,7 @@ function hostHuntRes(id,q,o,hok,hp,wrong){
       /* with a player-chaser the team has PB_S seconds, then the game goes on */
       if(HUNT().human)later(()=>{const c=G.cur;if(!c||c.id!==pid||c.done||G.over)return;c.done=true;
         netAll({t:'fr',id:pid,ok:false,pass:true,by:-1,timeout:1,target:G.target});
-        later(()=>{if(G.over)return;G.clk.resume();hostHunt()},1200+FIN_GAP)},PB_S*1000+700);
+        later(()=>{if(G.over)return;G.clk.resume();hostHunt()},(OPEN()?2400:1200)+FIN_GAP)},PB_S*1000+700);
     },900);
   }
 }
