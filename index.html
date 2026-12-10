@@ -145,7 +145,7 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .a{position:relative;min-height:56px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--edge);background:var(--bg2);font-size:18px;font-weight:600;transition:background .15s,border-color .15s}
 @media(hover:hover){.a:hover:not(:disabled){border-color:var(--chalk)}}
 .a:disabled{cursor:default}
-.a.pick{border-color:var(--me)}
+.a.pick,.a.was{border-color:var(--me)}
 .a.ok{background:var(--me);border-color:var(--me);color:var(--meInk)}
 .a.no{border-color:var(--bad);color:var(--bad)}
 .a.dim{opacity:.45}
@@ -612,7 +612,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">adad7efdbf</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">dcd1662545</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -3379,12 +3379,18 @@ function showFq(m){
   const can=T.ans.includes(NET.me),q=m.q,o=Array.isArray(m.o)?m.o:null;
   const who=ph===2?(o?'Vaša prilika':'Vaša prilika, lovac je rekao „'+String(m.wrong||'')+'”'):'';
   const v=NET.fv={id:m.id,ph,q,o,el,btns:null,res:false,t0:performance.now()};
-  if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i})}:null,who);
-  else if(can)renderOpen(el,q,c=>netAnswer({id:m.id,txt:c}),who);
+  if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i});preMark(v,i)}:null,who);
+  else if(can)renderOpen(el,q,(c,fb)=>{netAnswer({id:m.id,txt:c});preOpen(v,c,fb)},who);
   else{head(el,q,who);const p=document.createElement('p');p.className='chs';p.textContent='Odgovara: '+T.ans.map(nameOf).join(', ');el.appendChild(p)}
   if(ph===2&&HUNT().human){let n=PB_S;
     const tk=()=>{if(v.res||NET.fv!==v)return;status('f2Status',(can?`Sat stoji! ${V('Imate','Imaš')} još <b>${n}</b> s za točan odgovor.`:`Sat stoji! Ekipa ima još <b>${n}</b> s za odgovor.`));if(n<=3)sTick();if(--n>0)later(tk,1000)};tk()}
 }
+/* the answer shows at once on this phone (the question carries the right answer), without waiting for the
+   host's result over the internet; the host's result only corrects it when it differs (a teammate was first, time ran out) */
+function preMark(v,i){if(v.res||v.pre)return;const ok=v.o[i]===v.q[1];v.pre={pick:i,ok};
+  v.btns.forEach(b=>b.classList.remove('pick'));mark(v.btns,v.o,v.q,i);ok?sOk():sBad()}
+function preOpen(v,c,fb){if(v.res||v.pre||!fb)return;const ok=!!c&&c.some(t=>isRight(t,v.q));v.pre={ok};
+  fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'Točno! '+v.q[1]:(c?'„'+String(c[0])+'” nije točno. ':'Dalje. ')+'Točan odgovor: '+v.q[1];ok?sOk():sBad()}
 /* an answer goes to the host; if no result comes back, it is sent again */
 function netAnswer(a){
   const m=Object.assign({t:'fa',i:NET.me},a);
@@ -3397,11 +3403,18 @@ function showFr(m){
   const v=NET.fv;if(!v||v.id!==m.id||v.res)return;v.res=true;
   const ok=!!m.ok,by=+m.by,q=v.q,name=by>=0?nameOf(by):'',several=T.ans.length>1,late=!!m.timeout;
   v.el.querySelectorAll('button,input').forEach(b=>b.disabled=true);
-  if(v.o&&v.btns){const k=+m.pick;v.btns.forEach(b=>b.classList.remove('pick'));mark(v.btns,v.o,q,k);if(several&&v.btns[k])addTag(v.btns[k],'m',name.toUpperCase())}
-  else{let fb=v.el.querySelector('.fb');if(!fb){fb=document.createElement('p');v.el.appendChild(fb)}
-    fb.className='fb '+(ok?'ok':'no');
-    fb.textContent=late?'Vrijeme je isteklo. Točan odgovor: '+q[1]:(several||by!==NET.me?name+': ':'')+(ok?'Točno! '+q[1]:(m.pass?'Dalje. ':'„'+String(m.txt||'')+'” nije točno. ')+'Točan odgovor: '+q[1])}
-  log(q,ok);ok?sOk():sBad();
+  /* already shown on this phone the same way (preMark/preOpen): no second mark and no second sound */
+  const same=!!v.pre&&!late&&by===NET.me&&v.pre.ok===ok&&(!v.o||+m.pick===v.pre.pick);
+  let fb=v.el.querySelector('.fb');
+  const say=(c,t)=>{if(!fb){fb=document.createElement('p');v.el.appendChild(fb)}fb.className='fb '+c;fb.textContent=t};
+  if(v.o&&v.btns){
+    if(!same){v.btns.forEach(b=>{b.classList.remove('pick','ok','no','dim','was');b.querySelectorAll('.tag').forEach(t=>t.remove())});
+      /* time ran out: the right answer only gets a green border (a full green looked as if it had been accepted), and it is written below */
+      if(late){v.btns.forEach((b,i)=>b.classList.add(v.o[i]===q[1]?'was':'dim'));say('no','Vrijeme je isteklo. Točan odgovor je bio: '+q[1])}
+      else{const k=+m.pick;mark(v.btns,v.o,q,k);if(several&&v.btns[k])addTag(v.btns[k],'m',name.toUpperCase())}}
+  }
+  else if(!same||several)say(ok?'ok':'no',late?'Vrijeme je isteklo. Točan odgovor je bio: '+q[1]:(several||by!==NET.me?name+': ':'')+(ok?'Točno! '+q[1]:(m.pass?'Dalje. ':'„'+String(m.txt||'')+'” nije točno. ')+'Točan odgovor: '+q[1]));
+  log(q,ok);if(!same)ok?sOk():sBad();
   if(R&&R.fin){if(v.ph===1)tally(R.fin.run,ok,by===NET.me?performance.now()-v.t0:0,!!m.pass);else{R.fin.pt++;if(ok)R.fin.pb++}}
   if(v.ph===1){G.steps=+m.steps||G.steps;$('f1N').textContent=G.steps}
   else{G.target=+m.target||G.target;drawMeter();
@@ -3414,7 +3427,7 @@ function showHq(m){
   const h=HUNT(),el=$('f2Q'),o=Array.isArray(m.o)?m.o:null;
   const v=NET.hv={id:m.id,q:m.q,o,btns:null,say:null,done:false};NET.fv=null;
   if(amHunter()){
-    const send=a=>{if(v.sent)return;v.sent=true;huntAns(Object.assign({id:m.id},a))};
+    const send=a=>{if(v.sent)return;v.sent=true;huntAns(Object.assign({id:m.id},a));huntPre(v,a)};
     if(o)v.btns=renderQ(el,m.q,o,i=>{v.btns[i].classList.add('pick');send({pick:i})},'Ti odgovaraš');
     else{renderOpen(el,m.q,c=>send({txt:c}),'Ti odgovaraš');v.say=document.createElement('p');v.say.className='chs';el.appendChild(v.say)}
     return;
@@ -3422,16 +3435,29 @@ function showHq(m){
   if(o)v.btns=renderQ(el,m.q,o,null,h.name+' odgovara');
   else{head(el,m.q,h.name+' odgovara');v.say=document.createElement('p');v.say.className='chs';v.say.textContent=h.name+' razmišlja…';el.appendChild(v.say)}
 }
+/* the player-chaser sees his own answer at once (the question carries the right answer); showHa then only
+   moves the meter and writes the status, and corrects the picture if the host judged differently */
+function huntPre(v,a){
+  if(v.done||v.pre)return;const h=HUNT();let hok,hp=-1,wrong='';
+  if(v.o){hp=+a.pick;hok=v.o[hp]===v.q[1];wrong=hok?'':v.o[hp]}
+  else{const c=a.txt;hok=!!c&&c.some(t=>isRight(t,v.q));wrong=hok?'':(c?c[0]:'Dalje')}
+  v.pre={hok,hp};huntShow(v,h,hok,hp,wrong);
+  if(hok)beep(520,.08,'triangle',.06);else{sBad();buzz(60)}
+}
+function huntShow(v,h,hok,hp,wrong){
+  if(v.btns){v.btns.forEach(b=>{b.classList.remove('pick','ok','no','dim');b.querySelectorAll('.tag').forEach(t=>t.remove())})}
+  if(v.o&&v.btns){if(hok)v.btns.forEach((b,i)=>b.classList.add(i===hp?'ok':'dim'));else if(v.btns[hp])v.btns[hp].classList.add('no');if(v.btns[hp])addTag(v.btns[hp],'h',h.name.toUpperCase())}
+  else if(v.say){v.say.textContent=h.name+': '+(hok?v.q[1]:String(wrong||''));v.say.className='chs '+(hok?'ok':'no')}
+}
 function showHa(m){
   const v=NET.hv,h=HUNT();if(!v||v.id!==m.id||v.done)return;v.done=true;
   const hok=!!m.hok,hp=+m.hp;
   if(R&&R.fin)R.fin[hok?'hc':'hw']++;
-  if(v.btns)v.btns.forEach(b=>b.classList.remove('pick'));
-  if(v.o&&v.btns){if(hok)v.btns.forEach((b,i)=>b.classList.add(i===hp?'ok':'dim'));else if(v.btns[hp])v.btns[hp].classList.add('no');if(v.btns[hp])addTag(v.btns[hp],'h',h.name.toUpperCase())}
-  else if(v.say){v.say.textContent=h.name+': '+(hok?v.q[1]:String(m.wrong||''));v.say.className='chs '+(hok?'ok':'no')}
-  if(hok){G.c=+m.c||0;drawMeter();beep(520,.08,'triangle',.06);
+  const same=!!v.pre&&v.pre.hok===hok&&(!v.o||v.pre.hp===hp);
+  if(!same)huntShow(v,h,hok,hp,m.wrong);
+  if(hok){G.c=+m.c||0;drawMeter();if(!same)beep(520,.08,'triangle',.06);
     if(G.c>=G.target){lights('lose');buzz(400);status('f2Status',`<b>${h.name}:</b> „${rnd(h.catch)}”`)}}
-  else{sBad();buzz(60);status('f2Status',amHunter()?`${said(h,'Pogriješio','Pogriješila')} si. Sat stoji, a ekipa ima ${PB_S} sekundi za točan odgovor.`
+  else{if(!same){sBad();buzz(60)}status('f2Status',amHunter()?`${said(h,'Pogriješio','Pogriješila')} si. Sat stoji, a ekipa ima ${PB_S} sekundi za točan odgovor.`
     :`<b>${esc(h.name)}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`)}
 }
 /* the player-chaser's answer in the final goes to the host; sent again if no result comes back */
