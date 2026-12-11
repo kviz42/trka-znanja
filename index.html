@@ -229,6 +229,8 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .go{display:block;width:100%;min-height:60px;margin:18px 0 8px;border:0;border-radius:14px;background:var(--me);color:var(--meInk);font:800 26px/1 "Barlow Condensed",sans-serif}
 .go:disabled{opacity:.5}
 .go.alt{background:transparent;color:var(--ink);border:2px solid var(--edge);font-size:22px}
+/* end of a game: the smaller buttons are light, so they are easy to see (user, 11 Dec); online "Natrag u sobu" stays green */
+.endbtns .go.alt{background:var(--chalk);color:#1b1823;border:0;font-weight:800}.endbtns .go{min-height:58px}
 /* online end screen, host: "Igraj ponovno" next to the green "Natrag u sobu" - light, so both stand out (user chose B, 9 Dec) */
 #againBtn.alt{background:var(--chalk);color:#1b1823;border:0;font-size:26px}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding:0;list-style:none;margin:22px 0 0}
@@ -421,6 +423,8 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .badm b{display:block;font:800 26px/1.05 "Barlow Condensed",sans-serif;color:var(--ink)}
 .badm span{display:block;margin-top:3px;font-size:15px;line-height:1.25;color:var(--mute)}
 .badl.many .badm{width:96px}.badl.many .badm i{width:74px;height:74px;margin-bottom:7px;font-size:38px}.badl.many .badm b{font-size:19px}.badl.many .badm span{font-size:13px}
+/* five or more at once (old players got 12 new badges on 11 Dec): smaller, three in a row even on a narrow phone */
+.badl.lots{gap:10px 6px}.badl.lots .badm{width:84px}.badl.lots .badm i{width:58px;height:58px;margin-bottom:5px;font-size:30px;box-shadow:0 0 0 4px #f0cc5e22,0 0 22px #f0cc5e66}.badl.lots .badm b{font-size:16px}.badl.lots .badm span{font-size:12px}
 .badl .badm:nth-child(2) i{animation-delay:.12s}.badl .badm:nth-child(3) i{animation-delay:.24s}.badl .badm:nth-child(4) i{animation-delay:.36s}
 .giftc p.badn{font-size:14px;margin-bottom:4px}
 @keyframes badpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
@@ -656,11 +660,11 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <ol class="how" id="howList" hidden>
         <li><b>1. Brza runda</b>Svaki igrač ima 60 sekundi. Svaki točan odgovor donosi 500 €.</li>
         <li><b>2. Bijeg</b>Izaberi ponudu i stigni do cilja prije lovca. Odgovarate istodobno, a kad jedno odgovori, drugo ima 5 sekundi.</li>
-        <li><b>3. Finale</b>Igraju svi koji su stigli na cilj i svaki donosi korak prednosti. Kad igraš sam i lovac te uhvati, igra je gotova. Ako je uhvaćena cijela ekipa, jedan igrač igra finale za 5.000 €.</li>
+        <li><b>3. Finale</b>Igraju svi koji su stigli na cilj i svaki donosi korak prednosti. Ako lovac uhvati sve, finala nema i igra je gotova.</li>
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">82caa11d2f</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8faffb5477</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -802,7 +806,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <div class="result" id="endBox"></div>
       <ul class="team" id="shareList"></ul>
       <button class="go" id="againBtn">Igraj ponovno</button>
-      <button class="go alt" id="homeBtn">Promijeni postavke</button>
+      <div class="lobbtns endbtns"><button class="go alt" id="homeBtn">Promijeni postavke</button><button class="go alt" id="naslBtn">Naslovna</button></div>
       <div class="sendbox" id="endStats">
         <p class="note" id="endNote"></p>
         <div class="openrow"><button class="btn pri" id="endSend">Pošalji statistiku</button><button class="btn" id="endCopy">Kopiraj</button></div>
@@ -2106,39 +2110,44 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* questions */
 const MCONLY=/navedenih|od ovih|od ova |NIJE|sljedećih/;
-/* questions already played are remembered between games, so unseen ones come first;
-   once every question of a kind has been seen, that kind starts a new round */
+/* questions already played are remembered between games (in the order they were seen), so unseen ones come first;
+   once every question of a kind has been seen, only the older half of that kind comes back, so the ones seen lately
+   still wait (user, 11 Dec: many questions repeated) */
 const qkey=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return (h>>>0).toString(36)};
-let SEEN=new Set();
+let SEEN=new Set(),QK=new Map();  /* QK: question key -> question */
 try{SEEN=new Set(JSON.parse(localStorage.getItem('tz-seen')||'[]'))}catch(e){}
 /* the same pattern („U kojoj se državi nalazi grad X?”) or the same answer („Europa”) must not come
    again within the last RECN questions; every question shown on this phone (also one only watched
    in an online game) counts as seen */
 const tpl=s=>String(s).replace(/„[^“”"]*[“”"]/g,'X').replace(/[A-ZČĆŠŽĐ][^\s?,.:;]*/g,'X').replace(/X(\s+X)+/g,'X');
 let DN=null,DQ=null;const DN_S=15;  /* daily challenge: data, the run in progress, seconds per question */
-let RECENT=[];const RECN=14;
+let RECENT=[];const RECN=14,CHASE_W=[1,1,1],HUNT_W=[1,2,2];
 function note(q){
   const k=q.k||qkey(q[0]);
   if(!SEEN.has(k)){SEEN.add(k);saveLS('tz-seen',JSON.stringify([...SEEN]))}
   if(RECENT.some(r=>r.k===k))return;
-  RECENT.push({k,p:q.p||tpl(q[0]),a:norm(q[1])});if(RECENT.length>RECN)RECENT.shift();
+  RECENT.push({k,p:q.p||tpl(q[0]),a:norm(q[1]),c:q[3]});if(RECENT.length>RECN)RECENT.shift();
 }
-const stale=q=>RECENT.some(r=>r.p===q.p||r.a===norm(q[1]));
-function pick(lo,hi,open){
+/* not the same pattern or answer as in the last RECN questions, nor the category of the question just before */
+const stale=q=>RECENT.some(r=>r.p===q.p||r.a===norm(q[1]))||(RECENT.length&&RECENT[RECENT.length-1].c===q[3]);
+/* w: how often each difficulty 1/2/3 comes (else as many as there are of each). The hard questions (3) used to come
+   only in the chase, so most of them were never shown (user, 11 Dec); the chase now takes the three alike and the
+   chaser's run in the final takes more of them (tools/simulate.py: the game stays as hard, within 1 %) */
+function pick(lo,hi,open,w){
+  if(w){const ds=[1,2,3].filter(d=>d>=lo&&d<=hi&&w[d-1]>0);let r=Math.random()*ds.reduce((s,d)=>s+w[d-1],0),d=ds[ds.length-1];
+    for(const x of ds){r-=w[x-1];if(r<=0){d=x;break}}lo=hi=d}
   const fits=q=>q[4]>=lo&&q[4]<=hi&&(!open||q.open);
   const unseen=q=>fits(q)&&!used.has(q[0])&&!SEEN.has(q.k);
   const fresh=q=>unseen(q)&&!stale(q);
-  const tot=CATS.reduce((s,c)=>s+c.w,0);
+  /* truly at random: every question not seen yet is as likely as any other (user, 11 Dec). Small categories used to
+     get more weight, so they ran out early and later games were mostly the same patterns of the big ones */
   let q=null;
-  for(let t=0;t<120&&!q;t++){
-    let r=Math.random()*tot,c=CATS[0];for(const x of CATS){r-=x.w;if(r<=0){c=x;break}}
-    const x=rnd(BY[c.k]);if(fresh(x))q=x;
-  }
-  if(!q){const pool=Q.filter(fresh);if(pool.length)q=rnd(pool)}
+  {const pool=Q.filter(fresh);if(pool.length)q=rnd(pool)}
   if(!q){const pool=Q.filter(unseen);if(pool.length)q=rnd(pool)}
   if(!q){
-    Q.forEach(x=>{if(fits(x))SEEN.delete(x.k)});
-    const pool=Q.filter(x=>fits(x)&&!used.has(x[0]));
+    const ks=[...SEEN].filter(k=>{const x=QK.get(k);return x&&fits(x)});  /* oldest first */
+    ks.slice(0,Math.ceil(ks.length/2)).forEach(k=>SEEN.delete(k));
+    let pool=Q.filter(fresh);if(!pool.length)pool=Q.filter(unseen);if(!pool.length)pool=Q.filter(x=>fits(x)&&!used.has(x[0]));
     q=pool.length?rnd(pool):rnd(Q);
   }
   used.add(q[0]);note(q);
@@ -2648,19 +2657,13 @@ function afterChase(){
 }
 function toFinal(){
   const fin=T.players.filter(p=>p.home),go=$('turnGo');
+  if(!fin.length){end(false,'all');return}  /* the whole team was caught: no final (user, 11 Dec; it used to be one player for 5.000 €) */
   go.hidden=false;show('s-turn','Finale');setPts('Banka',T.bank);T.solo=null;
   if(fin.length){
     Object.assign(T,{head:fin.length,prize:Math.max(0,T.bank),split:fin.length,rescue:false});
     $('turnTitle').textContent='Finale';
     $('turnText').textContent=`U finalu ${fin.length===1?'je':'su'} ${fin.length} ${igrac(fin.length)}, pa krećete s ${T.head} ${korak(T.head)} prednosti. Igrate za ${eur(T.prize)}${fin.length>1?', a nagrada se dijeli na jednake dijelove':''}.`;
     drawTeam(false);go.disabled=false;go.textContent='Kreni u finale';go.onclick=startFin1;
-  }else{
-    /* a team that was all caught picks one player for a final at a smaller amount */
-    Object.assign(T,{head:1,prize:RESCUE,split:T.players.length,rescue:true});
-    $('turnTitle').textContent='Svi ste uhvaćeni';
-    $('turnText').textContent=`Ekipa bira jednog igrača koji sam igra finale za ${eur(RESCUE)}, s jednim korakom prednosti. Ako pobijedi, novac se dijeli na sve.`;
-    drawTeam(true);go.disabled=true;go.textContent='Odaberite igrača';
-    go.onclick=startFin1;
   }
 }
 
@@ -2710,7 +2713,7 @@ function startChase(pos,bank){
   later(chaseQ,500);
 }
 function chaseQ(){
-  const h=HUNT(),hum=!!h.human,q=pick(1,3,false),o=opts(q,3),t0=performance.now(),n=G.qn=(G.qn||0)+1;
+  const h=HUNT(),hum=!!h.human,q=pick(1,3,false,CHASE_W),o=opts(q,3),t0=performance.now(),n=G.qn=(G.qn||0)+1;
   const huntAt=h.speed*(.45+Math.random()*1.1)*1000,hn=esc(h.name);
   tell({t:'chq',q:q.slice(0,5),o,n});
   let mine=null,hp=null,shown=false,tm=0;
@@ -2802,7 +2805,7 @@ function drawMeter(){
 }
 function huntTurn(){
   if(G.over||(!G.clk||G.clk.dead))return;
-  const h=HUNT(),q=pick(1,2,OPEN()),el=$('f2Q');
+  const h=HUNT(),q=pick(1,3,OPEN(),HUNT_W),el=$('f2Q');
   let o=null,btns=null,say=null;
   if(OPEN()){head(el,q,h.name+' odgovara');say=document.createElement('p');say.className='chs';say.textContent=h.name+' razmišlja…';el.appendChild(say)}
   else{o=opts(q,3);btns=renderQ(el,q,o,null,h.name+' odgovara')}
@@ -2862,18 +2865,20 @@ function pushback(q,o,wrongTxt){
 function end(win,stage){
   clearTimers();
   const h=HUNT(),box=$('endBox'),hu=amHunter(),prize=win&&!hu?T.prize:0;
-  if(hu){endHunter(win);return}
-  if(R){R.win=win?1:0;R.prize=prize;R.end=stage||'final';if(R.fin&&stage!=='chase'&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(win,myShare(prize))}
+  if(hu){endHunter(win,stage);return}
+  if(R){R.win=win?1:0;R.prize=prize;R.end=stage==='all'||stage==='gone'?'chase':stage||'final';if(R.fin&&stage!=='chase'&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(win,myShare(prize))}
   endStatsBox();
   const rec=win&&prize>myBest();
   if(win&&prize>best){best=prize;saveLS("tz-best",best)}
   if(rec&&ACCT&&ACCT.uid)saveLS('tz-best:'+ACCT.uid,prize);
   show('s-end',win?'Pobjeda':'Kraj igre');lights(win?'win':'lose');setMoney();
-  $('againBtn').hidden=NET.on&&!NET.host;$('homeBtn').textContent=NET.on?'Natrag u sobu':'Promijeni postavke';
+  $('againBtn').hidden=NET.on&&!NET.host;$('homeBtn').textContent=NET.on?'Natrag u sobu':'Promijeni postavke';$('naslBtn').textContent=NET.on?'Izađi na naslovnu':'Naslovna';
   /* online, going back to the room is the main way on: it gets the big green button */
   $('homeBtn').classList.toggle('alt',!NET.on);$('againBtn').classList.toggle('alt',!!NET.on);
   const title=win?(many()?'Pobijedili ste!':'Pobjegao si!'):'Lovac je pobijedio';
   const line=stage==='chase'?`${h.name} te ${said(h,'uhvatio','uhvatila')} prije cilja, pa ${eur(G.bank)} ostaje u studiju.`
+    :stage==='all'?`${h.name} ${said(h,'je uhvatio','je uhvatila')} cijelu ekipu, pa finala nema.`
+    :stage==='gone'?'Nitko tko je stigao na cilj više nije u igri, pa finala nema.'
     :win?`${h.name} ${said(h,'nije stigao','nije stigla')} ${G.target} ${korak(G.target)} na vrijeme.`
     :`${h.name} ${said(h,'je stigao','je stigla')} ${G.target} ${korak(G.target)} prije isteka vremena.`;
   box.innerHTML=`<h1>${title}</h1><p class="lede"></p><div class="hud"><span class="big ${win?'me':''}">${eur(prize)}</span><span>${win?'osvojeno':''}</span></div>`;
@@ -2893,18 +2898,20 @@ function end(win,stage){
     t.appendChild(s);l.append(cb,t);li.appendChild(l);$('revList').appendChild(li)});
 }
 /* the end on the player-chaser's phone: team won = he lost */
-function endHunter(teamWin){
+function endHunter(teamWin,stage){
   const won=!teamWin,box=$('endBox'),h=HUNT();
   const prize=won?HUNT_WIN:0;
-  if(R){R.win=won?1:0;R.prize=prize;R.end='final';R.hc=1;if(R.fin&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(won,prize)}
+  if(R){R.win=won?1:0;R.prize=prize;R.end=stage?'chase':'final';R.hc=1;if(R.fin&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(won,prize)}
   if(won&&prize>myBest()&&ACCT&&ACCT.uid)saveLS('tz-best:'+ACCT.uid,prize);
   if(won&&prize>best){best=prize;saveLS('tz-best',best)}
   endStatsBox();
   show('s-end',won?'Pobjeda':'Kraj igre');lights(won?'win':'lose');setMoney();
-  $('againBtn').hidden=!NET.host;$('homeBtn').textContent='Natrag u sobu';$('homeBtn').classList.remove('alt');$('againBtn').classList.add('alt');
+  $('againBtn').hidden=!NET.host;$('homeBtn').textContent='Natrag u sobu';$('naslBtn').textContent='Izađi na naslovnu';$('homeBtn').classList.remove('alt');$('againBtn').classList.add('alt');
   const n=G.target||0;
   box.innerHTML=`<h1>${won?'Uhvatio si ih!':'Ekipa ti je pobjegla'}</h1><p class="lede"></p>`;
-  box.querySelector('.lede').textContent=won?`Kao lovac ${said(h,'stigao si','stigla si')} ${n} ${korak(n)} prije isteka vremena.${T.prize?' Ekipa ne nosi kući '+eur(T.prize)+'.':''} Osvajaš ${eur(HUNT_WIN)}.`
+  box.querySelector('.lede').textContent=stage==='all'?`${said(h,'Uhvatio','Uhvatila')} si cijelu ekipu, pa finala nema. Osvajaš ${eur(HUNT_WIN)}.`
+    :stage==='gone'?`Nitko tko je stigao na cilj više nije u igri, pa finala nema. Osvajaš ${eur(HUNT_WIN)}.`
+    :won?`Kao lovac ${said(h,'stigao si','stigla si')} ${n} ${korak(n)} prije isteka vremena.${T.prize?' Ekipa ne nosi kući '+eur(T.prize)+'.':''} Osvajaš ${eur(HUNT_WIN)}.`
     :`Kao lovac nisi ${said(h,'stigao','stigla')} ${n} ${korak(n)} na vrijeme. Ekipa osvaja ${eur(T.prize)}.`;
   const sl=$('shareList');sl.innerHTML='';
   const ok=T.hist.filter(x=>x.ok).length;
@@ -3505,7 +3512,7 @@ function netOn(m){
     case 'f2':return showF2(m);
     case 'hq':NET.lastQ=m;return showHq(m);
     case 'ha':return showHa(m);
-    case 'end':T.sub='end';NET.fv=NET.hv=null;end(!!m.win);return;
+    case 'end':T.sub='end';NET.fv=NET.hv=null;end(!!m.win,m.st==='all'||m.st==='gone'?m.st:undefined);return;
     case 'rx':return rxShow(m);
   }
 }
@@ -3595,7 +3602,7 @@ function hostNextTurn(from){
   if(i<T.players.length){hostPhase({t:'turn',i});return}
   const fin=T.players.map((_,j)=>j).filter(j=>T.players[j].home&&!T.players[j].gone);
   if(fin.length)hostPhase({t:'final',head:fin.length,prize:Math.max(0,T.bank),split:fin.length,rescue:false,ans:fin});
-  else hostPhase({t:'pick'});
+  else hostPhase({t:'end',win:false,st:'all'});  /* the whole team was caught: no final (user, 11 Dec) */
 }
 function onTurn(m){
   T.phase='chase';T.idx=+m.i;NET.cs=[];NET.spec=null;
@@ -3713,7 +3720,7 @@ function onFinal(m){
   netTeam();
   const go=$('turnGo');go.hidden=!NET.host;go.disabled=false;go.textContent='Kreni u finale';go.onclick=()=>{
     go.disabled=true;
-    if(!T.ans.some(i=>!T.players[i].gone&&online(T.players[i].id))){hostPhase({t:'pick'});return}  /* every finalist left: a rescue final instead */
+    if(!T.ans.some(i=>!T.players[i].gone&&online(T.players[i].id))){hostPhase({t:'end',win:false,st:'gone'});return}  /* every finalist left: no final */
     hostFin1()};
 }
 function showF1(){
@@ -3910,7 +3917,7 @@ function hostResume(){
 }
 function hostHunt(){
   if(G.over||(!G.clk||G.clk.dead))return;
-  const h=HUNT(),q=pick(1,2,OPEN()),o=OPEN()?null:opts(q,3),id=++G.qid;
+  const h=HUNT(),q=pick(1,3,OPEN(),HUNT_W),o=OPEN()?null:opts(q,3),id=++G.qid;
   hostQ({t:'hq',id,q:q.slice(0,5),o});
   if(h.human){G.cur={id,q,o,ph:'h',done:false};return}  /* a player is the chaser: his answer comes as 'hfa' */
   const wait=h.speed*FSLOW[MODE()]*(.75+Math.random()*.5)*1000,t0=performance.now();
@@ -4555,18 +4562,24 @@ function removeFriend(id){
    badges and the friend buttons. Opens from the friends panel, the ranking and the room; Back returns there.
    A game that starts in the room simply replaces this screen. Costs 1 read (2 from the room, the name is looked up). */
 const PROF={id:'',name:'',d:null,from:'',back:false,err:'',tok:0};
+/* every badge comes from numbers that only grow (games, wins, money, the shop), so a badge is never lost;
+   12 easier ones added on 11 Dec (user: more badges an ordinary player can get) */
 const BADGES=[
-  ['🎮','Prva igra','1 igra',s=>s.g>=1],['🏆','Prva pobjeda','1 pobjeda',s=>s.w>=1],['🔟','Stalni igrač','10 igara',s=>s.g>=10],
-  ['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💶','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],
-  ['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['💯','Veteran','100 igara',s=>s.g>=100],
-  ['👑','Šampion','50 pobjeda',s=>s.w>=50],['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
+  ['🎮','Prva igra','1 igra',s=>s.g>=1],['🏆','Prva pobjeda','1 pobjeda',s=>s.w>=1],['🎯','Zagrijan','5 igara',s=>s.g>=5],
+  ['🎩','Hat-trick','3 pobjede',s=>s.w>=3],['🛍️','Prva kupnja','1 stvar u ormaru',s=>s.o>=1],['💵','Dobar ulov','dobitak 5.000 €',s=>s.b>=5000],
+  ['🔟','Stalni igrač','10 igara',s=>s.g>=10],['🖼️','Nova pozadina','kupljena pozadina',s=>s.p],['🪙','Prva ušteđevina','ukupno 25.000 €',s=>s.e>=25000],
+  ['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💶','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],['🧥','Moderan','5 stvari u ormaru',s=>s.o>=5],
+  ['🎲','Redovan gost','25 igara',s=>s.g>=25],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['🛒','Veliki kupac','u shopu potrošeno 50.000 €',s=>s.s>=50000],
+  ['🎖️','Majstor','25 pobjeda',s=>s.w>=25],['📅','Zaljubljenik','50 igara',s=>s.g>=50],['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],
+  ['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],['💼','Imućan','ukupno 250.000 €',s=>s.e>=250000],['💯','Veteran','100 igara',s=>s.g>=100],
+  ['👑','Šampion','50 pobjeda',s=>s.w>=50],['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
 /* new badge window: after a game that updates the account's statistics, every badge earned now and not seen before
    gets one window on the end screen (several in one window). Seen badges (by name) are kept per account on this phone,
    tz-badges:<uid>; when the account's data first arrives and there is no list yet, the badges earned so far are written in
    silently, so old players do not get a pile of windows. Kolekcionar (shop) shows after the next game. */
 let BADQ=[];
 const badKey=()=>'tz-badges:'+ACCT.uid;
-const badS=(st,sh)=>{st=st||{};return {g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:shClean(sh).o.length}};
+const badS=(st,sh)=>{st=st||{};sh=shClean(sh);return {g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:sh.o.length,s:sh.s,p:sh.o.some(x=>SHX.item(x)[2]==='poz')}};
 function badSeen(){try{const v=localStorage.getItem(badKey());const a=v==null?null:JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
 function badSeed(){if(signedIn()&&!badSeen())saveLS(badKey(),JSON.stringify(BADGES.filter(b=>b[3](badS(ACCT.st,ACCT.sh))).map(b=>b[1])))}
 function badCheck(win,p){
@@ -4577,7 +4590,7 @@ function badCheck(win,p){
 function badShow(){
   if(!BADQ.length||!onScr('s-end')||!$('badBox').hidden||!signedIn())return;
   const q=BADQ;BADQ=[];const seen=badSeen()||[];saveLS(badKey(),JSON.stringify(seen.concat(q.map(b=>b[1]).filter(n=>!seen.includes(n)))));
-  const l=$('badList');l.innerHTML='';l.classList.toggle('many',q.length>1);
+  const l=$('badList');l.innerHTML='';l.classList.toggle('many',q.length>1);l.classList.toggle('lots',q.length>4);
   q.forEach(b=>{const m=document.createElement('div'),i=document.createElement('i'),n=document.createElement('b'),d=document.createElement('span');
     m.className='badm';i.textContent=b[0];n.textContent=b[1];d.textContent=b[2].replace(/ €/g,'\u00a0€');m.append(i,n,d);l.append(m)});
   const all=seen.length+q.length;
@@ -4619,7 +4632,7 @@ function profBack(){
 addEventListener('popstate',()=>{if(PROF.back){PROF.back=false;if(onScr('s-prof'))profBack()}});
 function profDraw(){
   const box=$('profBox'),d=PROF.d||{},id=PROF.id,me=!!id&&id===ACCT.uid,av=avClean(d.av),sh=shClean(d.sh);
-  const st=d.st||{},S1={g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:sh.o.length},name=cleanName(d.name)||PROF.name||'Igrač';
+  const st=d.st||{},S1=badS(st,sh),name=cleanName(d.name)||PROF.name||'Igrač';
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   box.innerHTML='';
   const back=mkBtn('‹ Natrag','btn shback pfback');back.onclick=profExit;
@@ -4909,7 +4922,10 @@ function refOffer(){
 
 $('startBtn').onclick=()=>{if(!Q.length){loadQuestions(0);return}beep(880,.05,'sine',.001);newGame()};
 $('againBtn').onclick=()=>{if(!NET.on)newGame();else if(NET.host)hostStart()};
-$('homeBtn').onclick=()=>NET.on?netLobby():home();
+/* end of a game (user, 11 Dec): play again with the same settings, change them (the offline window opens), or the start screen;
+   online: back to the room, or leave it for the start screen */
+$('homeBtn').onclick=()=>{if(NET.on){netLobby();return}home();popOpen('one')};
+$('naslBtn').onclick=()=>NET.on?netLeave():home();
 const muteDraw=()=>{const b=$('mute');b.innerHTML=muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';b.setAttribute('aria-pressed',muted);b.setAttribute('aria-label',muted?'Zvuk je isključen':'Zvuk je uključen')};
 $('mute').onclick=()=>{muted=!muted;saveLS('tz-mute',muted?'1':'0');muteDraw()};
 muteDraw();
@@ -4964,6 +4980,8 @@ function loadQuestions(n){
   Q=d;BY={};Q.forEach(q=>{q.k=qkey(q[0]);q.p=tpl(q[0]);q.open=!MCONLY.test(q[0])&&q[1].length<=40&&!/^„/.test(q[1])&&!q[2].some(w=>norm(w)===norm(q[1]));(BY[q[3]]=BY[q[3]]||[]).push(q)});
   VOCAB=[...new Set(Q.flatMap(q=>[q[1],...q[2]]).flatMap(forms))];
   CATS=Object.keys(BY).map(k=>({k,w:Math.sqrt(BY[k].length)}));
+  QK=new Map(Q.map(q=>[q.k,q]));const sn=[...SEEN].filter(k=>QK.has(k));
+  if(sn.length<SEEN.size){SEEN=new Set(sn);saveLS('tz-seen',JSON.stringify(sn))}
   $('startBtn').disabled=false;$('startBtn').textContent='Kreni u igru';
   $('srcNote').insertAdjacentText('beforeend',` ${fmt(Q.length)} pitanja u ${CATS.length} kategorija.`);
 }).catch(err=>{Q=[];
