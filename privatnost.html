@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only dark">
+<title>Privatnost i brisanje računa – Kviz: Trka znanja</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="icons/favicon-32.png">
+<style>
+  :root{color-scheme:only dark;--bg:#0b0a0e;--card:#17151c;--edge:#2e2a37;--ink:#f6f2ec;--mute:#b3adbb;--me:#d6f53b;--meInk:#1b2004;--bad:#ff6d58}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Barlow,system-ui,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:20px 18px calc(40px + env(safe-area-inset-bottom))}
+  h1{margin:8px 0 4px;font:800 clamp(34px,9vw,52px)/1 "Barlow Condensed",sans-serif}
+  h2{margin:28px 0 8px;font:800 26px/1.1 "Barlow Condensed",sans-serif;color:var(--me)}
+  p,li{color:var(--ink)}
+  .mute{color:var(--mute)}
+  ul{padding-left:22px}
+  li{margin:6px 0}
+  a{color:var(--me)}
+  .box{margin:14px 0;padding:14px 16px;border:1px solid var(--edge);border-radius:14px;background:var(--card)}
+  .back{display:inline-block;margin:6px 0 0;padding:12px 18px;border-radius:14px;background:var(--me);color:var(--meInk);font:800 22px/1 "Barlow Condensed",sans-serif;text-decoration:none}
+  .del{border-color:var(--bad)}
+  .del h2{color:var(--bad);margin-top:0}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ Natrag u igru</a>
+  <h1>Privatnost i brisanje računa</h1>
+  <p class="mute">Kviz: Trka znanja · vrijedi od 11. 12. 2026.</p>
+
+  <p>Igru „Kviz: Trka znanja” izrađuje <b>kviz42</b> (fizička osoba iz Hrvatske). Igra je besplatna, nema reklama i ne prodaje se ništa za pravi novac. Ovdje piše koje podatke igra koristi, zašto i kako ih obrisati.</p>
+  <p>Kontakt: <a id="contact" href="mailto:quarantinebeats42@gmail.com">quarantinebeats42@gmail.com</a></p>
+
+  <h2>Koje podatke igra koristi</h2>
+  <ul>
+    <li><b>Račun:</b> e-mail i lozinka. Služe samo za prijavu i za novu lozinku. Čuva ih Googleova usluga Firebase Authentication; lozinku nitko ne može pročitati, ni mi.</li>
+    <li><b>Podaci igre na tvom računu</b> (Googleova baza Firebase Firestore, poslužitelj u Frankfurtu, Njemačka): korisničko ime, kad si zadnji put bio u igri, statistika (broj igara, pobjede, osvojeni iznosi u igri, najveći dobitak, vrijeme zadnje igre), izgled tvog lika, stvari kupljene igrinim novcem, prijatelji, zahtjevi za prijateljstvo i pozivi u igru.</li>
+    <li><b>Što vide drugi igrači:</b> tvoje korisničko ime, lik, statistiku, mjesto na ljestvici i jesi li sad aktivan. Tvoj e-mail ne vidi nitko.</li>
+    <li><b>Na tvom mobitelu</b> (ne šalje se nikamo): postavke, statistika igara, već odigrana pitanja i rekord. Ako na kraju igre dodirneš „Pošalji statistiku”, sam biraš kome je šalješ.</li>
+    <li><b>Igra na više mobitela:</b> dok igraš u sobi, poruke igre (korisničko ime, lik, odgovori i reakcije) idu ostalim igračima u sobi preko javnih poslužitelja za poruke (HiveMQ, EMQX, shiftr.io). Mi te poruke ne spremamo.</li>
+    <li><b>Mikrofon:</b> radi samo dok držiš gumb „Drži i govori”. Govor u tekst pretvara tvoj mobitel ili preglednik (na Androidu Google, na iPhoneu Apple); igra dobiva samo tekst i ne snima zvuk.</li>
+  </ul>
+
+  <h2>Što igra ne radi</h2>
+  <ul>
+    <li>Nema reklama ni praćenja (analitike).</li>
+    <li>Ne prodajemo i ne dajemo podatke nikome. Podatke za nas obrađuje samo Google (Firebase), za rad računa i baze.</li>
+    <li>Nema plaćanja pravim novcem; novac u igri nije pravi.</li>
+  </ul>
+
+  <h2>Zašto i koliko dugo</h2>
+  <p>Podaci računa trebaju da bi igra radila onako kako je tražiš: prijava, prijatelji, pozivi, ljestvica i tvoj lik. Čuvaju se dok ne obrišeš račun.</p>
+
+  <div class="box del" id="brisanje">
+    <h2>Brisanje računa</h2>
+    <p>Račun možeš obrisati sam, bilo kada:</p>
+    <ul>
+      <li><b>U igri:</b> dodirni svoje ime ili lik na naslovnoj → <b>Obriši račun</b> → upiši lozinku → potvrdi.</li>
+      <li><b>Na webu, bez aplikacije:</b> otvori <a href="./#obrisi-racun">kviz42.github.io/trka-znanja/#obrisi-racun</a>, prijavi se i potvrdi brisanje.</li>
+      <li><b>E-mailom:</b> piši na kontakt adresu gore s e-mailom računa; obrisat ćemo ga u roku od 30 dana.</li>
+    </ul>
+    <p>Odmah se brišu: e-mail i lozinka, statistika i rezultati na ljestvici, lik, kupljene stvari, prijatelji, zahtjevi i pozivi.</p>
+    <p><b>Ostaje samo korisničko ime</b> (s internom oznakom računa), da ga nitko drugi ne može uzeti i predstavljati se kao ti. Statistika spremljena na tvom mobitelu ostaje na mobitelu dok ne obrišeš igru.</p>
+  </div>
+
+  <h2>Tvoja prava</h2>
+  <p>Možeš tražiti uvid u svoje podatke, ispravak ili brisanje – piši na kontakt adresu. Ako misliš da se s tvojim podacima ne postupa ispravno, možeš se obratiti Agenciji za zaštitu osobnih podataka (<a href="https://azop.hr" rel="noopener">azop.hr</a>).</p>
+
+  <h2>Dob</h2>
+  <p>Igra je namijenjena osobama od 13 godina naviše. Ako imaš manje od 16 godina, pitaj roditelja prije nego otvoriš račun.</p>
+
+  <h2>Promjene</h2>
+  <p>Ako se ovo promijeni, nova verzija bit će na ovoj stranici s novim datumom.</p>
+
+  <p><a class="back" href="./">‹ Natrag u igru</a></p>
+</main>
+</body>
+</html>

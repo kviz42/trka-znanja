@@ -336,6 +336,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 /* account and friends */
 .authf{display:grid;gap:10px;margin-top:14px}
 .authf input{min-height:52px}
+#s-del h2{margin:6px 0 8px;font:800 34px/1 "Barlow Condensed",sans-serif}.delwhat{margin:0 0 4px;padding-left:20px;color:var(--mute);line-height:1.4}.delwhat li{margin:6px 0}.go.del{background:var(--bad);color:#2a0600}
 .linkb{background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:700;padding:10px 0;justify-self:start}
 .acct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--mute)}
 .acct b{color:var(--ink)}
@@ -610,7 +611,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
           <button type="button" class="up" id="accHow">Kako se igra ›</button>
         </div>
       </div>
-      <nav class="homebar" aria-label="Još"><button class="hbtn" id="shareBtn" hidden aria-expanded="false" aria-controls="shareBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli igru</button><button class="hbtn" id="statsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Statistika</button><button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="howList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6"/></svg>Kako se igra</button></nav>
+      <nav class="homebar" aria-label="Još"><button class="hbtn" id="shareBtn" hidden aria-expanded="false" aria-controls="shareBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli igru</button><button class="hbtn" id="privBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Privatnost</button><button class="hbtn" id="statsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Statistika</button><button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="howList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6"/></svg>Kako se igra</button></nav>
       <div class="sharebox" id="shareBox" hidden>
         <p class="hint">Pošalji prijatelju link i upute kako instalirati igru. Kad otvori tvoj link i napravi račun, igra mu odmah ponudi da te doda za prijatelja.</p>
         <div class="shareb">
@@ -630,7 +631,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">e9d900ca84</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">1649f84db7</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -705,7 +706,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <p class="fb no" id="authFb" aria-live="polite"></p>
       <button class="go alt" id="authSwitch"></button>
       <button class="linkb" id="authForgot">Zaboravljena lozinka</button>
-      <p class="hint">E-mail služi samo za prijavu i za novu lozinku. Prijatelji vide samo tvoje korisničko ime, kad si zadnji put igrao i rezultate na ljestvici.</p>
+      <p class="hint">E-mail služi samo za prijavu i za novu lozinku. Prijatelji vide samo tvoje korisničko ime, kad si zadnji put igrao i rezultate na ljestvici. <a href="privatnost.html">Pravila privatnosti</a></p>
     </section>
 
     <section class="scr" id="s-uname">
@@ -722,6 +723,21 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     <section class="scr" id="s-avatar"><div class="aved" id="avBox"></div></section>
     <section class="scr" id="s-shop"><div class="shop" id="shopBox"></div></section>
     <section class="scr" id="s-prof"><div class="shop pf" id="profBox"></div></section>
+    <section class="scr" id="s-del">
+      <h2>Brisanje računa</h2>
+      <p class="lede">Račun <b id="delName"></b> i svi njegovi podaci bit će obrisani zauvijek. To se ne može vratiti.</p>
+      <ul class="delwhat">
+        <li>Brišu se: e-mail i lozinka, statistika i rezultati na ljestvici, tvoj lik, kupljene stvari, prijatelji, zahtjevi i pozivi.</li>
+        <li>Korisničko ime ostaje zauzeto, da ga nitko drugi ne može uzeti i predstavljati se kao ti.</li>
+        <li>Statistika igara spremljena na ovom mobitelu ostaje na mobitelu.</li>
+      </ul>
+      <form class="authf" id="delForm">
+        <input type="password" id="delPass" placeholder="Za potvrdu upiši svoju lozinku" aria-label="Lozinka" autocomplete="current-password" required>
+        <button class="go del" id="delGo" type="submit">Obriši račun zauvijek</button>
+      </form>
+      <p class="fb no" id="delFb" aria-live="polite"></p>
+      <button class="go alt" id="delBack">Natrag</button>
+    </section>
 
     <section class="scr" id="s-lobby">
       <p class="who">Kod sobe</p>
@@ -4004,7 +4020,7 @@ const AUTH_ERR={'auth/invalid-email':'E-mail nije ispravan.','auth/invalid-crede
 const authErr=e=>AUTH_ERR[e&&e.code]||'Nije uspjelo. Provjeri internet i pokušaj ponovno.';
 
 /* sign-in screen */
-let authMode='in';
+let authMode='in',authNote='';  /* authNote: a message kept on the sign-in screen (account deleted, sign in to delete) */
 function authShow(){clearTimers();show('s-auth','Prijava');setMoney();authDraw()}
 function authDraw(){
   const up=authMode==='up';
@@ -4013,12 +4029,12 @@ function authDraw(){
   $('authPass').autocomplete=up?'new-password':'current-password';
   $('authLede').textContent=up?'Napravi račun mailom i lozinkom. Račun čuva tvoje korisničko ime, prijatelje i rezultate.'
     :'Prijavi se mailom i lozinkom. Račun čuva tvoje korisničko ime, prijatelje i rezultate.';
-  $('authForgot').hidden=up;$('authFb').textContent='';
+  $('authForgot').hidden=up;$('authFb').className=authNote?'fb ok':'fb no';$('authFb').textContent=authNote;
 }
-$('authSwitch').onclick=()=>{authMode=authMode==='in'?'up':'in';authDraw()};
+$('authSwitch').onclick=()=>{authNote='';authMode=authMode==='in'?'up':'in';authDraw()};
 $('authForm').onsubmit=async e=>{
   e.preventDefault();
-  const fb=$('authFb'),btn=$('authGo'),mail=$('authMail').value.trim(),pass=$('authPass').value;
+  authNote='';const fb=$('authFb'),btn=$('authGo'),mail=$('authMail').value.trim(),pass=$('authPass').value;
   fb.className='fb';fb.textContent='Spajam se…';btn.disabled=true;
   try{
     const {U,auth}=await fbLoad();
@@ -4084,6 +4100,7 @@ async function acctUser(u){
   if(onScr('s-auth')||onScr('s-uname')||(!ACCT.av&&preGame()&&!onScr('s-avatar')&&!NET.g))avOrHome();else drawFriends();
   refOffer();
   acctLive();
+  if(DELWANT){DELWANT=false;authNote='';delShow()}
 }
 function acctStop(){UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[]}
 function acctLive(){
@@ -4156,7 +4173,7 @@ function frRow(ul,name,status,on,acts,av,open){
 function tapOpen(els,f){els.forEach(x=>{x.classList.add('tap');x.setAttribute('role','button');x.tabIndex=0;x.onclick=f;x.onkeydown=e=>{if(e.key==='Enter')f()}})}
 function drawFriends(){
   meAvDraw();
-  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('shareBtn').hidden=box.hidden;$('heroShare').hidden=box.hidden;$('heroLede').hidden=!box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
+  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('heroShare').hidden=box.hidden;$('heroLede').hidden=!box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
   /* signed in: the user name stands in the header, so the name field for network play is not needed */
   const nn=$('netName');$('meTag').hidden=box.hidden;nn.hidden=nn.readOnly=!box.hidden;
   $('meName').textContent=box.hidden?'':ACCT.name;if(!box.hidden)nn.value=ACCT.name;
@@ -4398,6 +4415,7 @@ function profDraw(){
   const acts=el('div','pfacts');
   if(me&&myAv()){const b=mkBtn('Promijeni izgled','btn');b.onclick=()=>{PROF.back=false;if(history.state&&history.state.prof)try{history.replaceState({},'')}catch(e){}avShow(myAv(),myProf)};
     const f=mkBtn('Prijatelji ('+nf+')','btn');f.onclick=()=>{PROF.from='start';profExit();setTimeout(()=>pOpen('fr'),0)};acts.append(b,f)}
+  if(me){const dl=mkBtn('Obriši račun','pfrm');dl.onclick=()=>{PROF.back=false;if(history.state&&history.state.prof)try{history.replaceState({},'')}catch(e){}delShow()};acts.append(dl)}
   if(id&&!me){
     const fr=FR.list.includes(id),out=FR.out.find(r=>r.to===id),inc=FR.inc.find(r=>r.from===id),inRoom=NET.on&&NET.roster.some(p=>p.name.toLowerCase()===name.toLowerCase());
     if(fr){
@@ -4582,6 +4600,7 @@ function shCopy(){
   const old=()=>{ta.focus();ta.select();ta.setSelectionRange(0,txt.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}return ok};
   return navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(txt).then(()=>true,old):Promise.resolve(old());
 }
+$('privBtn').onclick=()=>{location.href='privatnost.html'};  /* privacy and deleting the account (Google Play) */
 $('shareBtn').onclick=()=>{
   const box=$('shareBox'),open=box.hidden;box.hidden=!open;$('shareBtn').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -4602,6 +4621,59 @@ $('shIg').onclick=()=>shCopy().then(ok=>{
   setTimeout(()=>window.open('https://www.instagram.com/direct/inbox/','_blank','noopener'),600);
 });
 $('shCopy').onclick=()=>shCopy().then(ok=>shSay(ok?'Kopirano. Zalijepi poruku gdje želiš i pošalji.':'Označi poruku ispod (dugi dodir) i kopiraj je.',ok));
+/* deleting the account (Google Play requires it in the game and on the web: privatnost.html links to …#obrisi-racun).
+   The user name stays taken (usernames/{lower} is never deleted, so nobody can pose as a deleted player); everything else goes:
+   users/{uid} first (if the rules refuse, nothing else was touched), then its friends, invites and gifts, the friend's side
+   of every friendship, friend requests both ways, and last the sign-in account itself. */
+var DELBACK=false,DELWANT=/obrisi-racun/.test(location.hash);
+if(DELWANT)history.replaceState(null,'',location.pathname+location.search);
+function delShow(){
+  if(!signedIn()){DELWANT=true;authNote='Prijavi se, pa ćeš moći obrisati račun.';authShow();return}
+  clearTimers();show('s-del','Brisanje računa');setMoney();
+  $('delName').textContent=ACCT.name;$('delPass').value='';$('delFb').textContent='';const g=$('delGo');g.dataset.k='';g.disabled=false;g.textContent='Obriši račun zauvijek';
+  if(!DELBACK){DELBACK=true;try{history.pushState({del:1},'')}catch(e){}}  /* the phone's Back button returns to the profile */
+}
+const delOut=()=>{if(signedIn())myProf();else home()};
+$('delBack').onclick=()=>{if(DELBACK&&history.state&&history.state.del)try{history.back();return}catch(e){}DELBACK=false;delOut()};  /* Back lets popstate (below) leave, like the phone's Back button */
+addEventListener('popstate',()=>{if(DELBACK&&onScr('s-del')){DELBACK=false;delOut()}});
+async function delData(F,db,uid){
+  await F.deleteDoc(F.doc(db,'users',uid));
+  for(const n of ['friends','invites','gifts']){
+    const s=await F.getDocs(F.collection(db,'users',uid,n));
+    for(const d of s.docs){if(n==='friends')await F.deleteDoc(F.doc(db,'users',d.id,'friends',uid));await F.deleteDoc(d.ref)}
+  }
+  for(const k of ['from','to']){const s=await F.getDocs(F.query(F.collection(db,'requests'),F.where(k,'==',uid)));for(const d of s.docs)await F.deleteDoc(d.ref)}
+}
+$('delForm').onsubmit=async e=>{
+  e.preventDefault();
+  const fb=$('delFb'),btn=$('delGo'),pass=$('delPass').value;
+  if(!signedIn()){delShow();return}
+  if(btn.dataset.k!=='1'){btn.dataset.k='1';btn.textContent='Sigurno? Dodirni još jednom';fb.className='fb no';fb.textContent='Ovo se ne može vratiti.';
+    setTimeout(()=>{if(btn.dataset.k==='1'&&!btn.disabled){btn.dataset.k='';btn.textContent='Obriši račun zauvijek';fb.textContent=''}},5000);return}
+  btn.disabled=true;fb.className='fb';fb.textContent='Brišem račun…';
+  let step='pass';
+  try{
+    const {U,F,db,auth}=await fbLoad(),u=auth.currentUser;
+    if(!u||u.uid!==ACCT.uid)throw {code:'auth/user-mismatch'};
+    await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,pass));  /* Firebase deletes only after a fresh sign-in */
+    step='data';const uid=u.uid;
+    if(NET.on){netBye();netClose(300)}
+    acctStop();
+    await delData(F,db,uid);
+    step='auth';await U.deleteUser(u);
+    ['tz-acct','tz-av:'+uid,'tz-best:'+uid,'tz-sh:'+uid,'tz-xmas:'+uid].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    ACCT=null;DELBACK=false;if(history.state&&history.state.del)try{history.replaceState({},'')}catch(e){}
+    authNote='Račun je obrisan. Hvala što si igrao!';authMode='in';authShow();
+  }catch(err){
+    btn.disabled=false;btn.dataset.k='';btn.textContent='Obriši račun zauvijek';fb.className='fb no';
+    const c=err&&err.code;
+    fb.textContent=step==='pass'?(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/missing-password'?'Pogrešna lozinka.':authErr(err))
+      :c==='permission-denied'?'Baza još ne dopušta brisanje. Pokušaj kasnije ili nam piši (adresa je u Pravilima privatnosti).'
+      :'Brisanje nije završeno (provjeri internet). Upiši lozinku i pokušaj ponovno – nastavit će gdje je stalo.';
+    if(step!=='pass'&&signedIn())acctLive();
+  }
+};
+
 /* a friend's link (…#prijatelj=name) is kept until the new player has an account, then offered once */
 {const m=location.hash.match(/prijatelj=([A-Za-z0-9._%-]{3,40})/);
   if(m){let n='';try{n=decodeURIComponent(m[1])}catch(e){}if(/^[A-Za-z0-9._-]{3,16}$/.test(n))saveLS('tz-ref',n);history.replaceState(null,'',location.pathname+location.search)}}
