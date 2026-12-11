@@ -630,7 +630,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">44ab840296</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">e9d900ca84</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2187,7 +2187,7 @@ function swapI(n,q){const B=n.split(' i ');if(B.length<2||B.length>3||!forms(q[1
 /* only the key word(s) of a longer answer, the rest left out: „Barbarossa” = „Operacija Barbarossa”, „bijeli” = „Potpuno bijeli”,
    „čičke” = „Plodove čička”, „izložbu” = „Svjetsku izložbu”, „deveta (simfonija)” = „Beethovenova 9. simfonija”; and a verb without
    its prefix in a phrase („Digni me” = „Podigni me”). Not for people or lists („Kanada i SAD”). The kept part ends the answer
-   (or is its number), and a word may be left out only if it does not tell things apart:
+   (or is its number, or everything left out is in the wrong options: „tlak” = „Tlak zraka”), and a word may be left out only if it does not tell things apart:
    – it is also in a wrong option („Operacija” Overlord, „Potpuno” crni),
    – it only says how much or how wide (svjetski, međunarodni, potpuno, cijeli),
    – it is a general word for a kind of thing at the start („Plodove” čička, „Bitka kod” Midwaya, „Vrh” Pobjede),
@@ -2214,7 +2214,8 @@ function keyPart(n,q){
       if(!D.length){if(!K.every((k,x)=>wm(I[x],k,1))||K.every((k,x)=>wm(I[x],k,0)))continue}   /* all words: only with a verb prefix left out */
       else{if(!K.every((k,x)=>wm(I[x],k,0)))continue;
         const dig=K.some(k=>/\d/.test(k));
-        if(!dig&&j!==A.length)continue;
+        if(!dig&&j!==A.length&&!D.every(inOpt))continue;   /* or everything left out is also in the wrong options („Tlak” zraka: Vlagu zraka) */
+        if(!dig&&j!==A.length&&K.every(k=>KQUAL.test(k)))continue;   /* „Južna” alone is not „Južna Amerika” */
         if(KFUN.test(K[0]))continue;
         const drop=(w,x)=>!/\d/.test(w)&&!ROM(w)&&!KQUAL.test(w)&&!(w in NUMW)&&!ORDN[stem(w)]&&(inOpt(w)||KWEAK.test(w)||
           (i>0&&x<i&&(x===0?KGEN.has(stem(w)):w==='kod'&&KGEN.has(stem(A[0]))))||(dig&&(KUNIT.has(stem(w))||KGEN.has(stem(w))||KPOSS(w))));
