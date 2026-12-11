@@ -29,7 +29,7 @@
 <main>
   <a class="back" href="./">‹ Natrag u igru</a>
   <h1>Privatnost i brisanje računa</h1>
-  <p class="mute">Kviz: Trka znanja · vrijedi od 11. 12. 2026.</p>
+  <p class="mute">Kviz: Trka znanja · vrijedi od 11. 12. 2026. · <a href="uvjeti.html">Uvjeti korištenja</a></p>
 
   <p>Igru „Kviz: Trka znanja” izrađuje <b>kviz42</b> (fizička osoba iz Hrvatske). Igra je besplatna, nema reklama i ne prodaje se ništa za pravi novac. Ovdje piše koje podatke igra koristi, zašto i kako ih obrisati.</p>
   <p>Kontakt: <a id="contact" href="mailto:quarantinebeats42@gmail.com">quarantinebeats42@gmail.com</a></p>
@@ -37,7 +37,8 @@
   <h2>Koje podatke igra koristi</h2>
   <ul>
     <li><b>Račun:</b> e-mail i lozinka. Služe samo za prijavu i za novu lozinku. Čuva ih Googleova usluga Firebase Authentication; lozinku nitko ne može pročitati, ni mi.</li>
-    <li><b>Podaci igre na tvom računu</b> (Googleova baza Firebase Firestore, poslužitelj u Frankfurtu, Njemačka): korisničko ime, kad si zadnji put bio u igri, statistika (broj igara, pobjede, osvojeni iznosi u igri, najveći dobitak, vrijeme zadnje igre), izgled tvog lika, stvari kupljene igrinim novcem, prijatelji, zahtjevi za prijateljstvo i pozivi u igru.</li>
+    <li><b>Podaci igre na tvom računu</b> (Googleova baza Firebase Firestore, poslužitelj u Frankfurtu, Njemačka): korisničko ime, kad si zadnji put bio u igri, statistika (broj igara, pobjede, osvojeni iznosi u igri, najveći dobitak, vrijeme zadnje igre), izgled tvog lika, stvari kupljene igrinim novcem, prijatelji, zahtjevi za prijateljstvo, pozivi u igru i popis igrača koje si blokirao.</li>
+    <li><b>Prijave igrača:</b> kad prijaviš igrača, spremamo tko je prijavio koga, razlog i vrijeme. Prijave vidimo samo mi (kviz42), radi provjere poštuju li se <a href="uvjeti.html">Uvjeti korištenja</a>.</li>
     <li><b>Što vide drugi igrači:</b> tvoje korisničko ime, lik, statistiku, mjesto na ljestvici i jesi li sad aktivan. Tvoj e-mail ne vidi nitko.</li>
     <li><b>Na tvom mobitelu</b> (ne šalje se nikamo): postavke, statistika igara, već odigrana pitanja i rekord. Ako na kraju igre dodirneš „Pošalji statistiku”, sam biraš kome je šalješ.</li>
     <li><b>Igra na više mobitela:</b> dok igraš u sobi, poruke igre (korisničko ime, lik, odgovori i reakcije) idu ostalim igračima u sobi preko javnih poslužitelja za poruke (HiveMQ, EMQX, shiftr.io). Mi te poruke ne spremamo.</li>
@@ -62,8 +63,8 @@
       <li><b>Na webu, bez aplikacije:</b> otvori <a href="./#obrisi-racun">kviz42.github.io/trka-znanja/#obrisi-racun</a>, prijavi se i potvrdi brisanje.</li>
       <li><b>E-mailom:</b> piši na kontakt adresu gore s e-mailom računa; obrisat ćemo ga u roku od 30 dana.</li>
     </ul>
-    <p>Odmah se brišu: e-mail i lozinka, statistika i rezultati na ljestvici, lik, kupljene stvari, prijatelji, zahtjevi i pozivi.</p>
-    <p><b>Ostaje samo korisničko ime</b> (s internom oznakom računa), da ga nitko drugi ne može uzeti i predstavljati se kao ti. Statistika spremljena na tvom mobitelu ostaje na mobitelu dok ne obrišeš igru.</p>
+    <p>Odmah se brišu: e-mail i lozinka, statistika i rezultati na ljestvici, lik, kupljene stvari, prijatelji, zahtjevi, pozivi i popis blokiranih.</p>
+    <p><b>Ostaje samo korisničko ime</b> (s internom oznakom računa), da ga nitko drugi ne može uzeti i predstavljati se kao ti. Prijave igrača koje si poslao ili koje su poslane o tebi čuvamo dok ih ne pregledamo, radi sigurnosti igrača. Statistika spremljena na tvom mobitelu ostaje na mobitelu dok ne obrišeš igru.</p>
   </div>
 
   <h2>Tvoja prava</h2>

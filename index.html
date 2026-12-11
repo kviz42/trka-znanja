@@ -487,6 +487,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .pfsetup{gap:0}.pfsetup .pfh:first-of-type{margin-top:10px}.pfsetup .pfbad{margin-bottom:0}
 .pfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 4px}.pfacts:empty{display:none}.pfacts .btn{flex:1 1 40%;min-height:48px;font:800 20px/1 "Barlow Condensed",sans-serif}
 .pfacts .pfnote{flex:0 0 100%}
+.pfmod{flex:0 0 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:2px}.pfmod .pfrm{flex:0 0 auto}.pfmod .btn{flex:1 1 100%}
 .pfrm{flex:0 0 100%;background:none;border:0;color:var(--mute);text-decoration:underline;font:600 14px Barlow,sans-serif;padding:6px;cursor:pointer}
 .pfh{margin:18px 0 8px;font:800 24px/1 "Barlow Condensed",sans-serif}
 .pftiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -631,7 +632,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">4d2cd7a988</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">72351712bb</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -703,6 +704,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
         <input type="password" id="authPass" placeholder="Lozinka (barem 6 znakova)" aria-label="Lozinka" autocomplete="current-password" minlength="6" required>
         <button class="go" id="authGo" type="submit">Prijavi se</button>
       </form>
+      <p class="hint" id="authTerms" hidden>Izradom računa prihvaćaš <a href="uvjeti.html">Uvjete korištenja</a> i <a href="privatnost.html">Pravila privatnosti</a>.</p>
       <p class="fb no" id="authFb" aria-live="polite"></p>
       <button class="go alt" id="authSwitch"></button>
       <button class="linkb" id="authForgot">Zaboravljena lozinka</button>
@@ -717,7 +719,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
         <button class="go" type="submit">Spremi</button>
       </form>
       <p class="fb no" id="unameFb" aria-live="polite"></p>
-      <p class="hint">Od 3 do 16 znakova: slova bez kvačica, brojke te . _ -</p>
+      <p class="hint">Od 3 do 16 znakova: slova bez kvačica, brojke te . _ -. Ime mora biti pristojno (<a href="uvjeti.html">Uvjeti korištenja</a>).</p>
     </section>
 
     <section class="scr" id="s-avatar"><div class="aved" id="avBox"></div></section>
@@ -1980,6 +1982,8 @@ const amHunter=()=>!!(NET.g&&T.players[NET.me]&&T.players[NET.me].hunter);
 const said=(h,m,f)=>h.m?m:f;
 const MODE=()=>NET.g?NET.g.m:S.mode;
 const OPEN=()=>MODE()==='open';
+/* after the chaser's miss in the final the clock stands still and the team has this many seconds (user, 11 Dec): 5 with options, 7 to type or speak */
+const pbS=()=>OPEN()?7:5;
 
 /* sound */
 function beep(f,d,type,v){if(muted||(micLive&&IOS))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
@@ -2179,8 +2183,9 @@ function judge(n,q,person,F){
 /* every word without its case ending (only an exact match counts, no typos on top) (Meksiko, Meksiku, Meksika → meksik; Francuska, Francuskoj → francusk) */
 const SUF=['ama','ima','oga','ome','omu','emu','ega','ova','ove','ovi','om','em','og','oj','ih','im','a','e','i','o','u'];
 /* -ski/-ska words keep which one they are: „Španjolski” (jezik) is not „Španjolska” (država) */
-const stem=n=>n.split(' ').map(w=>{if(w.length<4||/\d/.test(w))return w;
-  const m=w.match(/^(.{2,}[sc]k)(a|e|oj|u|i|og|oga|om|ome|omu|im|ih|ima|o)$/);if(m)return m[1]+(/^(a|e|oj|u)$/.test(m[2])?'a':m[2]==='om'?'om':'i');
+/* „-skom” before a word in -u is the he/it form („svjetskom ratu”, „Jadranskom moru”) = „-ski” */
+const stem=n=>n.split(' ').map((w,i,a)=>{if(w.length<4||/\d/.test(w))return w;
+  const m=w.match(/^(.{2,}[sc]k)(a|e|oj|u|i|og|oga|om|ome|omu|im|ih|ima|o)$/);if(m)return m[1]+(/^(a|e|oj|u)$/.test(m[2])?'a':m[2]==='om'&&!/^(?!ili$).{2,}u$/.test(a[i+1]||'')?'om':'i');
   for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3)return w.slice(0,-x.length);return w}).join(' ');
 const stemph=n=>ph(stem(n));
 const VCACHE=new Map();let WORDS=null,STEMS=null;
@@ -2222,13 +2227,14 @@ function keyPart(n,q){
   if(isPerson(q)||/\s(i|ili)\s|[,&;\/]/.test(q[1]))return false;
   const qw=new Set(norm(q[0]).split(' ').filter(w=>w.length>=4).map(stem));   /* a word the question itself says is not the key („Kinshasa”) */
   const I=n.split(' ').map(w=>/\d/.test(w)?w:numw(w)),opt=q[2].flatMap(w=>forms(w)).flatMap(f=>f.split(' ')),
-    optS=new Set(opt.flatMap(w=>[stem(w),stemph(w)])),inOpt=k=>/\d/.test(k)?opt.includes(k):optS.has(stem(k))||optS.has(stemph(k));
-  const wm=(w,k,ph1)=>w===k||(/\d/.test(k)?false:stem(w)===stem(k)||stemph(w)===stemph(k)||(k.length>=5&&typo(w,k)<Infinity)||(ph1&&KPFX.test(k)&&k.replace(KPFX,'')===w));
-  for(const f of forms(q[1])){const A=f.split(' ');if(A.length<2||A.length>5)continue;
+    optS=new Set(opt.flatMap(w=>[stem(w),stemph(w)])),inOpt=k=>/\d/.test(k)?opt.includes(k):optS.has(stem(k))||optS.has(stemph(k))||(numw(k)!==k&&opt.some(o=>numw(o)===numw(k)));   /* „dvije” and „dva” are the same number */
+  const wm=(w,k,ph1,ak)=>w===k||(/\d/.test(k)?false:(/^\d+$/.test(w)&&numw(k)===w)||stem(w)===stem(k)||stemph(w)===stemph(k)||(k.length>=5&&typo(w,k)<Infinity)||(ph1&&KPFX.test(k)&&k.replace(KPFX,'')===w)||
+    (ak!=null&&(stem(w)===ak||(/[sc]ki$/.test(ak)&&/[sc]kom$/.test(w)&&w.slice(0,-2)===ak.slice(0,-1)))));   /* ak: the answer word read with the next one („svjetskom ratu” → svjetski) */
+  for(const f of forms(q[1])){const A=f.split(' '),AS=stem(f).split(' ');if(A.length<2||A.length>5)continue;
     for(let i=0;i<A.length;i++)for(let j=i+1;j<=A.length;j++){const K=A.slice(i,j),D=[...A.slice(0,i),...A.slice(j)];
       if(K.length!==I.length)continue;
       if(!D.length){if(!K.every((k,x)=>wm(I[x],k,1))||K.every((k,x)=>wm(I[x],k,0)))continue}   /* all words: only with a verb prefix left out */
-      else{if(!K.every((k,x)=>wm(I[x],k,0)))continue;
+      else{if(!K.every((k,x)=>wm(I[x],k,0,AS[i+x])))continue;
         const dig=K.some(k=>/\d/.test(k));
         if(!dig&&j!==A.length&&!D.every(inOpt))continue;   /* or everything left out is also in the wrong options („Tlak” zraka: Vlagu zraka) */
         if(!dig&&j!==A.length&&K.every(k=>KQUAL.test(k)))continue;   /* „Južna” alone is not „Južna Amerika” */
@@ -2242,18 +2248,25 @@ function keyPart(n,q){
         if(!K.some(k=>/\d/.test(k)||(k.length>=4&&!KGEN.has(stem(k))&&!ROM(k))))continue;
         if(!dig&&K.every(k=>/sk(i|a|o|u|e|og|om|oj|im|ih|ima|oga)$/.test(k)))continue;   /* „Arapski” is not „Ujedinjeni Arapski Emirati” */
         if(K.some(k=>!/\d/.test(k)&&qw.has(stem(k))))continue}
-      if(K.some(inOpt))continue;
+      /* one word: not in the wrong options; more words: not all in one of them („Drugi svjetski”: U Prvom svjetskom ratu) */
+      if(K.length===1?inOpt(K[0]):q[2].some(o=>forms(o).some(f=>{const W=f.split(' ');return K.every(k=>W.some(w=>wm(w,k,0)||wm(numw(w),k,0)))})))continue;
       const kp=K.join(' '),same=t=>t.split(' ').every(w=>K.some(a=>a===w||stem(a)===stem(w)));
       if(VOCAB.some(t=>!same(t)&&[kp,n].some(x=>t===x||stem(t)===stem(x)||stemph(t)===stemph(x))))continue;
       return true}}
   return false;
 }
+/* a number or roman numeral read as the ordinal word: „2 svjetski rat”, „ii svjetski rat” → „drugi svjetski rat” (a lone „i” only first, it is also „and”) */
+const ORDW=Object.fromEntries(Object.entries(ORDN).map(([k,v])=>[v,k+'i'])),
+  romv=w=>{const R={i:1,v:5,x:10};let t=0;for(let i=0;i<w.length;i++){const a=R[w[i]],b=R[w[i+1]]||0;t+=a<b?-a:a}return t},
+  ordw=n=>{const W=n.split(' ');if(W.length<2)return '';let c=0;
+    const o=W.map((w,i)=>{const d=/^\d{1,2}$/.test(w)?+w:ROM(w)||(w==='i'&&i===0)?romv(w):0;if(ORDW[d]){c++;return ORDW[d]}return w}).join(' ');return c?o:''};
 function isRight(txt,q){
   const n0=norm(txt).replace(PREP,'');if(!n0)return false;
   if(/^\s*[−-]\s*\d/.test(txt)!==/^\s*[−-]\s*\d/.test(q[1]))return false;   /* „−40” is not „40” */
   const L=letters(n0),g=VOCAB.includes(n0)?[]:[n0.replace(GEN,''),L.replace(GEN,''),n0.replace(TGEN,'')],
     h=norm(String(txt).replace(/([A-ZČĆŠŽĐ]{2,})-[a-zčćšžđ]{1,3}\b/g,'$1')).replace(PREP,''),   /* „SAD-a” = „SAD” */
-    V=[...new Set([n0,L,...g,n0.replace(/^(\S{4,})sko$/,'$1'),h,...swapI(n0,q),...swapI(h,q)])].filter(Boolean);
+    o=forms(q[1]).some(f=>!digits(f)&&f.split(' ').some(w=>ORDN[stem(w)]))?ordw(n0):'',   /* „2. svjetski rat”, „II. svjetski rat” = „Drugi svjetski rat” */
+    V=[...new Set([n0,L,...g,n0.replace(/^(\S{4,})sko$/,'$1'),h,...swapI(n0,q),...swapI(h,q),o,...(o?[o.replace(TGEN,'')]:[])])].filter(Boolean);
   if(V.some(n=>isRight1(n,q)))return true;
   if(V.some(n=>keyPart(n,q)))return true;
   /* the same letters with or without spaces („open ai”, „Nju Jork” = „New York”): only an exact match, and only if no other answer is the same */
@@ -2271,7 +2284,7 @@ function isRight1(n,q){
   /* not exact: if a word of the answer is itself a word of another answer in the base („Amerika” for
      „Afrika”, „Wilder” for „Wilde”), it is that other answer, not a typo */
   WORDS=WORDS||new Set(VOCAB.flatMap(f=>f.split(' ')).filter(w=>w.length>=3));
-  const rw=new Set(forms(q[1]).flatMap(f=>f.split(' '))),rs=new Set([...rw].flatMap(w=>[stem(w),stemph(w)]));
+  const rw=new Set(forms(q[1]).flatMap(f=>f.split(' '))),rs=new Set([...rw].flatMap(w=>[stem(w),stemph(w)]).concat(forms(q[1]).flatMap(f=>stem(f).split(' '))));
   /* the same word in another case („Meksiku” for „Meksiko”) is not another answer */
   /* (for people only the surname: a first name said the Croatian way, „Aleksandar”, „Stefani”, is not another answer) */
   if((person?n.split(' ').slice(-1):n.split(' ')).some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)&&!rs.has(stem(w))&&!rs.has(stemph(w))))return false;
@@ -2666,7 +2679,7 @@ function nextFin1(){
 function startFin2(){
   const h=HUNT();G.c=0;G.target=G.steps;G.tick=-1;G.over=false;if(R&&R.fin)R.fin.tgt=G.target;
   show('s-fin2','Finale: lovac juri');drawMeter();
-  status('f2Status',`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('vaš','tvoj')} točan odgovor donosi korak više.`);
+  status('f2Status',`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('imate','imaš')} ${pbS()} sekundi za točan odgovor koji donosi korak više.`);
   G.clk=makeClock(FIN_S,timerTick('f2Time','f2Bar',FIN_S),()=>{if(G.over)return;G.over=true;later(()=>end(true),900)});
   later(huntTurn,1200);
 }
@@ -2705,20 +2718,31 @@ function hold(next,ms){later(()=>{if(G.over||!G.clk||G.clk.dead)return;if(!OPEN(
   G.clk.pause();later(()=>{if(G.over||!G.clk||G.clk.dead)return;G.clk.resume();next()},SHOW_MS)},ms)}
 function pushback(q,o,wrongTxt){
   const h=HUNT();G.clk.pause();sBad();buzz(60);
-  status('f2Status',`<b>${h.name}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`);
-  const after=ok=>{
+  status('f2Status',`<b>${h.name}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Imate','Imaš')} ${pbS()} sekundi za točan odgovor koji donosi korak više.`);
+  let done=false;
+  const after=(ok,late)=>{
+    done=true;
     if(R&&R.fin){R.fin.pt++;if(ok)R.fin.pb++}
     if(ok){G.target++;drawMeter();status('f2Status',`<b>Točno!</b> ${V('Dobivate','Dobivaš')} korak više, lovac sad mora stići ${G.target}. Sat ponovno teče.`)}
-    else status('f2Status',V('Ni vi niste znali.','Ni to nije točno.')+' Sat ponovno teče.');
+    else status('f2Status',(late?'Vrijeme je isteklo.':V('Ni vi niste znali.','Ni to nije točno.'))+' Sat ponovno teče.');
     later(()=>{G.clk.resume();huntTurn()},OPEN()?2400:1200);   /* the clock stands still: time to read the right answer */
   };
   later(()=>{
     if(OPEN()){
-      renderOpen($('f2Q'),q,(c,fb)=>{const ok=!!c&&c.some(t=>isRight(t,q));fbShow(fb,ok,!c,q);log(q,ok);ok?sOk():sBad();after(ok)},'Vaša prilika, lovac je rekao „'+wrongTxt+'”');
+      renderOpen($('f2Q'),q,(c,fb)=>{if(done)return;const ok=!!c&&c.some(t=>isRight(t,q));fbShow(fb,ok,!c,q);log(q,ok);ok?sOk():sBad();after(ok)},'Vaša prilika, lovac je rekao „'+wrongTxt+'”');
     }else{
-      const left=shuffle(o.filter(t=>t!==wrongTxt));
-      const btns=renderQ($('f2Q'),q,left,i=>{const ok=left[i]===q[1];mark(btns,left,q,i);log(q,ok);ok?sOk():sBad();after(ok)},'Vaša prilika');
+      var left=shuffle(o.filter(t=>t!==wrongTxt));
+      var btns=renderQ($('f2Q'),q,left,i=>{if(done)return;const ok=left[i]===q[1];mark(btns,left,q,i);log(q,ok);ok?sOk():sBad();after(ok)},'Vaša prilika');
     }
+    /* the clock stands, the team has pbS() seconds; then the right answer is shown and the chase goes on */
+    let n=pbS();
+    const tk=()=>{if(done||G.over)return;
+      if(n<=0){const el=$('f2Q');el.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+        if(btns)btns.forEach((b,i)=>b.classList.add(left[i]===q[1]?'was':'dim'));
+        let fb=el.querySelector('.fb');if(!fb){fb=document.createElement('p');el.appendChild(fb)}fb.className='fb no';fb.textContent='Vrijeme je isteklo. Točan odgovor je bio: '+q[1];
+        log(q,false);sBad();after(false,true);return}
+      status('f2Status',`Sat stoji! ${V('Imate','Imaš')} još <b>${n}</b> s za točan odgovor.`);if(n<=3)sTick();n--;later(tk,1000)};
+    tk();
   },900);
 }
 
@@ -3207,8 +3231,8 @@ function netLobbyList(){
     r.forEach((p,i)=>{if(!(hu&&p.id===hu.id))ul.appendChild(row(p,i))});
   }
   $('lobbyWho').textContent=hp?'Bježe od lovca':'U sobi';
-  /* answers and the chaser: the host chooses, the others see the choice. „Postani lovac” is for anyone,
-     and a player chaser stays until the host picks an AI chaser. */
+  /* answers and the chaser: the host chooses, the others see the choice. Only the host can turn the room to a
+     player-chaser; then „Postani lovac” is for anyone (the host too), and a player chaser stays until the host picks an AI chaser. */
   const md=$('lobbyMode'),hb=$('lobbyHunt'),meHu=!!hu&&hu.id===NET.id;
   /* drawn again only when the choice changes, so a tap is never lost to a redraw */
   const ck=JSON.stringify([rs&&rs.h,rs&&rs.m,hu&&hu.id,hu&&hu.name,hu&&hu.av,NET.host,meHu]);
@@ -3220,8 +3244,8 @@ function netLobbyList(){
   const tile=(press,pic,name,sub,ro)=>{const b=mkBtn('','hn'+(ro?' ro':''));b.setAttribute('aria-pressed',press);
     const v=document.createElement('span');v.className='hav';v.innerHTML=pic;const n=document.createElement('b');n.textContent=name;const e=document.createElement('em');e.textContent=sub;b.append(v,n,e);hb.appendChild(b);return b};
   const ph=tile(hp,hu&&hu.av?avatarSVG(avClean(hu.av),{head:1}).replace('<svg','<svg class="avp"'):'<span class="plus" aria-hidden="true">+</span>',
-    hu?hu.name:'Postani lovac',hu?(meHu?'ti · dodirni za van':'lovi'):'netko od vas',!!hu&&!meHu);
-  ph.onclick=()=>{if(meHu)hcTap(false);else if(!hu)hcTap(true)};
+    hu?hu.name:hp?'Postani lovac':'Lovac je igrač',hu?(meHu?'ti · dodirni za van':'lovi'):hp?'netko od vas':NET.host?'ti ili netko od vas':'bira domaćin',hp?!!hu&&!meHu:!NET.host);
+  ph.onclick=()=>{if(!hp){if(NET.host){S.hp=true;NET.hc=null;saveSet();hostRoom()}}else if(meHu)hcTap(false);else if(!hu)hcTap(true)};
   HUNTERS.forEach(h=>{const t=tile(!!rs&&!hp&&rs.h===h.id,h.img?`<img src="${h.img}" alt="">`:'<svg><use href="#run"/></svg>',h.name,h.lvl,!NET.host);
     if(NET.host)t.onclick=()=>{S.hp=false;sel=h.id;saveLS('tz-hunter',sel);NET.hc=null;saveSet();hostRoom()}});
   }
@@ -3241,8 +3265,7 @@ function netLobbyList(){
 function hcTap(on){if(NET.host)hostSetHc(NET.id,on);else netSend({t:'hcs',on})}
 function hostSetHc(id,on){
   if(!NET.roster.some(p=>p.id===id))return;
-  if(on&&!S.hp){S.hp=true;NET.hc=null;saveSet()}
-  if(!S.hp)return;
+  if(!S.hp)return;  /* only the host turns the room to a player-chaser; while an AI chaser is chosen nobody can take the place */
   const cur=NET.hc&&NET.roster.find(p=>p.id===NET.hc&&online(p.id));
   if(on){if(!cur)NET.hc=id}else if(NET.hc===id)NET.hc=null;
   hostRoom();
@@ -3592,9 +3615,8 @@ function showF2(m){
   T.sub='f2';if(!NET.host){G.c=0;G.target=+m.target||0;G.tick=-1}
   if(R&&R.fin)R.fin.tgt=G.target;
   const h=HUNT();show('s-fin2','Finale: lovac juri');drawMeter();$('f2Time').textContent=FIN_S;$('f2Bar').style.width='100%';$('f2Q').innerHTML='';
-  status('f2Status',amHunter()?`<b>Ti si lovac.</b> Moraš stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješiš, sat stane, a ekipa ima ${PB_S} sekundi za točan odgovor.`
-    :h.human?`<b>${esc(h.name)}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('imate','imaš')} ${PB_S} sekundi za točan odgovor koji donosi korak više.`
-    :`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('vaš','tvoj')} točan odgovor donosi korak više.`);
+  status('f2Status',amHunter()?`<b>Ti si lovac.</b> Moraš stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješiš, sat stane, a ekipa ima ${pbS()} sekundi za točan odgovor.`
+    :`<b>${esc(h.name)}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('imate','imaš')} ${pbS()} sekundi za točan odgovor koji donosi korak više.`);
 }
 function showFq(m){
   const ph=m.ph===2?2:1,el=$(ph===1?'f1Q':'f2Q');
@@ -3608,7 +3630,7 @@ function showFq(m){
   if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i});preMark(v,i)}:null,who);
   else if(can)renderOpen(el,q,(c,fb)=>{netAnswer({id:m.id,txt:c});preOpen(v,c,fb)},who);
   else{head(el,q,who);const p=document.createElement('p');p.className='chs';p.textContent='Odgovara: '+T.ans.map(nameOf).join(', ');el.appendChild(p)}
-  if(ph===2&&HUNT().human){let n=PB_S;
+  if(ph===2){let n=pbS();
     const tk=()=>{if(v.res||NET.fv!==v)return;status('f2Status',(can?`Sat stoji! ${V('Imate','Imaš')} još <b>${n}</b> s za točan odgovor.`:`Sat stoji! Ekipa ima još <b>${n}</b> s za odgovor.`));if(n<=3)sTick();if(--n>0)later(tk,1000)};tk()}
 }
 /* the answer shows at once on this phone (the question carries the right answer), without waiting for the
@@ -3683,8 +3705,8 @@ function showHa(m){
   if(!same)huntShow(v,h,hok,hp,m.wrong);
   if(hok){G.c=+m.c||0;drawMeter();if(!same)beep(520,.08,'triangle',.06);
     if(G.c>=G.target){lights('lose');buzz(400);status('f2Status',`<b>${h.name}:</b> „${rnd(h.catch)}”`)}}
-  else{if(!same){sBad();buzz(60)}status('f2Status',amHunter()?`${said(h,'Pogriješio','Pogriješila')} si. Sat stoji, a ekipa ima ${PB_S} sekundi za točan odgovor.`
-    :`<b>${esc(h.name)}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Znate li točan odgovor? Dobivate','Znaš li točan odgovor? Dobivaš')} korak više.`)}
+  else{if(!same){sBad();buzz(60)}status('f2Status',amHunter()?`${said(h,'Pogriješio','Pogriješila')} si. Sat stoji, a ekipa ima ${pbS()} sekundi za točan odgovor.`
+    :`<b>${esc(h.name)}</b> ${said(h,'je pogriješio','je pogriješila')}. Sat stoji! ${V('Imate','Imaš')} ${pbS()} sekundi za točan odgovor koji donosi korak više.`)}
 }
 /* the player-chaser's answer in the final goes to the host; sent again if no result comes back */
 function huntAns(a){
@@ -3806,10 +3828,10 @@ function hostHuntRes(id,q,o,hok,hp,wrong){
     G.clk.pause();netAll({t:'ha',id,hok:false,hp,wrong,c:G.c});
     later(()=>{const left=o?shuffle(o.filter(t=>t!==wrong)):null,pid=++G.qid;G.cur={id:pid,q,o:left,ph:2,done:false};
       hostQ({t:'fq',id:pid,q:q.slice(0,5),o:left,ph:2,wrong});
-      /* with a player-chaser the team has PB_S seconds, then the game goes on */
-      if(HUNT().human)later(()=>{const c=G.cur;if(!c||c.id!==pid||c.done||G.over)return;c.done=true;
+      /* the team has pbS() seconds, then the game goes on */
+      later(()=>{const c=G.cur;if(!c||c.id!==pid||c.done||G.over)return;c.done=true;
         netAll({t:'fr',id:pid,ok:false,pass:true,by:-1,timeout:1,target:G.target});
-        later(()=>{if(G.over)return;G.clk.resume();hostHunt()},(OPEN()?2400:1200)+FIN_GAP)},PB_S*1000+700);
+        later(()=>{if(G.over)return;G.clk.resume();hostHunt()},(OPEN()?2400:1200)+FIN_GAP)},pbS()*1000+700);
     },900);
   }
 }
@@ -3833,6 +3855,7 @@ const FB_CFG={apiKey:'AIzaSyDBvCjqu1hKtfZAT_SuOEhFjNl3Q5Duf7s',authDomain:'trka-
 const ACCT_OK=!!FB_CFG.apiKey&&(location.protocol==='https:'&&location.hostname==='kviz42.github.io'||location.hostname==='localhost');
 let FB=null,fbP=null,ACCT=null,INV=null,UNSUB=[];
 const FR={list:[],users:{},watch:{},inc:[],out:[]};
+var BLK=new Set();  /* players you blocked (users/{me}/blocked): no requests or invites from them, hidden from the world ranking */
 const FS={q:'',rows:[],t:0};  /* player search in the friends panel */
 try{ACCT=JSON.parse(localStorage.getItem('tz-acct')||'null')}catch(e){}
 const signedIn=()=>!!(ACCT&&ACCT.name);
@@ -4029,7 +4052,7 @@ function authDraw(){
   $('authPass').autocomplete=up?'new-password':'current-password';
   $('authLede').textContent=up?'Napravi račun mailom i lozinkom. Račun čuva tvoje korisničko ime, prijatelje i rezultate.'
     :'Prijavi se mailom i lozinkom. Račun čuva tvoje korisničko ime, prijatelje i rezultate.';
-  $('authForgot').hidden=up;$('authFb').className=authNote?'fb ok':'fb no';$('authFb').textContent=authNote;
+  $('authForgot').hidden=up;$('authTerms').hidden=!up;$('authFb').className=authNote?'fb ok':'fb no';$('authFb').textContent=authNote;
 }
 $('authSwitch').onclick=()=>{authNote='';authMode=authMode==='in'?'up':'in';authDraw()};
 $('authForm').onsubmit=async e=>{
@@ -4051,11 +4074,20 @@ $('authForgot').onclick=async()=>{
 };
 
 /* choosing a user name: usernames/{lower} keeps every name unique */
+/* user names must be decent (Google Play rule for user content): swearing, hate, sex and drugs in HR/regional/English,
+   also written with digits (k0rac) or doubled letters; names that pose as the game are reserved. The Firestore rules repeat the plain list. */
+const BADN=['kurac','kurc','kurv','picka','picku','picko','pizd','jeb','drkat','drkad','supak','peder','cigan','ustas','cetnik','hitler','nazist','fasist','retard','debil','kreten','govno','sranje','seronj','fuck','shit','bitch','cunt','dick','puss','whore','porn','penis','vagin','nigg','faggot'],
+  RESN=['admin','moderator','kviz42','trkaznanja','support','podrska','sluzben','official'];
+function nameBad(n){
+  const r=n.toLowerCase().replace(/[._-]/g,''),a=r.replace(/[0134578@$]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b','@':'a','$':'s'})[c]),b=a.replace(/(.)\1+/g,'$1');
+  return BADN.some(w=>a.includes(w)||b.includes(w))?'bad':RESN.some(w=>r.includes(w))?'res':'';
+}
 function unameShow(){clearTimers();show('s-uname','Korisničko ime');$('unameIn').value=ACCT&&ACCT.name||'';$('unameFb').textContent=''}
 $('unameForm').onsubmit=async e=>{
   e.preventDefault();
   const fb=$('unameFb'),name=$('unameIn').value.trim(),lower=name.toLowerCase();
   if(!/^[a-zA-Z0-9._-]{3,16}$/.test(name)){fb.className='fb no';fb.textContent='Od 3 do 16 znakova: slova bez kvačica, brojke te . _ -';return}
+  const nb=nameBad(name);if(nb){fb.className='fb no';fb.textContent=nb==='bad'?'To ime nije dopušteno (psovke, vrijeđanje i slično). Izaberi drugo.':'To ime je rezervirano za igru. Izaberi drugo.';return}
   fb.className='fb';fb.textContent='Provjeravam…';
   try{
     const {F,db,auth}=await fbLoad(),uid=auth.currentUser.uid;
@@ -4127,6 +4159,8 @@ function acctLive(){
   const inv=F.collection(db,'users',uid,'invites');
   UNSUB.push(F.onSnapshot(inv,s=>s.docChanges().forEach(c=>{if(c.type==='added')gotInvite(c.doc)}),err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'gifts'),s=>gotGifts(s.docs),err));
+  UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'blocked'),s=>{BLK=new Set(s.docs.map(d=>d.id));drawFriends();if(onScr('s-prof'))profDraw()},err));
+  UNSUB.push(()=>{BLK=new Set()});
   UNSUB.push(()=>{GIFTS=[];$('giftBox').hidden=true});
   /* phones (iPhones most) let the database link fall asleep in the background or with the screen off, and invites
      then never arrive: on return the link is woken, and while the game is visible the server is asked again –
@@ -4233,7 +4267,7 @@ function lbDraw(){
   const c=LB.gl[k];
   if((!c||Date.now()-c.at>300000)&&Date.now()-LB.errAt>20000)lbFetch(k);
   if(!c){note.textContent=LB.errAt?'Svjetska ljestvica treba internet. Pokušaj ponovno kad se spojiš.':'Učitavam svjetsku ljestvicu…';return}
-  const rows=c.rows.map(r=>r.id===ACCT.uid?Object.assign({},r,{me:true,av:ACCT.av||r.av}):r),top=rows.some(r=>r.me);
+  const rows=c.rows.filter(r=>!BLK.has(r.id)).map(r=>r.id===ACCT.uid?Object.assign({},r,{me:true,av:ACCT.av||r.av}):r),top=rows.some(r=>r.me);
   rows.forEach(r=>lbItem(ol,r,k,lbRank(rows,r,k)));
   if(!top&&c.mine){const gap=document.createElement('tr'),td=document.createElement('td');gap.className='gap';td.colSpan=5;td.textContent='…';gap.appendChild(td);ol.appendChild(gap);lbItem(ol,me,k,c.mine)}
   const n=c.total||rows.length;
@@ -4333,7 +4367,8 @@ function frFound(){
   const ul=$('frFound');ul.innerHTML='';
   FS.rows.forEach(({id,u})=>{
     const name=cleanName(u.name),on=isOnline(u),inc=FR.inc.find(r=>r.from===id),op=()=>profOpen({id,name,av:u.av});
-    if(FR.list.includes(id))frRow(ul,name,'već ste prijatelji',on,[],u.av,op);
+    if(BLK.has(id))frRow(ul,name,'blokiran',false,[],u.av,op);
+    else if(FR.list.includes(id))frRow(ul,name,'već ste prijatelji',on,[],u.av,op);
     else if(FR.out.some(r=>r.to===id))frRow(ul,name,'zahtjev poslan',false,[],u.av,op);
     else if(inc)frRow(ul,name,'te želi dodati',false,[['Prihvati',()=>acceptReq(inc),true]],u.av,op);
     else frRow(ul,name,'',false,[['Dodaj',b=>sendReq(id,name,b),true]],u.av,op);
@@ -4354,6 +4389,35 @@ async function acceptReq(r){
   b.delete(F.doc(db,'requests',r.id));
   await b.commit().catch(()=>frSay('Prihvaćanje nije uspjelo. Provjeri internet.'));
 }
+/* report and block (Google Play rule for user content). A report is reports/{reported}_{reporter}: one per pair,
+   read only by the developer account (or in the Firebase console). Blocking ends the friendship and open requests;
+   the rules then refuse new requests from the blocked player, and invites need a friendship. */
+function modRow(id,name){
+  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const w=E('div','pfmod'),rep=mkBtn('Prijavi igrača','pfrm'),blk=mkBtn('Blokiraj','pfrm');
+  rep.onclick=()=>{w.innerHTML='';w.append(E('p','pfnote','Zašto prijavljuješ igrača '+name+'?'));
+    [['ime','Ružno ili uvredljivo ime'],['varanje','Varanje'],['drugo','Nešto drugo']].forEach(([k,t])=>{const b=mkBtn(t,'btn');b.onclick=()=>reportUser(id,name,k,w);w.append(b)});
+    const c=mkBtn('Odustani','pfrm');c.onclick=()=>w.replaceWith(modRow(id,name));w.append(c)};
+  blk.onclick=()=>{if(blk.dataset.k!=='1'){blk.dataset.k='1';blk.textContent='Sigurno blokirati? Dodirni opet';setTimeout(()=>{if(blk.isConnected&&blk.dataset.k==='1'){blk.dataset.k='';blk.textContent='Blokiraj'}},3000);return}
+    blk.disabled=true;blk.textContent='Blokiram…';blockUser(id)};
+  w.append(rep);if(!BLK.has(id))w.append(blk);
+  return w;
+}
+async function reportUser(id,name,why,w){
+  const say=t=>{w.innerHTML='';const p=document.createElement('p');p.className='pfnote';p.textContent=t;w.append(p)};
+  say('Šaljem prijavu…');
+  try{const {F,db}=await fbLoad();await F.setDoc(F.doc(db,'reports',id+'_'+ACCT.uid),{from:ACCT.uid,uid:id,name,why,at:F.serverTimestamp()});say('Hvala! Prijava je poslana i pregledat ćemo je.')}
+  catch(e){say(e&&e.code==='permission-denied'?'Ovog igrača si već prijavio. Hvala!':'Prijava nije poslana. Provjeri internet i pokušaj ponovno.')}
+}
+async function blockUser(id){
+  const {F,db}=FB,me=ACCT.uid,b=F.writeBatch(db);
+  b.set(F.doc(db,'users',me,'blocked',id),{at:F.serverTimestamp()});
+  if(FR.list.includes(id)){b.delete(F.doc(db,'users',me,'friends',id));b.delete(F.doc(db,'users',id,'friends',me))}
+  FR.inc.concat(FR.out).filter(r=>r.from===id||r.to===id).forEach(r=>b.delete(F.doc(db,'requests',r.id)));
+  try{await b.commit();BLK.add(id)}catch(e){}
+  if(onScr('s-prof'))profDraw();
+}
+function unblockUser(id){FB.F.deleteDoc(FB.F.doc(FB.db,'users',ACCT.uid,'blocked',id)).then(()=>{BLK.delete(id);if(onScr('s-prof'))profDraw()}).catch(()=>{if(onScr('s-prof'))profDraw()})}
 function removeFriend(id){
   const {F,db}=FB,me=ACCT.uid,b=F.writeBatch(db);
   b.delete(F.doc(db,'users',me,'friends',id));b.delete(F.doc(db,'users',id,'friends',me));
@@ -4418,7 +4482,8 @@ function profDraw(){
   if(me){const dl=mkBtn('Obriši račun','pfrm');dl.onclick=()=>{PROF.back=false;if(history.state&&history.state.prof)try{history.replaceState({},'')}catch(e){}delShow()};acts.append(dl)}
   if(id&&!me){
     const fr=FR.list.includes(id),out=FR.out.find(r=>r.to===id),inc=FR.inc.find(r=>r.from===id),inRoom=NET.on&&NET.roster.some(p=>p.name.toLowerCase()===name.toLowerCase());
-    if(fr){
+    if(BLK.has(id)){acts.append(el('p','pfnote','Blokirao si ovog igrača: ne može ti slati zahtjeve za prijateljstvo ni pozive.'));const u=mkBtn('Odblokiraj','btn');u.onclick=()=>{u.disabled=true;unblockUser(id)};acts.append(u)}
+    else if(fr){
       if(on&&!inRoom){const b=mkBtn('Pozovi u igru','btn pri');b.onclick=()=>{PROF.back=false;inviteFriend(id,b)};acts.append(b)}
       else acts.append(el('p','pfnote',inRoom?'Prijatelji ste. Sad je s tobom u sobi.':'Prijatelji ste. Pozvati ga možeš kad je aktivan.'));
       const rm=mkBtn('Ukloni prijatelja','pfrm');
@@ -4431,6 +4496,7 @@ function profDraw(){
     /* the developer account can give a gift (SHOP_GIFT); the player gets a message the next time they are in the game */
     if(isDev())SHOP_GIFT.filter(r=>(r[6].to||[]).includes(name.toLowerCase())).forEach(r=>{if(sh.o.includes(r[0])){acts.append(el('p','pfnote',name+' već ima poklon: '+r[4]+'.'));return}
       const b=mkBtn('🎁 Pošalji poklon: '+r[4],'btn pfgift');b.onclick=()=>sendGift(id,r,b);acts.append(b)});
+    acts.append(modRow(id,name));
   }
   /* statistics */
   const pct=S1.g?Math.round(100*S1.w/S1.g):0,tiles=el('div','pftiles');
@@ -4638,7 +4704,7 @@ $('delBack').onclick=()=>{if(DELBACK&&history.state&&history.state.del)try{histo
 addEventListener('popstate',()=>{if(DELBACK&&onScr('s-del')){DELBACK=false;delOut()}});
 async function delData(F,db,uid){
   await F.deleteDoc(F.doc(db,'users',uid));
-  for(const n of ['friends','invites','gifts']){
+  for(const n of ['friends','invites','gifts','blocked']){
     const s=await F.getDocs(F.collection(db,'users',uid,n));
     for(const d of s.docs){if(n==='friends')await F.deleteDoc(F.doc(db,'users',d.id,'friends',uid));await F.deleteDoc(d.ref)}
   }
