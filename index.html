@@ -630,7 +630,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">601c628b99</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">44ab840296</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1944,7 +1944,8 @@ const LEN=8,ANSWER_S=5,CASH_S=60,FIN_S=120,PER=500,RESCUE=5000;
    because typing takes longer than tapping (numbers checked with tools/simulate.py) */
 const FSLOW={mc:1,open:2.1};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let Q=[],BY={},CATS=[],used=new Set(),G={},T={players:[],hist:[]},sel='barun',best=0,muted=false,AC=null,timers=[],micOff=false;
+let Q=[],BY={},CATS=[],used=new Set(),G={},T={players:[],hist:[]},sel='barun',best=0,muted=false,AC=null,timers=[],micOff=false,micLive=false;   /* micLive: the microphone is listening; on iPhone the game then makes no sound (a sound cuts the listening there) */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   /* iPhone fixes only there: Android stays as it was */
 let S={n:1,names:['','','',''],mode:'mc',where:'one',me:'',hp:false};  /* hp: online, a player is the chaser */
 /* network play state (see "Svatko na svom mobitelu" below); g is set while a network game runs */
 const NET={on:false,host:false,code:'',name:'',id:Math.random().toString(36).slice(2,10),conns:[],seq:0,seen:new Set(),queue:[],roster:[],rs:null,seenAt:{},g:null,me:-1,ph:'',last:null,lastQ:null,cs:[],mine:null,fv:null,hv:null,myCash:0,waiting:false,found:false,hiAt:0,syncAt:0};
@@ -1965,7 +1966,7 @@ const MODE=()=>NET.g?NET.g.m:S.mode;
 const OPEN=()=>MODE()==='open';
 
 /* sound */
-function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
+function beep(f,d,type,v){if(muted||(micLive&&IOS))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
 const sOk=()=>{beep(660,.1);later(()=>beep(990,.15),90)};
 const sBad=()=>beep(150,.28,'square',.05);
 const sTick=()=>beep(1250,.04,'square',.03);
@@ -2267,6 +2268,10 @@ function isRight1(n,q){
 }
 /* words people say around a spoken answer („mislim da je …”, „… valjda”); only used to try one more reading */
 const FILL1=/^((mislim|da|je|to|odgovor|ovaj|ovo|pa|hm+|e+|m+|valjda|mozda|znaci|a|ja|bi|bio|bila|bilo)\s+)+/,FILL2=/(\s+(mislim|valjda|jel|je li|li|mozda))+$/;
+/* the same words said twice in a row, as iPhone's recognition sometimes gives them: „galij galij”, „ivan gundulic ivan gundulic” */
+const undup=s=>{let w=norm(s).split(' ').filter((x,i,a)=>x!==a[i-1]);const n=w.length;
+  for(let L=1;L<=n/2;L++)if(n%L===0&&w.every((x,i)=>x===w[i%L]))return w.slice(0,L).join(' ');
+  const t=w.join(' ');return t!==norm(s)?t:''};
 const unfill=s=>{const n=norm(s),t=n.replace(FILL1,'').replace(FILL2,'').trim();return t&&t!==n?t:''};
 function mkBtn(t,cls,type){const b=document.createElement('button');b.type=type||'button';b.className=cls;b.textContent=t;return b}
 function renderOpen(el,q,cb,who){
@@ -2282,7 +2287,7 @@ function renderOpen(el,q,cb,who){
   const fb=document.createElement('p');fb.className='fb';fb.setAttribute('aria-live','polite');
   el.append(f,row,fb);
   let done=false,rec=null,spoken=false;
-  const finish=c=>{if(done)return;done=true;try{rec&&rec.abort()}catch(e){}[inp,send,pass,mic].forEach(x=>x&&(x.disabled=true));
+  const finish=c=>{if(done)return;done=true;micLive=false;try{rec&&rec.abort()}catch(e){}[inp,send,pass,mic].forEach(x=>x&&(x.disabled=true));
     if(spoken&&c)inp.value=c[0];
     cb(c,fb);
     /* a spoken answer that was not accepted: show what the phone heard, so the player sees why */
@@ -2296,8 +2301,9 @@ function renderOpen(el,q,cb,who){
        and every heard part is kept (segs: one list of alternatives per part), so „Ivan … Gundulić” is one answer. */
     let down=0,held=false,segs=[],cur='',empty=0,qt=0;
     /* after a short tap: stop 1,5 s after the last word heard (or after 8 s of nothing), then answer */
-    const quiet=ms=>{clearTimeout(qt);const r=rec;qt=setTimeout(()=>{if(rec===r&&r&&!held&&!done){try{r.stop()}catch(x){}}},ms)};
-    const idle=()=>{rec=null;if(mic.isConnected){mic.setAttribute('aria-pressed','false');mic.classList.remove('on');mic.textContent='Drži i govori'}};
+    const quiet=ms=>{clearTimeout(qt);const r=rec;qt=setTimeout(()=>{if(rec===r&&r&&!held&&!done){try{r.stop()}catch(x){}
+      IOS&&setTimeout(()=>{if(rec===r&&!held&&!done){if(cur){add([cur]);cur=''}try{r.abort()}catch(x){}idle();answer()}},1500)}},ms)};   /* (iPhone: see up) */
+    const idle=()=>{rec=null;micLive=false;if(mic.isConnected){mic.setAttribute('aria-pressed','false');mic.classList.remove('on');mic.textContent='Drži i govori'}};
     const off=msg=>{micOff=true;if(mic.isConnected)mic.remove();fb.textContent=msg};
     /* some Android phones repeat everything heard so far in every new part: then the new part replaces the old ones */
     const has=(a,b)=>!!b&&norm(a).startsWith(norm(b));
@@ -2309,6 +2315,7 @@ function renderOpen(el,q,cb,who){
       const pre=all.slice(0,-1).map(s=>s[0]).join(' ');
       const out=[...new Set(all[all.length-1].map(x=>(has(x,pre)?x:pre+' '+x).trim()).filter(Boolean))];
       out.slice().forEach(x=>{const y=unfill(x);if(y&&!out.includes(y))out.push(y)});   /* „mislim da je Zagreb” → „Zagreb” too */
+      out.slice().forEach(x=>{const y=undup(x);if(y&&!out.includes(y))out.push(y)});   /* iPhone sometimes repeats what it heard: „Galij Galij” → „Galij” */
       return out.length?out:null};
     const answer=()=>{const a=cands();if(!a){fb.className='fb';fb.textContent='Nisam te čuo. Drži gumb i govori.';return}
       if(a.some(x=>norm(x)==='dalje'))finish(null);else{spoken=true;finish(a)}};
@@ -2330,7 +2337,7 @@ function renderOpen(el,q,cb,who){
           empty=any?0:empty+1;
           if(held&&empty<4){listen();return}   /* still holding: listen on, so a pause does not cut the answer */
           idle();if(!held)answer()};
-        r.start();mic.setAttribute('aria-pressed','true');if(!mic.classList.contains('on'))mic.textContent='Čekaj…';
+        r.start();micLive=true;mic.setAttribute('aria-pressed','true');if(!mic.classList.contains('on'))mic.textContent='Čekaj…';
       }catch(e){held=false;rec=null;off('Mikrofon ovdje nije dostupan. Upiši odgovor.')}
     };
     mic.onpointerdown=e=>{if(done)return;e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(x){}
@@ -2339,7 +2346,9 @@ function renderOpen(el,q,cb,who){
     const up=()=>{if(!held)return;held=false;
       if(performance.now()-down<350){quiet(8000);return}   /* a short tap: keep listening until the speaker stops */
       /* people let go while saying the last word: listen 0,6 s longer, then stop (stopping gives the last part, then it answers) */
-      if(rec){const r=rec;setTimeout(()=>{if(rec===r&&!held&&!done){try{r.stop()}catch(x){}}},600)}else answer()};
+      /* iPhone sometimes never ends after stop(): then answer with what was heard 1,5 s later */
+      if(rec){const r=rec;setTimeout(()=>{if(rec===r&&!held&&!done){try{r.stop()}catch(x){}
+        IOS&&setTimeout(()=>{if(rec===r&&!held&&!done){if(cur){add([cur]);cur=''}try{r.abort()}catch(x){}idle();answer()}},1500)}},600)}else answer()};
     mic.onpointerup=up;mic.onpointercancel=up;
     mic.oncontextmenu=e=>e.preventDefault();
     mic.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!rec){e.preventDefault();held=false;segs=[];cur='';empty=0;listen()}};
