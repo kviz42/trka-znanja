@@ -462,9 +462,22 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .shnote{margin:0;font-size:13px;line-height:1.3;color:var(--mute)}.shnote.ok{color:var(--me)}.shnote.bad{color:var(--bad)}
 .shfr{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--edge);font-size:13px;line-height:1.3;color:var(--mute)}
 .shfr .avh{width:46px;height:46px}
-.shcats{display:flex;gap:6px;margin:12px -16px 0;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}.shcats::-webkit-scrollbar{display:none}
-.shcat{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--edge);background:var(--bg2);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
-.shcat[aria-pressed=true]{background:var(--me);border-color:var(--me);color:#000;font-weight:700}
+/* shop groups (4 big buttons) and the categories of the chosen group (a row that scrolls sideways) */
+.shgrps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:14px}
+.shgrp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;border-radius:14px;border:1px solid var(--edge);background:var(--bg2);color:var(--ink);font:700 15px Barlow,sans-serif;cursor:pointer}
+.shgrp svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.shgrp[aria-pressed=true]{background:var(--me);border-color:var(--me);color:#000}
+.shcatw{position:relative;margin:10px -16px 0}
+.shcats{display:flex;gap:6px;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}.shcats::-webkit-scrollbar{display:none}
+.shcat{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:var(--bg2);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}
+.shcat[aria-pressed=true]{background:transparent;border-color:var(--me);color:var(--me);font-weight:700}
+.shcatw::before,.shcatw::after{content:"";position:absolute;top:0;bottom:4px;width:64px;pointer-events:none;opacity:0;transition:opacity .2s}
+.shcatw::before{left:0;background:linear-gradient(90deg,var(--bg) 30%,transparent)}.shcatw::after{right:0;background:linear-gradient(270deg,var(--bg) 30%,transparent)}
+.shcatw.mL::before,.shcatw.mR::after{opacity:1}
+.sharr{position:absolute;top:1px;z-index:1;width:32px;height:32px;border-radius:50%;border:1px solid var(--me);background:var(--bg2);color:var(--me);font:800 22px/1 Barlow,sans-serif;padding:0 0 3px;cursor:pointer;display:none;animation:shNudge 1.6s ease-in-out 2}
+.sharr.l{left:6px}.sharr.r{right:6px}.shcatw.mL .sharr.l,.shcatw.mR .sharr.r{display:block}
+@keyframes shNudge{50%{transform:translateX(3px)}}.sharr.l{animation-name:shNudgeL}@keyframes shNudgeL{50%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.sharr{animation:none}}
 .shgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
 @media(min-width:520px){.shgrid{grid-template-columns:1fr 1fr 1fr}}
 .shcard{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--edge);border-radius:14px;background:var(--bg2);padding:8px 10px 10px;color:var(--ink);cursor:pointer;font:inherit}
@@ -632,7 +645,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">72351712bb</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">2cc13bfb1d</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1209,6 +1222,7 @@ const SHOP=[
   ['z-sil','kape','kapa','z','Šilterica',1500,{k:'cap',c:'#f1efe6',logo:'#d9607e'}],
   ['z-beretka','kape','kapa','z','Beretka',3000,{k:'beret',c:'#8e1f36'}],
   ['z-francuska','kape','kapa','z','Francuska kapa',3000,{k:'beret',c:'#1d1d22'}],
+  ['z-francuska-bez','kape','kapa','z','Bež francuska kapa',3000,{k:'beret',c:'#d6c19c'}],
   ['z-slamnati','kape','kapa','z','Slamnati šešir',4500,{k:'straw'}],
   ['z-elegant','kape','kapa','z','Elegantni šešir',15000,{k:'wide',c:'#1b1b20',band:'#b3202a'}],
   ['z-okrugle','naocale','naoc','z','Okrugle naočale',1000,{k:'round'}],
@@ -1226,16 +1240,23 @@ const SHOP=[
   ['z-cvijet','majice','gore','z','Majica s cvijetom',2000,{k:'tee',c:'#f2d35b',pr:'cvijet'}],
   ['z-pruge','majice','gore','z','Mornarska majica',2500,{k:'tee',c:'#f4f1ea',pat:'pruge'}],
   ['z-kviz','majice','gore','z','Majica KVIZ',20000,{k:'tee',c:'#141418',pr:'kviz'}],
+  ['z-dolcevita','majice','gore','z','Smeđa dolčevita',13000,{k:'turtle',c:'#6b4430'}],
   ['z-traper','jakne','jakna','z','Traper jakna',6000,{k:'denim'}],
   ['z-perjana','jakne','jakna','z','Zimska jakna',12000,{k:'puffer',c:'#e9e4f2'}],
   ['z-kozna','jakne','jakna','z','Kožna jakna',22000,{k:'leather'}],
   ['z-kaput','jakne','jakna','z','Dugi kaput',28000,{k:'coat',c:'#b08354'}],
+  ['z-kozna-smeda','jakne','jakna','z','Smeđa kožna jakna',20000,{k:'leatho',c:'#6e4128'}],
+  ['z-kozna-crna','jakne','jakna','z','Crna kožna jakna, otkopčana',20000,{k:'leatho',c:'#222226'}],
+  ['z-tvid','jakne','jakna','z','Tvid jaknica',18000,{k:'tweedo',c:'#d9879c'}],
+  ['z-plis-kaput','jakne','jakna','z','Dugi plišani kaput',26000,{k:'teddyl',c:'#ece0cc'}],
+  ['z-sivi-kaput','jakne','jakna','z','Dugi sivi kaput',30000,{k:'woolo',c:'#6b6f78'}],
   ['z-trap','hlace','dolje','z','Nove traperice',2500,{k:'trap'}],
   ['z-tren','hlace','dolje','z','Trenirka',3000,{k:'tren',c:'#3a3f6b'}],
   ['z-tajice','hlace','dolje','z','Tajice',2000,{k:'tajice',c:'#1b1b20'}],
   ['z-siroke','hlace','dolje','z','Široke hlače',4500,{k:'siroke',c:'#e9e1d0'}],
   ['z-sukn-trap','suknje','dolje','z','Traper suknja',3000,{k:'skirt',c:'#4b6fa5',den:1}],
   ['z-sukn-pli','suknje','dolje','z','Plisirana suknja',5000,{k:'pleat',c:'#d9607e'}],
+  ['z-sukn-kar','suknje','dolje','z','Karirana suknja',18000,{k:'plaid',c:'#cdb48e',g:'#7a5434',y:'#f3ead6'}],
   ['z-hal-ljet','suknje','gore','z','Ljetna haljina',8000,{k:'dress',c:'#f2d35b',top:'tee',len:930,flow:1}],
   ['z-hal-crna','suknje','gore','z','Mala crna haljina',25000,{k:'dress',c:'#18181c',top:'tank',len:900}],
   ['z-hal-cr','suknje','gore','z','Crvena večernja haljina',45000,{k:'dress',c:'#b3202a',top:'tank',len:1170}],
@@ -1291,8 +1312,15 @@ const SHOP_DEV=[
 ];
 SHOP.push(...SHOP_DEV);
 /* shop categories in order (Kravate only for men, Suknje i haljine only for women) */
-const SHOP_CATS=[['kompleti','Kompleti'],['kape','Kape'],['naocale','Naočale'],['salovi','Šalovi'],['majice','Majice'],['jakne','Jakne'],['hlace','Hlače'],
-  ['suknje','Suknje i haljine'],['odijela','Odijela'],['obuca','Obuća'],['satovi','Satovi'],['nakit','Nakit'],['kravate','Kravate'],['torbe','Torbe'],['pozadine','Pozadine']];
+const SHOP_CATS=[['kompleti','Kompleti'],['majice','Majice'],['jakne','Jakne i kaputi'],['hlace','Hlače'],['suknje','Suknje i haljine'],['odijela','Odijela'],['obuca','Obuća'],
+  ['kape','Kape i šeširi'],['naocale','Naočale'],['salovi','Šalovi'],['kravate','Kravate'],['nakit','Nakit'],['satovi','Satovi'],['torbe','Torbe'],['pozadine','Pozadine']];
+/* the shop and wardrobe show two levels: these big groups (with a line icon), then the categories inside the chosen one */
+const SHOP_GROUPS=[['odjeca','Odjeća',['kompleti','majice','jakne','hlace','suknje','odijela']],['obuca','Obuća',['obuca']],
+  ['dodaci','Dodaci',['kape','naocale','salovi','kravate','nakit','satovi','torbe']],['pozadine','Pozadine',['pozadine']]];
+const SHOP_ICONS={odjeca:'<path d="M8 3 4 5.5 2.5 10l3 1.2V21h13v-9.8l3-1.2L20 5.5 16 3c-.6 1.6-2.2 2.6-4 2.6S8.6 4.6 8 3Z"/>',
+  obuca:'<path d="M3 8.5c0-1 .8-1.6 1.7-1.3l3 1c.9.3 1.8-.2 2.1-1l.4-1.1c.8 1.7 2.3 3 4.2 3.5l4.3 1.3A3 3 0 0 1 21 13.7V16H3Z M3 16v2.5h18V16"/>',
+  dodaci:'<path d="M7 10.5 8.4 4.2C8.6 3.5 9.2 3 10 3h4c.8 0 1.4.5 1.6 1.2l1.4 6.3 M3 13c0-1.4 4-2.5 9-2.5s9 1.1 9 2.5-4 2.5-9 2.5-9-1.1-9-2.5Z M7.2 9.2h9.6"/><circle cx="8" cy="19.5" r="1.8"/><circle cx="16" cy="19.5" r="1.8"/><path d="M9.8 19.5h4.4"/>',
+  pozadine:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.6"/>'};
 /* the free clothes everyone has (the old editor choices), shown in the wardrobe */
 const SHOP_FREE={gore:['majica','potkosulja','trenirka','dukserica'],dolje:['traperice','trenirka','kratke','radne'],obuca:['tenisice','japanke','cizme','cipele']};
 /* slots that can be left empty (taking the thing off) */
@@ -1608,6 +1636,68 @@ ${[520,660,740].map(y=>`<circle cx="236" cy="${y}" r="5" fill="${d}"/><circle cx
 <path d="M226,350 C240,344 272,344 286,350 L290,388 C272,382 240,382 222,388 Z" fill="${C(c,-.1)}"/><path d="M256,350 L256,724" stroke="#555" stroke-width="3"/><rect x="251" y="396" width="10" height="20" rx="2" fill="#bbb"/>
 <path d="M${z?196:184},470 C${z?204:192},520 ${z?204:192},560 ${z?198:186},620" fill="none" stroke="${l}" stroke-width="10" stroke-linecap="round" opacity=".5"/>`};
 
+  /* ===== open jackets (women): the top or dress shows between the two front panels ===== */
+  const OJ={
+    pan:L=>L>800?`M184,392 C206,378 222,372 230,368 C226,420 220,470 216,506 L206,${L} L146,${L} C152,${L-140} 164,740 172,700 C180,660 186,630 186,600 C186,580 174,540 178,484 C174,460 170,420 184,392 Z`
+                :`M184,392 C206,378 222,372 230,368 C226,420 220,470 216,506 L214,${L} L166,${L} C172,680 184,640 186,600 C186,580 174,540 178,484 C174,460 170,420 184,392 Z`,
+    slv:'M186,390 C152,398 132,424 128,472 C124,560 128,640 134,710 L180,710 C182,640 186,570 188,500 Z',
+    cuff:'M134,688 L180,688 L180,710 L134,710 Z',
+    lap:(big)=>big?'M230,368 C220,374 208,384 196,392 L204,404 L184,418 C194,452 206,482 216,506 Z':'M230,368 C222,374 212,382 202,390 L208,400 L194,412 C200,446 208,478 216,506 Z',
+    hi:L=>`<path d="M198,470 C202,520 202,${L>800?640:580} 198,${L>800?760:640}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".16"/>`
+  };
+  const fuzz=(c,w)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="0 ${w-1}" stroke-linecap="round"`;
+  /* short brown leather jacket, open, small lapels, shiny highlights, topstitched edges, chest flap pockets */
+  X.leatho=(p,z,P)=>{const c=p.c,d=C(c,-.38),l=C(c,.3),L=p.len||722,pan=OJ.pan(L),lap=OJ.lap(0);
+    const st=s=>both(s,`fill="none" stroke="${d}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".9"`),shine=s=>both(s,`fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".2"`);
+    return both(OJ.slv,`fill="${c}"`)+`<path d="${mir(OJ.slv)}" fill="${d}" opacity=".3"/>`+both(OJ.slv,`fill="none" stroke="${d}" stroke-width="2"`)+both(OJ.cuff,`fill="${d}" opacity=".35"`)+st('M136,694 L178,694')
+      +shine('M150,430 C142,520 142,600 146,680')+shine('M168,500 C166,560 166,620 168,670')
+      +both(pan,`fill="${c}"`)+`<path d="${mir(pan)}" fill="${d}" opacity=".3"/>`+both(pan,`fill="none" stroke="${d}" stroke-width="2"`)+st(`M209,506 L207,${L-8} L172,${L-8}`)
+      +both(lap,`fill="${C(c,-.14)}" stroke="${d}" stroke-width="1.6"`)+st('M224,384 L212,494')+both('M220,392 L210,470',`fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".25"`)
+      +both('M186,446 L214,446 L214,470 L200,478 L186,470 Z',`fill="${C(c,-.1)}" stroke="${d}" stroke-width="1.6"`)+both('M200,469 L200,471',`stroke="#c9c9cf" stroke-width="5" stroke-linecap="round"`)
+      +both(`M188,${L-70} L206,${L-90}`,`stroke="${d}" stroke-width="3" stroke-linecap="round"`)
+      +`<path d="M196,500 C200,540 200,590 196,640" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".2"/>`};
+  /* short pink tweed jacket, open edge to edge, no collar, cream braid trim and gold buttons */
+  X.tweedo=(p,z,P)=>{const c=p.c,d=C(c,-.3),l=C(c,.45),t=p.t||'#f4ecdc',g='#d6b04a',L=668;
+    const pan=`M184,392 C206,378 222,372 232,370 C232,388 226,400 222,412 L220,${L} L176,${L} C180,630 186,606 186,584 C186,560 176,530 178,484 C174,460 170,420 184,392 Z`;
+    const pat=`<defs><pattern id="${P}tw" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="${c}"/><circle cx="2" cy="2" r="1.5" fill="${l}"/><circle cx="6.5" cy="5.5" r="1.3" fill="${d}"/><circle cx="7" cy="1" r=".9" fill="#fff" opacity=".7"/><path d="M0,9 L9,0" stroke="#fff" stroke-width=".7" opacity=".25"/></pattern></defs>`;
+    const T=`url(#${P}tw)`,trim=s=>both(s,`fill="none" stroke="${t}" stroke-width="7" stroke-linejoin="round"`)+both(s,`fill="none" stroke="#2a2a30" stroke-width="1.4" stroke-dasharray="3 3"`);
+    const btn=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${g}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#9a7a26" stroke-width="1.5"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r/3}" fill="#fff3c4"/>`;
+    return pat+both(OJ.slv,`fill="${T}"`)+both(OJ.slv,`fill="none" stroke="${d}" stroke-width="2"`)+trim('M134,690 L180,690')
+      +both(pan,`fill="${T}"`)+`<path d="${mir(pan)}" fill="${d}" opacity=".22"/>`+both(pan,`fill="none" stroke="${d}" stroke-width="2"`)
+      +both('M186,576 L214,576 L214,624 L186,624 Z',`fill="none" stroke="${d}" stroke-width="1.5"`)+trim('M186,576 L214,576')+both('M190,450 L214,450 L214,474 L190,474 Z',`fill="none" stroke="${d}" stroke-width="1.5"`)+trim('M190,450 L214,450')
+      +trim(`M232,370 C232,388 226,400 222,412 L220,${L} L176,${L}`)+[450,510,570,630].map(y=>btn(210,y,5)+btn(302,y,5)).join('')+OJ.hi(L)};
+  /* long cream teddy coat, open, big lapels, patch pockets, fuzzy edges */
+  X.teddyl=(p,z,P)=>{const c=p.c,d=C(c,-.2),dd=C(c,-.38),l=C(c,.3),L=p.len||960,pan=OJ.pan(L),lap=OJ.lap(1);
+    const pk=`M178,700 L212,700 L210,770 C210,776 206,778 202,778 L180,778 C176,778 172,776 172,770 Z`;
+    const pat=`<defs><pattern id="${P}td" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="${c}"/><path d="M3,7 a3,3 0 1,1 5,2.4 M10,1 a3,3 0 1,1 5,2.4 M11,13 a2.6,2.6 0 1,1 4,2" fill="none" stroke="${d}" stroke-width="1.5" opacity=".75"/><circle cx="12" cy="8" r="1.4" fill="${l}"/><circle cx="4" cy="1" r="1.2" fill="${l}"/></pattern></defs>`;
+    const T=`url(#${P}td)`,sh=s=>both(s,fuzz(dd,11))+both(s,`fill="${T}"`)+both(s,fuzz(c,8));
+    return pat+sh(OJ.slv)+both('M134,692 L180,692',`stroke="${dd}" stroke-width="2" opacity=".5"`)+sh(pan)+`<path d="${mir(pan)}" fill="${dd}" opacity=".22"/>`
+      +sh(lap)+both(lap,`fill="${dd}" opacity=".12"`)+sh(pk)+both('M176,708 L210,708',`stroke="${dd}" stroke-width="2" opacity=".5"`)
+      +[540,620].map(y=>`<circle cx="208" cy="${y}" r="7" fill="#6b4a2e" stroke="#3e2a18" stroke-width="2"/><circle cx="206" cy="${y-2}" r="2" fill="#a07a55"/>`).join('')+OJ.hi(L)};
+  /* long grey wool coat, open, big notched lapels, flap pockets, buttons left undone */
+  X.woolo=(p,z,P)=>{const c=p.c,d=C(c,-.32),l=C(c,.22),L=p.len||1000,pan=OJ.pan(L),lap=OJ.lap(1);
+    const pat=`<defs><pattern id="${P}wl" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${c}"/><path d="M0,2 L8,2 M0,6 L8,6" stroke="${d}" stroke-width=".9" opacity=".35"/></pattern></defs>`;
+    const T=`url(#${P}wl)`;
+    return pat+both(OJ.slv,`fill="${T}"`)+both(OJ.slv,`fill="none" stroke="${d}" stroke-width="2"`)+both('M134,676 L180,676',`stroke="${d}" stroke-width="2"`)
+      +both(pan,`fill="${T}"`)+`<path d="${mir(pan)}" fill="${d}" opacity=".25"/>`+both(pan,`fill="none" stroke="${d}" stroke-width="2"`)
+      +both(lap,`fill="${C(c,-.08)}" stroke="${d}" stroke-width="1.8"`)+both('M200,452 L216,500',`stroke="${l}" stroke-width="2" opacity=".5"`)
+      +both('M166,690 L208,686 L208,708 L168,712 Z',`fill="${C(c,-.06)}" stroke="${d}" stroke-width="1.6"`)
+      +[560,660].map(y=>`<circle cx="304" cy="${y}" r="7" fill="#22242a"/><circle cx="302" cy="${y-2}" r="2" fill="#555a63"/><path d="M204,${y} L214,${y}" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`).join('')+OJ.hi(L)};
+  /* plaid (tartan) pleated skirt */
+  X.plaid=(p,z,P)=>{const c=p.c,d=C(c,-.35),g=p.g||'#1f4a36',y=p.y||'#e7c24a',S='M174,700 L338,700 C350,770 360,830 366,880 L146,880 C152,830 162,770 174,700 Z';let pl='';
+    for(let i=1;i<8;i++){const xt=174+i*20.5,xb=146+i*27.5;pl+=`M${xt.toFixed(1)},720 L${xb.toFixed(1)},878 `}
+    const pat=`<defs><pattern id="${P}pl" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="${c}"/><rect x="8" width="14" height="44" fill="${g}" opacity=".7"/><rect y="8" width="44" height="14" fill="${g}" opacity=".7"/><path d="M34,0 L34,44 M0,34 L44,34" stroke="${y}" stroke-width="2"/><path d="M15,0 L15,44 M0,15 L44,15" stroke="#000" stroke-width="1.2" opacity=".35"/><path d="M40,0 L40,44 M0,40 L44,40" stroke="#fff" stroke-width="1" opacity=".5"/></pattern></defs>`;
+    return `${pat}${X.legs(z)}<path d="${S}" fill="url(#${P}pl)"/><path d="${pl}" stroke="${d}" stroke-width="2.4" opacity=".55"/><path d="M338,700 C350,770 360,830 366,880 L326,880 C322,820 316,760 308,700 Z" fill="${d}" opacity=".35"/>
+<path d="${S}" fill="none" stroke="${d}" stroke-width="2"/><path d="M174,700 L338,700 L338,720 L174,720 Z" fill="${d}"/><rect x="292" y="702" width="14" height="16" rx="2" fill="none" stroke="#d8d2c4" stroke-width="2.4"/>`};
+  /* turtleneck (dolce vita): long sleeves, rolled high collar around the neck, fine knit ribs */
+  X.turtle=(p,z,P)=>{const c=p.c,d=C(c,-.28),l=C(c,.18),B=G.body(z),S=G.slv(z);
+    const pat=`<defs><pattern id="${P}rb" width="7" height="20" patternUnits="userSpaceOnUse"><rect width="7" height="20" fill="${c}"/><path d="M3.5,0 L3.5,20" stroke="${d}" stroke-width="1.2" opacity=".35"/></pattern></defs>`,T=`url(#${P}rb)`;
+    const col='M228,338 C240,332 272,332 284,338 L292,390 C274,400 238,400 220,390 Z';
+    let rib='';for(let x=232;x<=280;x+=6)rib+=`M${x},${x<256?338-(x-232)/8:335+(x-256)/8} L${x<256?x-4+(x-232)/6:x+(x-256)/6},392 `;
+    return pat+both(S,`fill="${T}"`)+both(S,`fill="none" stroke="${d}" stroke-width="2"`)+both(G.cuff(z),`fill="${C(c,-.08)}" stroke="${d}" stroke-width="2"`)
+      +`<path d="${B}" fill="${T}"/>${G.shade(z,d)}<path d="${B}" fill="none" stroke="${d}" stroke-width="2"/><path d="M176,690 L336,690" stroke="${d}" stroke-width="2" opacity=".6"/>
+<path d="${col}" fill="${c}"/><path d="${rib}" stroke="${d}" stroke-width="1.4" opacity=".45"/><path d="M226,360 C240,368 272,368 286,360" fill="none" stroke="${d}" stroke-width="3"/><path d="M228,338 C240,346 272,346 284,338" fill="none" stroke="${d}" stroke-width="2" opacity=".6"/>
+<path d="${col}" fill="none" stroke="${d}" stroke-width="2"/><path d="M236,344 C236,358 236,372 234,386" fill="none" stroke="${l}" stroke-width="4" stroke-linecap="round" opacity=".5"/>`};
   /* ===== ties (over the shirt, under a jacket) ===== */
   X.tie=(p,z,P)=>{const c=p.c,d=C(c,-.35),fill=p.dots||p.stripes?`url(#${P}pt2)`:c;
     const pat=p.dots?`<pattern id="${P}pt2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${c}"/><circle cx="6" cy="6" r="2" fill="#f1efe6"/></pattern>`
@@ -3987,8 +4077,20 @@ function shopDraw(){
   const fr=el('div','shfr');fr.append(avHead(on));fr.append(el('span','','Ovako te vide prijatelji i drugi igrači'));info.append(fr);
   tr.append(fig,info);
   /* categories */
-  const cats=el('div','shcats');
-  shCats(SHV.mode,s).forEach(([c,n])=>{const b=mkBtn(n,'shcat');b.setAttribute('aria-pressed',c===SHV.cat);b.onclick=()=>{SHV.cat=c;SHV.tr=null;SHV.conf=false;SHV.msg='';shopDraw()};cats.appendChild(b)});
+  /* two levels: big groups (Odjeća, Obuća, Dodaci, Pozadine), then the categories inside the chosen group */
+  const avail=shCats(SHV.mode,s),pick=c=>{SHV.cat=c;SHV.tr=null;SHV.conf=false;SHV.msg='';shopDraw()};
+  const grs=SHOP_GROUPS.map(g=>[g,avail.filter(([c])=>g[2].includes(c))]).filter(([,cs])=>cs.length);
+  const cur=grs.find(([,cs])=>cs.some(([c])=>c===SHV.cat))||grs[0];
+  const gbox=el('div','shgrps');
+  grs.forEach(([g,cs])=>{const b=mkBtn('','shgrp');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SHOP_ICONS[g[0]]}</svg><span>${g[1]}</span>`;b.setAttribute('aria-pressed',!!cur&&g===cur[0]);b.onclick=()=>{if(g!==cur[0])pick(cs[0][0])};gbox.appendChild(b)});
+  /* the categories row scrolls sideways when it does not fit: a fade and an arrow show on the side where more is hidden */
+  const cw=el('div','shcatw'),cats=el('div','shcats'),al=mkBtn('‹','sharr l'),ar=mkBtn('›','sharr r');
+  al.setAttribute('aria-label','Pomakni lijevo');ar.setAttribute('aria-label','Pomakni desno');
+  al.onclick=()=>cats.scrollBy({left:-cats.clientWidth*.6,behavior:'smooth'});ar.onclick=()=>cats.scrollBy({left:cats.clientWidth*.6,behavior:'smooth'});
+  const edge=()=>{cw.classList.toggle('mL',cats.scrollLeft>4);cw.classList.toggle('mR',cats.scrollLeft+cats.clientWidth<cats.scrollWidth-4)};
+  cats.addEventListener('scroll',edge,{passive:true});
+  if(cur&&cur[1].length>1)cur[1].forEach(([c,n])=>{const b=mkBtn(n,'shcat');b.setAttribute('aria-pressed',c===SHV.cat);b.onclick=()=>pick(c);cats.appendChild(b)});
+  if(cats.children.length)cw.append(cats,al,ar);
   /* things */
   const grid=el('div','shgrid');
   shRows(SHV.mode,SHV.cat,s).forEach(x=>{
@@ -4002,8 +4104,9 @@ function shopDraw(){
     c.onclick=()=>{SHV.conf=false;SHV.msg='';if(ward){SHV.tr=x[0];shopWear(x,!worn)}else{SHV.tr=SHV.tr===x[0]?null:x[0];shopDraw()}};
     grid.appendChild(c);
   });
-  box.append(top,tr,cats,grid);
+  box.append(top,tr,gbox,cw,grid);
   const sel=cats.querySelector('[aria-pressed=true]');if(sel)cats.scrollLeft=Math.max(0,sel.offsetLeft-cats.clientWidth/2+sel.offsetWidth/2);
+  edge();
 }
 /* put a thing on (or take it off: only the extras, the top, trousers and shoes are always worn); saved at once */
 function shopWear(r,put){
