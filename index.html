@@ -630,7 +630,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">9bf74b1578</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">601c628b99</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2058,20 +2058,28 @@ const typo=(a,b)=>{if(a===b)return 0;if(!a||!b||a[0]!==b[0])return Infinity;cons
 const digits=s=>s.replace(/[^0-9]/g,'');
 const UNIT=/^(c|km|m|cm|mm|kg|g|l|h|min|s)?$/;
 const NUMW={nula:0,jedan:1,jedna:1,jedno:1,dva:2,dvije:2,tri:3,cetiri:4,pet:5,sest:6,sedam:7,osam:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,petnaest:15,sesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20};
-const numw=n=>n.split(' ').map(t=>t in NUMW?NUMW[t]:t).join(' ');
+/* ordinals too: „deveta” (simfonija) = 9., „prvi” = 1. */
+const ORDN={prv:1,drug:2,trec:3,cetvrt:4,pet:5,sest:6,sedm:7,osm:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,petnaest:15,sesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20};
+const numw=n=>n.split(' ').map(t=>t in NUMW?NUMW[t]:ORDN[stem(t)]??t).join(' ');
 const PERSON=/(^|\s)(tko|čiji|čija|čije)\s/i,PERSON2=/(^|\s)(koga|kome|kim|čijem|čijim)\s/i;
 /* everyday names of countries whose answer is the long official one („Kina” for „Narodna Republika Kina”) */
 const ALIAS={'narodna republika kina':['kina'],'republika kina':['tajvan'],'sjedinjene americke drzave':['sad','amerika','sjedinjene drzave'],
   'demokratska republika kongo':['dr kongo','kongo kinshasa'],'republika kongo':['kongo brazzaville'],'juznoafricka republika':['jar','juzna afrika'],
   'ujedinjeni arapski emirati':['uae','emirati','arapski emirati'],'ujedinjeno kraljevstvo':['velika britanija','britanija','uk'],
   'ujedinjenog kraljevstva':['velike britanije','britanije'],'munchen':['minhen'],'bruxelles':['brisel','bruksel'],'dominikanska republika':['dominikana']};
+/* letters that only foreign spellings have (Brasília, São Paulo, Zürich) */
+const FDIA=/[áàâãäåçèéêëíìîïñóòôõöúùûüýœæ]/i;
 function forms(ans){
   const a=String(ans).replace(/[„”"]/g,''),parts=[a,a.replace(/\([^)]*\)/g,' ')];
+  if(/\p{Lu}{2,}-\p{Ll}/u.test(a))parts.push(a.replace(/(\p{Lu}{2,})-\p{Ll}{1,3}\b/gu,'$1'));   /* „Kanade i SAD-a” → „Kanade i SAD” */
   (a.match(/\(([^)]+)\)/g)||[]).forEach(x=>parts.push(x.slice(1,-1)));
   if(/^[^:]{4,}:\s/.test(a))parts.push(a.split(':')[0]);
   if(GENA.test(norm(a)))parts.push(norm(a).replace(GENA,''));  /* „Mount Everest” → „Everest”, „The Beatles” → „Beatles” */  /* „Gospodar prstenova: Prstenova družina” → „Gospodar prstenova” */
-  const v=new Set();
-  for(const p of parts){const n=norm(p).replace(PREP,'');if(n){v.add(n);v.add(n.replace(/ (zupanija|jezik)$/,''));(ALIAS[n]||[]).forEach(x=>v.add(x))}}
+  const v=new Set(),fd=FDIA.test(a),W=a.trim().split(/\s+/),fr=W.length>=2&&W.length<=4&&NAMESHAPE.test(a.trim());
+  for(const p of parts){const n=norm(p).replace(PREP,'');if(n){v.add(n);v.add(n.replace(/ (zupanija|jezik)$/,''));(ALIAS[n]||[]).forEach(x=>v.add(x));
+    if(/^\S{4,}sko$/.test(n))v.add(n.slice(0,-3));   /* „Bajkalsko” (jezero) is „Bajkal” */
+    if(fd)v.add(n.replace(/([aeiou])s(?=[aeiou])/g,'$1z'));   /* „Brasília” is said „Brazilija” */
+    if(fr){const f=n.replace(/oi[sx]$/,'oa').replace(/eaux?$/,'o').replace(/([aiou])[stxz]$/,'$1');if(f!==n)v.add(f)}}}   /* French names: „Dumas” = Duma, „Galois” = Galoa */
   return [...v].filter(Boolean);
 }
 /* "w a mozart", "wa mozart", "wolfgang mozart" and "mozart" all match "wolfgang amadeus mozart" */
@@ -2111,17 +2119,20 @@ const NAMEFIX={michael:'majkl',george:'dzordz',james:'dzejms',charles:'carls',ri
   william:'viljam',thomas:'tomas',paul:'pol',mary:'meri',jane:'dzejn',kate:'kejt',david:'dejvid',jean:'zan',jacques:'zak',pierre:'pjer'};
 /* only in words spelled the English way: Python → pajton, Kyoto → kjoto, Joyce → jojs, Hawking → hoking, Disney → disni, Facebook → fejsbuk */
 const FOREIGN=/[wyqx]|th|sh|ch|oo|ee|ea|ei|ou|ck|ay|ey|aw|au/;
-const en=w=>w.replace(/^geor/,'dzor').replace(/rge/g,'rdze').replace(/ace(?=[^aeiou])/g,'ejs').replace(/^y(?=[aeiou])/,'j').replace(/([^aeiou])y(?=[aeiou])/g,'$1j').replace(/([^aeiou])y(?=[^aeiou])/g,'$1aj')
+const en=w=>w.replace(/ew(?=[aeiou])/g,'u').replace(/^geor/,'dzor').replace(/rge/g,'rdze').replace(/ace(?=[^aeiou])/g,'ejs').replace(/^y(?=[aeiou])/,'j').replace(/([^aeiou])y(?=[aeiou])/g,'$1j').replace(/([^aeiou])y(?=[^aeiou])/g,'$1aj')
   .replace(/c(?=[eiy])/g,'s').replace(/(ey|ie)$/,'i').replace(/ew$/,'ju').replace(/ow(?=n|er)/g,'au').replace(/owl/g,'oul').replace(/ay/g,'ej').replace(/aw|au/g,'o').replace(/ei/g,'e')
   .replace(/a(?=[^aeiouy]es?$)/,'ej').replace(/i(?=[^aeiou]e$)/,'aj');
 const ph=n=>n.split(' ').map(w=>NAMEFIX[w]||(FOREIGN.test(w)?en(w):w)).join(' ')
   .replace(/\bwr/g,'r').replace(/igh/g,'i').replace(/ew\b/g,'u').replace(/ch(?=[rl])/g,'k').replace(/c(?=[aoulrkt])/g,'k')
   .replace(/sch|sh/g,'s').replace(/tch|ch/g,'c').replace(/dz/g,'j').replace(/ph/g,'f').replace(/th/g,'t').replace(/gh/g,'g')
-  .replace(/ck/g,'k').replace(/c\b/g,'k').replace(/qu/g,'kv').replace(/q/g,'k').replace(/w/g,'v').replace(/x/g,'ks').replace(/y/g,'i')
+  .replace(/ck/g,'k').replace(/\Bc\b/g,'k').replace(/qu/g,'kv').replace(/q/g,'k').replace(/w/g,'v').replace(/x/g,'ks').replace(/y/g,'i')
   .replace(/ee|ea|ie/g,'i').replace(/oo|ou/g,'u').replace(/\Bh/g,'').replace(/([^aeiou ])e(s?)\b/g,'$1$2')
+  .replace(/ij(?=[aeiou]|\b)/g,'i')   /* the j of „-ija”, „-ij” is hardly heard: Sijam = Siam, Brazilija = Brasilia, Galij = Gali */
   .replace(/([a-z])\1+/g,'$1');
 /* looser still, only for people's names: every vowel sound counts the same (Vajld = Wilde, Bejl = Bale) */
 const loose=n=>ph(n).replace(/([aeiou])j/g,'$1').replace(/[aeiou]+/g,'a');
+/* names: ei/ey/ai said „aj” or „ej” (van Eyck = van Ajk, Meyer = Majer, Keynes = Kejns) */
+const dip=n=>ph(n).replace(/[ae][ij]/g,'aj');
 /* answers that are people's names: „Tko…” questions, and „Koji pisac / skladatelj…” with a name of 2+ words */
 const PROLE=new RegExp('(^|\\s)(koji|koja|kojeg|kojega|kojem|kojemu|kojim|kojoj|koje|koju)\\s+(\\S+\\s+){0,4}('+['pisa?c','književni[kc]','skladatelj','slikar','kipar','redatelj','znanstveni[kc]','izumitelj','fizičar','kemičar','matematičar','filozof','pjesni[kc]','gluma?c','glumic','pjevač','predsjedni[kc]','kralj','kraljic','car','caric','astronaut','istraživač','moreplova?c','sportaš','tenisač','nogometaš','arhitekt','vladar','pap','premijer','boksač','plivač','atletičar','biciklist','košarkaš','vozač','glazbeni[kc]','umjetni[kc]','gitarist','bubnjar','reper','kantautor','frontmen','poduzetni[kc]','osnivač','general','vojskovođ','diktator','političar','državni[kc]','novina[rk]','astronom','biolog','liječni[kc]','inženjer','autor','dizajner','kuhar','manekenk'].join('|')+')(a|e|i|o|u|om|em|ima|ama|ice|ici|icu|icom|ka|ke|ki|ku|kom)?(?![a-zčćšžđ])','i');
 const NAMESHAPE=/^\p{Lu}\S*(\s+\p{Lu}\S*){0,3}$/u;
@@ -2167,10 +2178,66 @@ const letters=n=>{const W=n.replace(/\bdabl ju\b/g,'dablju').split(' '),out=[];
 const GEN=/^(grad[au]?|drzav[aieu]|rijek[aeu]|rijeci|otok[au]?|planin[aieu]|jezer[aou]|vrh[au]?|planet[au]?|mount|mt|mont|lake|the|grup[aeu]|grupi|bend[au]?|sastav[au]?|film[au]?|knjig[aeu]|knjizi|tvrtk[aeiu]|kompanij[aeiu]|igr[aeiu]|serij[aeiu]|pjesm[aeiu]|album[au]?) (?=\S)/;
 const GENA=/^(mount|mt|mont|lake|the|rijeka|otok|planina|jezero|planet) (?=\S)/;
 const sq=x=>x.replace(/ /g,'');
+/* a general word said after the answer: „Bajkalsko jezero”, „Kaspijsko more” */
+const TGEN=/ (jezer[aoue]?|mor[aeu]|rijek[aeu]|ocean[au]?|otok[au]?|planin[aeu]|pustinj[aeu])$/;
+/* „SAD i Kanada” for „Kanada i SAD”: the parts of an „X i Y” answer in any order */
+function swapI(n,q){const B=n.split(' i ');if(B.length<2||B.length>3||!forms(q[1]).some(f=>f.split(' i ').length===B.length))return [];
+  const out=[],perm=(a,r)=>{if(!a.length){out.push(r.join(' i '));return}a.forEach((x,i)=>perm(a.filter((_,j)=>j!==i),[...r,x]))};perm(B,[]);return out.filter(x=>x!==n)}
+/* only the key word(s) of a longer answer, the rest left out: „Barbarossa” = „Operacija Barbarossa”, „bijeli” = „Potpuno bijeli”,
+   „čičke” = „Plodove čička”, „izložbu” = „Svjetsku izložbu”, „deveta (simfonija)” = „Beethovenova 9. simfonija”; and a verb without
+   its prefix in a phrase („Digni me” = „Podigni me”). Not for people or lists („Kanada i SAD”). The kept part ends the answer
+   (or is its number), and a word may be left out only if it does not tell things apart:
+   – it is also in a wrong option („Operacija” Overlord, „Potpuno” crni),
+   – it only says how much or how wide (svjetski, međunarodni, potpuno, cijeli),
+   – it is a general word for a kind of thing at the start („Plodove” čička, „Bitka kod” Midwaya, „Vrh” Pobjede),
+   – next to the number: a kind or unit, or whose it is („Beethovenova”, „simfonija”, „minuta”).
+   Never a name-like adjective („Američki” nogomet, „Snježna” kraljica, „Demokratska” Republika Kongo) or a number
+   („Voyager” 1). A kept word must not be in a wrong option or in the question, at least one must be more than a kind
+   of thing (toranj, more, kanal), and what is kept must not be another answer of the base unless it is the same words. */
+const KGEN=new Set(['grad','rijeka','otok','planina','gora','jezero','more','ocean','zaljev','kanal','tjesnac','pustinja','vrh','zid','toranj','kula','most','palaca','dvorac','crkva','katedrala','hram','trg','ulica','kuca','park','carstvo','kraljevstvo','republika','drzava','rat','bitka','revolucija','simfonija','opera','koncert','komet','zvijezda','planet','galaksija','otocje','poluotok','jezik','narod','dinastija','stranka','savez','ugovor','zakon','nagrada','igre','igra','prvenstvo','kup','liga','film','knjiga','roman','pjesma','album','serija','bend','sastav','grupa','tvrtka','kompanija','operacija','projekt','misija','program','plod','sjemenka','uzorak','kip','slika','spomenik','muzej','sveuciliste','skola','luka','kontinent','pokrajina','regija','zupanija','dan','godina','stoljece','tim','klub','momcad','vrsta','pasmina','boja','metal','element','plin','kost','organ','misic','zrakoplov','brod','automobil','sustav','teorija','metoda','proces','stil','pokret','razdoblje','doba','era','festival','turnir','olimpijada','medalja','titula','mjesto','strana','dio','oblik','broj','mount','mont','monte','mt','lake'].map(w=>stem(w)));
+const KUNIT=new Set(['sekunda','minuta','sat','dan','tjedan','mjesec','godina','stoljece','metar','kilometar','kilogram','gram','posto','stupanj','put','komad','simfonija','sonata','koncert','sezona','dio','poglavlje','epizoda','izdanje','verzija','generacija'].map(w=>stem(w)));
+const KQUAL=/^(sjever|juz|istoc|zapad|sredi|srednj|gornj|donj|nov|star|velik|vec|mal|manj|mlad|prv|drug|trec|cetvrt|crn|bijel|crven|zut|zelen|plav|siv|smed|ljubic|naranc|lijev|desn|unutar|vanjsk|nize|vise|naj|ne|ni|bez|nitko|nista|nikad|uvijek|jedin|prije|poslije|nakon|pola|polu|lazn|umjet)/;   /* words that tell things apart: never left out („Novi” Amsterdam) */
+const KWEAK=/^(svjetsk|medunarodn|globaln|potpun|sasvim|posve|cijel|skroz|totaln|apsolutn|vrlo|jako)/;
+const KFUN=/^(s|sa|iz|na|u|o|za|od|do|kod|bez|po|pod|nad|pred|uz|se|si|i|a|the|of|de|da|do|del|du|la|le|el|al|au|von|van|der)$/;
+const KPOSS=w=>/^\S{3,}(ov|ev|in)(a|o|u|om|oj|og|im|ih)?$/.test(w);   /* „Beethovenova”, „Eiffelov” (not the plural „plodove”) */
+const KPFX=/^(pod|po|iz|za|na|pri|pre|raz|ras|do|od|ot|uz|nad|s|u)(?=\S{5,}$)/;
+function keyPart(n,q){
+  if(isPerson(q)||/\s(i|ili)\s|[,&;\/]/.test(q[1]))return false;
+  const qw=new Set(norm(q[0]).split(' ').filter(w=>w.length>=4).map(stem));   /* a word the question itself says is not the key („Kinshasa”) */
+  const I=n.split(' ').map(w=>/\d/.test(w)?w:numw(w)),opt=q[2].flatMap(w=>forms(w)).flatMap(f=>f.split(' ')),
+    optS=new Set(opt.flatMap(w=>[stem(w),stemph(w)])),inOpt=k=>/\d/.test(k)?opt.includes(k):optS.has(stem(k))||optS.has(stemph(k));
+  const wm=(w,k,ph1)=>w===k||(/\d/.test(k)?false:stem(w)===stem(k)||stemph(w)===stemph(k)||(k.length>=5&&typo(w,k)<Infinity)||(ph1&&KPFX.test(k)&&k.replace(KPFX,'')===w));
+  for(const f of forms(q[1])){const A=f.split(' ');if(A.length<2||A.length>5)continue;
+    for(let i=0;i<A.length;i++)for(let j=i+1;j<=A.length;j++){const K=A.slice(i,j),D=[...A.slice(0,i),...A.slice(j)];
+      if(K.length!==I.length)continue;
+      if(!D.length){if(!K.every((k,x)=>wm(I[x],k,1))||K.every((k,x)=>wm(I[x],k,0)))continue}   /* all words: only with a verb prefix left out */
+      else{if(!K.every((k,x)=>wm(I[x],k,0)))continue;
+        const dig=K.some(k=>/\d/.test(k));
+        if(!dig&&j!==A.length)continue;
+        if(KFUN.test(K[0]))continue;
+        const drop=(w,x)=>!/\d/.test(w)&&!ROM(w)&&!KQUAL.test(w)&&!(w in NUMW)&&!ORDN[stem(w)]&&(inOpt(w)||KWEAK.test(w)||
+          (i>0&&x<i&&(x===0?KGEN.has(stem(w)):w==='kod'&&KGEN.has(stem(A[0]))))||(dig&&(KUNIT.has(stem(w))||KGEN.has(stem(w))||KPOSS(w))));
+        if(!D.every((w,x)=>drop(w,x<i?x:j+x-i)))continue;
+        /* no other answer of the base may end the same („Kongo”: Republika / Demokratska Republika Kongo) */
+        const tail=t=>{const T=t.split(' ');return T.length>K.length&&!T.includes('i')&&T.slice(-K.length).every((w,x)=>stem(w)===stem(K[x]))};
+        if(VOCAB.some(t=>tail(t)&&!forms(q[1]).includes(t)&&!t.split(' ').every(w=>A.some(a=>stem(a)===stem(w)))))continue;
+        if(!K.some(k=>/\d/.test(k)||(k.length>=4&&!KGEN.has(stem(k))&&!ROM(k))))continue;
+        if(!dig&&K.every(k=>/sk(i|a|o|u|e|og|om|oj|im|ih|ima|oga)$/.test(k)))continue;   /* „Arapski” is not „Ujedinjeni Arapski Emirati” */
+        if(K.some(k=>!/\d/.test(k)&&qw.has(stem(k))))continue}
+      if(K.some(inOpt))continue;
+      const kp=K.join(' '),same=t=>t.split(' ').every(w=>K.some(a=>a===w||stem(a)===stem(w)));
+      if(VOCAB.some(t=>!same(t)&&[kp,n].some(x=>t===x||stem(t)===stem(x)||stemph(t)===stemph(x))))continue;
+      return true}}
+  return false;
+}
 function isRight(txt,q){
   const n0=norm(txt).replace(PREP,'');if(!n0)return false;
-  const L=letters(n0),g=VOCAB.includes(n0)?[]:[n0.replace(GEN,''),L.replace(GEN,'')],V=[...new Set([n0,L,...g])].filter(Boolean);
+  if(/^\s*[−-]\s*\d/.test(txt)!==/^\s*[−-]\s*\d/.test(q[1]))return false;   /* „−40” is not „40” */
+  const L=letters(n0),g=VOCAB.includes(n0)?[]:[n0.replace(GEN,''),L.replace(GEN,''),n0.replace(TGEN,'')],
+    h=norm(String(txt).replace(/([A-ZČĆŠŽĐ]{2,})-[a-zčćšžđ]{1,3}\b/g,'$1')).replace(PREP,''),   /* „SAD-a” = „SAD” */
+    V=[...new Set([n0,L,...g,n0.replace(/^(\S{4,})sko$/,'$1'),h,...swapI(n0,q),...swapI(h,q)])].filter(Boolean);
   if(V.some(n=>isRight1(n,q)))return true;
+  if(V.some(n=>keyPart(n,q)))return true;
   /* the same letters with or without spaces („open ai”, „Nju Jork” = „New York”): only an exact match, and only if no other answer is the same */
   const same=(a,n)=>forms(a).some(f=>sq(f)===sq(n)||sq(ph(f))===sq(ph(n)));
   return V.some(n=>n.length>=4&&same(q[1],n)&&!q[2].some(w=>same(w,n))&&!VOCAB.some(t=>!forms(q[1]).includes(t)&&(sq(t)===sq(n)||sq(ph(t))===sq(ph(n)))));
@@ -2188,12 +2255,13 @@ function isRight1(n,q){
   WORDS=WORDS||new Set(VOCAB.flatMap(f=>f.split(' ')).filter(w=>w.length>=3));
   const rw=new Set(forms(q[1]).flatMap(f=>f.split(' '))),rs=new Set([...rw].flatMap(w=>[stem(w),stemph(w)]));
   /* the same word in another case („Meksiku” for „Meksiko”) is not another answer */
-  if(n.split(' ').some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)&&!rs.has(stem(w))&&!rs.has(stemph(w))))return false;
+  /* (for people only the surname: a first name said the Croatian way, „Aleksandar”, „Stefani”, is not another answer) */
+  if((person?n.split(' ').slice(-1):n.split(' ')).some(w=>w.length>=3&&WORDS.has(w)&&!rw.has(w)&&!rs.has(stem(w))&&!rs.has(stemph(w))))return false;
   /* the whole input is another answer of the base in another case („u Mongoliji”, „u Švedskoj”): not this one */
   STEMS=STEMS||[stem,stemph].map(F=>new Set(VOCAB.map(F)));
   const own=forms(q[1]);if(person)own.slice().forEach(f=>{const w=f.split(' ').pop();if(!EPI.test(w))own.push(w)});
   if([stem,stemph].some((F,i)=>STEMS[i].has(F(n)))&&!own.some(f=>stem(f)===stem(n)||stemph(f)===stemph(n)))return false;
-  return d!==false||judge(n,q,person,ph)!==false||judge(n,q,person,stem)===0||judge(n,q,person,stemph)===0||(person&&judge(n,q,person,loose)!==false)
+  return d!==false||judge(n,q,person,ph)!==false||judge(n,q,person,stem)===0||judge(n,q,person,stemph)===0||(person&&(judge(n,q,person,loose)!==false||judge(n,q,person,dip)!==false))
     /* English spelling said the Croatian way („Pajton” = Python): every vowel counts the same, only an exact match of 5+ letters */
     ||(FOREIGN.test(norm(q[1]))&&loose(n).replace(/ /g,'').length>=5&&judge(n,q,person,loose)===0);
 }
