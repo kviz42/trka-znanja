@@ -78,6 +78,9 @@ button:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 .pts{text-align:right;line-height:1.1;font-size:13px;color:var(--mute)}
 .pts b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}
 @media(max-width:400px){.top{gap:6px}.brand{font-size:19px}.pts{font-size:12px}.pts b{font-size:19px}}
+/* narrow phones (Android ~360px): smaller round buttons and edges so the whole user name and the streak fit; the streak is never cut */
+.metag .fl{flex:none;margin-left:4px}
+@media(max-width:400px){.top{gap:5px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.frbtn,.mute{width:40px;height:40px}}
 .frbtn{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:#000;border:2px solid var(--me);color:var(--me);padding:0;display:grid;place-items:center}
 .frbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .frbtn[aria-expanded=true]{background:var(--me);color:#000}
@@ -410,6 +413,18 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .team li>.avh{margin-right:-2px}.team li>.avh+b{margin-right:auto}.fr li>.avh+.who{flex:1}
 .fr li{gap:8px;padding-left:10px;padding-right:10px}.fr li>.avh{width:58px;height:58px;margin:-6px 0}.fr .acts .btn{padding:0 10px}
 .lb .avh{width:40px;height:40px;margin:-9px 6px -9px 0;border:0}
+/* new badge window (badBox) on the end screen; the card is the gift card (.gift/.giftc in shop.css) */
+.badc h2{margin:2px 0 14px}
+.badl{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;margin:0 0 12px}
+.badm{width:150px}
+.badm i{display:grid;place-items:center;width:108px;height:108px;margin:0 auto 10px;border-radius:50%;font-style:normal;font-size:56px;line-height:1;background:radial-gradient(circle at 35% 30%,#5d4a17,#241c07 72%);border:3px solid #f0cc5e;box-shadow:0 0 0 6px #f0cc5e22,0 0 36px #f0cc5e77;animation:badpop .55s cubic-bezier(.3,1.6,.5,1) both}
+.badm b{display:block;font:800 26px/1.05 "Barlow Condensed",sans-serif;color:var(--ink)}
+.badm span{display:block;margin-top:3px;font-size:15px;line-height:1.25;color:var(--mute)}
+.badl.many .badm{width:96px}.badl.many .badm i{width:74px;height:74px;margin-bottom:7px;font-size:38px}.badl.many .badm b{font-size:19px}.badl.many .badm span{font-size:13px}
+.badl .badm:nth-child(2) i{animation-delay:.12s}.badl .badm:nth-child(3) i{animation-delay:.24s}.badl .badm:nth-child(4) i{animation-delay:.36s}
+.giftc p.badn{font-size:14px;margin-bottom:4px}
+@keyframes badpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.badm i{animation:none}}
 </style>
 <style>/* Trka znanja: avatar editor styles; game/index.html links this file and tools/bundle.py puts it inside the page. Uses the game CSS variables */
 /* editor */
@@ -645,7 +660,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">2cc13bfb1d</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">406ed595bc</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -839,6 +854,9 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     <span class="gifti" aria-hidden="true">🎄</span><h2 id="xmasH">Sretan Božić!</h2><div class="xmaspic" id="xmasPic"></div>
     <p>Trka znanja ti poklanja božićnu pozadinu <strong>„Božićna noć”</strong>. Već te čeka u tvom ormaru.</p>
     <button class="go" id="xmasYes">Otvori ormar</button><button class="btn giftno" id="xmasNo">Kasnije</button></div></div>
+  <div class="gift" id="badBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="badH"><div class="giftc badc">
+    <h2 id="badH">Nova značka!</h2><div class="badl" id="badList"></div><p class="badn" id="badNote"></p>
+    <button class="go" id="badYes">Super!</button><button class="btn giftno" id="badProf">Pogledaj profil</button></div></div>
   <div class="inv" id="invBox" hidden role="alertdialog" aria-labelledby="invText"><span id="invHd"></span><p id="invText"></p><div><button class="btn pri" id="invYes">Prihvati</button><button class="btn" id="invNo">Odbij</button></div></div>
   <div class="pop" id="popW" hidden role="dialog" aria-modal="true" aria-labelledby="popH"><div class="popc"><h2 id="popH"></h2><p class="hint" id="popSub"></p><div id="popBody"></div><button class="go alt" id="popBack">Natrag</button></div></div>
   <div class="instw" id="instW" hidden role="dialog" aria-modal="true" aria-labelledby="instH"><div class="instc">
@@ -1164,8 +1182,10 @@ ${strand('M250,160 C232,140 200,140 182,166')}${strand('M246,144 C224,126 192,13
    SHOP rows: [id, category, slot, sex ('m' / 'z' / '' = both), name, price in €, drawing params].
    Slots the avatar keeps (a.<slot> = item id): gore, dolje, obuca (also the free starter clothes from igrac.js),
    kapa, naoc, nakit, nau (earrings), sal, krav (tie), jakna, sat, torba, poz (background).
-   igrac.js calls SHX.* at the right layer, so a new item only needs a row here, its drawing below,
-   the price in tools/firestore.rules (tools/shop_rules.py writes it) and the user publishing the rules. */
+   igrac.js calls SHX.* at the right layer, so a new item only needs a row here and its drawing below.
+   NEW ITEMS (since 11 Dec 2026) get their price at the end of the id after '_', e.g. 'z-tvid_18000' with price 18000:
+   the database rules read the price from the id (idPrice), so the rules need no change and no publishing.
+   Run tools/shop_rules.py anyway: it checks the id price matches. Older ids without '_' stay in prices() in the rules. */
 const SHOP=[
   /* ---- men */
   ['m-beanie','kape','kapa','m','Vunena kapa',800,{k:'beanie',c:'#3b5b7a'}],
@@ -1948,7 +1968,9 @@ ${both(z?'M192,880 C194,960 196,1040 196,1130':'M186,880 C188,960 190,1040 190,1
     wear:(a,r)=>{const o=Object.assign({},a);
       if(r[2]==='komplet')SHOP_OPT.forEach(k=>{if(!SUIT_KEEP.includes(k))delete o[k]});
       else if(o.komplet&&!SUIT_KEEP.includes(r[2]))delete o.komplet;
-      o[r[2]]=r[0];return o},
+      o[r[2]]=r[0];
+      if(r[2]==='dolje'&&BY[o.gore]&&BY[o.gore][6].k==='dress')o.gore=SHOP_FREE.gore[0];  /* trousers or a skirt over a dress would not show: the dress becomes the plain top */
+      return o},
     /* is this thing visible on the figure (the clothes under a komplet are not) */
     worn:(a,r)=>a[r[2]]===r[0]&&!(a.komplet&&r[2]!=='komplet'&&!SUIT_KEEP.includes(r[2])),
     /* inside the figure picture: the scene clipped to the figure's card, with a shadow under the feet */
@@ -2522,7 +2544,7 @@ function drawTrack(el,me,hunt,opt){
 
 /* screens */
 function lights(m){$('lights').className='lights'+(m?' '+m:'')}
-function show(id,phase){lights('');if(id!=='s-start'&&typeof popHide==='function'){POPH=false;popHide()}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('phase').textContent=phase;scrollTo(0,0)}
+function show(id,phase){lights('');if(id!=='s-end'){const b=document.getElementById('badBox');if(b)b.hidden=true}if(id!=='s-start'&&typeof popHide==='function'){POPH=false;popHide()}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('phase').textContent=phase;scrollTo(0,0)}
 /* the record shown at the top: a signed-in player's own (account st.b, also kept per account on this phone, so a new
    account starts at 0 €); where accounts are off (file copy, artifact) the record of this phone (tz-best) */
 function myBest(){
@@ -4018,6 +4040,8 @@ function shCrop(r,s){
   return {vb:{sal:'146 300 220 270',krav:'176 340 160 250',sat:z?'109 650 100 110':'93 652 100 110',torba:'86 320 360 560',
     gore:d.k==='dress'?'96 330 320 880':'110 340 292 400',jakna:d.k==='trench'?'76 330 360 800':d.k==='coat'?'96 330 320 620':'96 330 320 420',dolje:'120 690 272 530',obuca:'110 1000 292 220'}[k]};
 }
+/* the look on a little picture / when trying a thing on: a top, a dress or a tie is shown without the jacket over it, so it can be seen */
+const shPrev=(a,x)=>{const o=SHX.wear(a,x);if(x[2]==='gore'||x[2]==='krav')delete o.jakna;return o};
 /* the rows a category shows: the shop sells this sex's things (and the ones for both); the wardrobe has what was bought plus the free clothes */
 const isDev=()=>signedIn()&&DEV_NAMES.includes(String(ACCT.name).toLowerCase());
 const DEV_IDS=new Set(SHOP_DEV.map(r=>r[0]));
@@ -4051,7 +4075,7 @@ function shopDraw(){
   const box=$('shopBox'),look=SHV.look,s=look.s,ward=SHV.mode==='ward',own=myOwn(),money=wallet();
   const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   const r=SHV.tr&&(SHX.item(SHV.tr)||shRows('ward',SHV.cat,s).find(x=>x[0]===SHV.tr))||null;
-  const on=r&&!ward?SHX.wear(look,r):Object.assign({},look);
+  const on=r&&!ward?shPrev(look,r):Object.assign({},look);
   box.innerHTML='';
   const top=el('div','shtop'),back=mkBtn('‹ Natrag','btn shback');back.onclick=shopOut;
   top.append(back,el('h2','',ward?'Ormar':'Shop'));
@@ -4096,7 +4120,7 @@ function shopDraw(){
   shRows(SHV.mode,SHV.cat,s).forEach(x=>{
     const has=!x[5]||own.includes(x[0]),worn=SHX.worn(look,x),poor=!has&&money<x[5];
     const c=el('button','shcard'+(SHV.tr===x[0]?' sel':'')+(has&&!ward?' own':'')+(poor&&!ward?' poor':''));c.type='button';
-    const wear=SHX.wear(look,x);  /* a background fills the whole little picture, the figure stands in front */
+    const wear=shPrev(look,x);  /* a background fills the whole little picture, the figure stands in front */
     c.append(el('span','shpic'+(x[2]==='poz'?' bgpic':''),x[2]==='poz'?`<span class="shbg">${SHX.bg(wear,1)}</span>${avatarSVG(wear,{nobg:1})}`:avatarSVG(wear,shCrop(x,s))));
     if(worn)c.append(el('span','shtag on','Na tebi'));else if(has&&!ward)c.append(el('span','shtag','Imaš'));else if(SHV.tr===x[0]&&!ward)c.append(el('span','shtag','Probaš'));
     const n=el('b');n.textContent=x[4];c.append(n);
@@ -4227,7 +4251,7 @@ async function acctUser(u){
   try{const s=await F.getDoc(F.doc(db,'users',u.uid));d=s.exists()?s.data():null}
   catch(e){if(ACCT&&ACCT.uid===u.uid&&ACCT.name){acctLive()}return}  /* offline: keep playing with the saved account */
   if(!d||!d.name){ACCT={uid:u.uid,name:''};if(!NET.g)unameShow();return}
-  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));
+  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));badSeed();
   const sv=avClean(d.av);
   const flat=x=>x&&typeof x==='object'?JSON.stringify(x,Object.keys(x).sort()):'';
   if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv));if(flat(sv)!==flat(d.av))avPush(u.uid,sv)}  /* a look the game had to correct (e.g. loose komplet parts) is saved corrected, or the rules refuse every later write */
@@ -4249,7 +4273,7 @@ function acctLive(){
   seen();const t=setInterval(()=>{if(Date.now()-seenAt>=SEEN_MS-5000)seen()},30000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
-  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
+  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));badSeed();const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'friends'),s=>{
     const ids=s.docs.map(d=>d.id);
     Object.keys(FR.watch).forEach(id=>{if(!ids.includes(id)){FR.watch[id]();delete FR.watch[id];delete FR.users[id]}});
@@ -4536,6 +4560,34 @@ const BADGES=[
   ['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💶','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],
   ['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['💯','Veteran','100 igara',s=>s.g>=100],
   ['👑','Šampion','50 pobjeda',s=>s.w>=50],['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
+/* new badge window: after a game that updates the account's statistics, every badge earned now and not seen before
+   gets one window on the end screen (several in one window). Seen badges (by name) are kept per account on this phone,
+   tz-badges:<uid>; when the account's data first arrives and there is no list yet, the badges earned so far are written in
+   silently, so old players do not get a pile of windows. Kolekcionar (shop) shows after the next game. */
+let BADQ=[];
+const badKey=()=>'tz-badges:'+ACCT.uid;
+const badS=(st,sh)=>{st=st||{};return {g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:shClean(sh).o.length}};
+function badSeen(){try{const v=localStorage.getItem(badKey());const a=v==null?null:JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
+function badSeed(){if(signedIn()&&!badSeen())saveLS(badKey(),JSON.stringify(BADGES.filter(b=>b[3](badS(ACCT.st,ACCT.sh))).map(b=>b[1])))}
+function badCheck(win,p){
+  const seen=badSeen();if(!seen)return;  /* the account's data never arrived on this phone: nothing to compare with */
+  const st=ACCT.st||{},s=badS({g:(st.g||0)+1,w:(st.w||0)+(win?1:0),e:(st.e||0)+p,b:Math.max(st.b||0,p)},ACCT.sh);
+  BADQ=BADGES.filter(b=>b[3](s)&&!seen.includes(b[1]));if(BADQ.length)setTimeout(badShow,900);
+}
+function badShow(){
+  if(!BADQ.length||!onScr('s-end')||!$('badBox').hidden||!signedIn())return;
+  const q=BADQ;BADQ=[];const seen=badSeen()||[];saveLS(badKey(),JSON.stringify(seen.concat(q.map(b=>b[1]).filter(n=>!seen.includes(n)))));
+  const l=$('badList');l.innerHTML='';l.classList.toggle('many',q.length>1);
+  q.forEach(b=>{const m=document.createElement('div'),i=document.createElement('i'),n=document.createElement('b'),d=document.createElement('span');
+    m.className='badm';i.textContent=b[0];n.textContent=b[1];d.textContent=b[2].replace(/ €/g,'\u00a0€');m.append(i,n,d);l.append(m)});
+  const all=seen.length+q.length;
+  $('badH').textContent=q.length>1?'Nove značke!':'Nova značka!';
+  $('badNote').textContent=(q.length>1?'Vide ih':'Vide je')+' svi na tvom profilu · Značke '+Math.min(all,BADGES.length)+'/'+BADGES.length;
+  $('badProf').hidden=NET.on;  /* online the profile's Back would leave the room */
+  $('badBox').hidden=false;beep(988,.08);setTimeout(()=>beep(1319,.1),120);setTimeout(()=>beep(1568,.16),240);
+}
+$('badYes').onclick=()=>{$('badBox').hidden=true};
+$('badProf').onclick=()=>{$('badBox').hidden=true;myProf()};
 function myProf(){if(signedIn())profOpen({id:ACCT.uid,name:ACCT.name,av:myAv(),st:ACCT.st})}
 function profOpen(o){
   if(!signedIn())return;
@@ -4744,6 +4796,7 @@ function myShare(prize){
 function acctGame(win,prize){
   if(!ACCT_OK||!signedIn()||!FB)return;
   const {F,db}=FB,st=ACCT.st||{},p=Math.max(0,Math.round(+prize||0));
+  badCheck(win,p);
   const u={'st.g':F.increment(1),'st.w':F.increment(win?1:0),'st.e':F.increment(p),'st.t':F.serverTimestamp()};
   if(p>(st.b||0))u['st.b']=p;
   F.updateDoc(F.doc(db,'users',ACCT.uid),u).catch(()=>{});
