@@ -154,6 +154,7 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .a.ok{background:var(--me);border-color:var(--me);color:var(--meInk)}
 .a.no{border-color:var(--bad);color:var(--bad)}
 .a.dim{opacity:.45}
+.a.hw{border-color:var(--bad)}  /* the chaser's wrong answer in the final: stays in its place, red, not clickable (user, 13 Dec) */
 .a .tag{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:800 13px/1 "Barlow Condensed",sans-serif;padding:4px 7px;border-radius:5px}
 .a .tag.h{background:var(--hunt);color:var(--huntInk)}
 .a .tag.m{background:#140f0c;color:var(--me);right:auto;left:auto;position:static;transform:none;margin-left:8px}
@@ -693,7 +694,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">3d9b56bc36</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">f89fb8edae</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2311,6 +2312,7 @@ function renderQ(el,q,o,onPick,who){
   el.appendChild(box);
   return btns;
 }
+function hwMark(btns,o,wrong){const i=o.indexOf(wrong);if(i>=0&&btns[i]){btns[i].disabled=true;btns[i].classList.add('hw')}}
 function addTag(b,cls,txt){const s=document.createElement('span');s.className='tag '+cls;s.textContent=txt;b.appendChild(s)}
 function mark(btns,o,q,mine,hunt,lbl){
   btns.forEach((b,i)=>{b.disabled=true;const ok=o[i]===q[1];
@@ -3019,8 +3021,10 @@ function pushback(q,o,wrongTxt){
     if(OPEN()){
       renderOpen($('f2Q'),q,(c,fb)=>{if(done)return;const ok=!!c&&c.some(t=>isRight(t,q));fbShow(fb,ok,!c,q);log(q,ok);ok?sOk():sBad();after(ok)},'Vaša prilika, lovac je rekao „'+wrongTxt+'”');
     }else{
-      var left=shuffle(o.filter(t=>t!==wrongTxt));
+      /* the same three answers in the same places; the chaser's wrong one stays, red and not clickable (user, 13 Dec) */
+      var left=o.slice();
       var btns=renderQ($('f2Q'),q,left,i=>{if(done)return;const ok=left[i]===q[1];mark(btns,left,q,i);log(q,ok);ok?sOk():sBad();after(ok)},'Vaša prilika');
+      hwMark(btns,left,wrongTxt);
     }
     /* the clock stands, the team has pbS() seconds; then the right answer is shown and the chase goes on */
     let n=pbS();
@@ -3334,7 +3338,7 @@ $('statsClear').onclick=()=>{
    The cash round is played by everyone at once; the phone whose turn it is runs its own chase and tells the others
    what happens, so they can watch. Anyone who knows the room code could read the room's messages:
    they carry only first names and game moves. */
-const NETV=4,ROOM_MAX=4,FIN_GAP=400;  /* ROOM_MAX: players who run; with a player-chaser the room has one more */  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
+const NETV=5,ROOM_MAX=4,FIN_GAP=400;  /* ROOM_MAX: players who run; with a player-chaser the room has one more */  /* FIN_GAP: extra pause in the final so every phone sees a result before the next question */
 const BROKERS=[{u:'wss://broker.hivemq.com:8884/mqtt'},{u:'wss://broker.emqx.io:8084/mqtt'},{u:'wss://public.cloud.shiftr.io',user:'public',pass:'public'}];
 const U8E=new TextEncoder(),U8D=new TextDecoder();
 /* a small MQTT 3.1.1 client: connects, subscribes to one topic, publishes and receives at QoS 0, reconnects by itself */
@@ -3952,7 +3956,7 @@ function showFq(m){
   const can=T.ans.includes(NET.me),q=m.q,o=Array.isArray(m.o)?m.o:null;
   const who=ph===2?(o?'Vaša prilika':'Vaša prilika, lovac je rekao „'+String(m.wrong||'')+'”'):'';
   const v=NET.fv={id:m.id,ph,q,o,el,btns:null,res:false,t0:performance.now()};if(ph===2)hudAv('f2Av',finHeads());
-  if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i});preMark(v,i)}:null,who);
+  if(o){v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i});preMark(v,i)}:null,who);if(ph===2&&m.wrong!=null)hwMark(v.btns,o,String(m.wrong))}
   else if(can)renderOpen(el,q,(c,fb)=>{netAnswer({id:m.id,txt:c});preOpen(v,c,fb)},who);
   else{head(el,q,who);const p=document.createElement('p');p.className='chs';p.textContent='Odgovara: '+T.ans.map(nameOf).join(', ');el.appendChild(p)}
   if(ph===2){let n=pbS();
@@ -4061,7 +4065,7 @@ function hostQ1(){
 function hostJudge(m){
   const c=G.cur;if(!c||c.done||+m.id!==c.id||!T.ans.includes(+m.i))return;
   let ok=false,pass=false,txt='';
-  if(c.o){const k=+m.pick;if(!(k>=0&&k<c.o.length))return;ok=c.o[k]===c.q[1]}
+  if(c.o){const k=+m.pick;if(!(k>=0&&k<c.o.length)||c.ph===2&&c.o[k]===c.wrong)return;ok=c.o[k]===c.q[1]}  /* the chaser's wrong answer cannot be picked */
   else{const a=Array.isArray(m.txt)?m.txt.slice(0,12).map(x=>String(x).slice(0,120)):null;pass=!a;txt=a?a[0]:'';ok=!!a&&a.some(t=>isRight(t,c.q))}
   c.done=true;
   if(c.ph===1){
@@ -4151,7 +4155,7 @@ function hostHuntRes(id,q,o,hok,hp,wrong){
     hold(hostHunt,420+FIN_GAP);
   }else{
     G.clk.pause();netAll({t:'ha',id,hok:false,hp,wrong,c:G.c});
-    later(()=>{const left=o?shuffle(o.filter(t=>t!==wrong)):null,pid=++G.qid;G.cur={id:pid,q,o:left,ph:2,done:false};
+    later(()=>{const left=o?o.slice():null,pid=++G.qid;G.cur={id:pid,q,o:left,ph:2,done:false,wrong};
       hostQ({t:'fq',id:pid,q:q.slice(0,5),o:left,ph:2,wrong});
       /* the team has pbS() seconds, then the game goes on */
       later(()=>{const c=G.cur;if(!c||c.id!==pid||c.done||G.over)return;c.done=true;
