@@ -514,6 +514,16 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .shcard.own .p{color:var(--ink)}.shcard.poor .shpic,.shcard.poor b{opacity:.55}.shcard.poor .p{color:var(--mute)}
 .shtag{position:absolute;top:8px;right:8px;padding:2px 7px;border-radius:8px;font:800 13px "Barlow Condensed",sans-serif;background:#000;border:1px solid var(--me);color:var(--me)}
 .shtag.on{background:var(--me);color:#000}
+/* second row (categories) with icons, a bit smaller than the groups; the things in one sideways row (13 Dec) */
+.shcat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;min-height:54px;padding:6px 10px;border-radius:12px;font:700 13px/1.1 Barlow,sans-serif}
+.shcat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.shcatw .sharr{top:11px}
+.shitw{margin:10px -16px 16px}.shitw::before,.shitw::after{bottom:6px;width:44px}
+.shitw .sharr{top:32px;width:40px;height:40px;font-size:26px}
+.shrow{display:flex;gap:8px;overflow-x:auto;padding:0 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 16px;overscroll-behavior-x:contain}.shrow::-webkit-scrollbar{display:none}
+.shrow .shcard{flex:0 0 calc((100% - 48px)/2.25);scroll-snap-align:start}
+@media(min-width:520px){.shrow .shcard{flex-basis:calc((100% - 56px)/3.3)}}
+
 
 /* a player's profile (s-prof) */
 .tap{cursor:pointer}.lobby li.tap,.fr .tap{-webkit-tap-highlight-color:#fff2}
@@ -671,7 +681,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">83740355af</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">3d05eaf925</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -4105,6 +4115,22 @@ function shopShow(mode){
 }
 function shopOut(){if(SHOPBACK){SHOPBACK=false;if(history.state&&history.state.shop)try{history.back()}catch(e){}}home()}
 addEventListener('popstate',()=>{if(SHOPBACK&&onScr('s-shop')){SHOPBACK=false;home()}});
+/* line icons for the shop categories (the second row), drawn like the group icons (user, 13 Dec) */
+const SHOP_CAT_ICONS={kompleti:'<path d="M12 8.5V7.3a2 2 0 1 0-2-2"/><path d="M12 8.5 3.2 15c-.7.5-.4 1.5.5 1.5h16.6c.9 0 1.2-1 .5-1.5Z"/>',
+  majice:'<path d="M8 3 4 5.5 2.5 10l3 1.2V21h13v-9.8l3-1.2L20 5.5 16 3c-.6 1.6-2.2 2.6-4 2.6S8.6 4.6 8 3Z"/>',
+  jakne:'<path d="M8.5 3 4.5 5 3.5 21h6.5l2-10 2 10h6.5l-1-16-4-2-3.5 5Z"/><path d="M12 8v3"/>',
+  hlace:'<path d="M6.5 3h11l1.5 18h-5.2L12 9.5 10.2 21H5Z"/><path d="M6.4 6.5h11.2"/>',
+  suknje:'<path d="M9.5 3h5l-.8 5.5L19 21H5l5.3-12.5Z"/><path d="M10.3 8.5h3.4"/>',
+  odijela:'<path d="M8 3 4 5.5V21h16V5.5L16 3l-4 6Z"/><path d="m12 9-1.3 3 1.3 6 1.3-6Z"/>',
+  obuca:'<path d="M3 8.5c0-1 .8-1.6 1.7-1.3l3 1c.9.3 1.8-.2 2.1-1l.4-1.1c.8 1.7 2.3 3 4.2 3.5l4.3 1.3A3 3 0 0 1 21 13.7V16H3Z M3 16v2.5h18V16"/>',
+  kape:'<path d="M7 13.5 8.4 7.2C8.6 6.5 9.2 6 10 6h4c.8 0 1.4.5 1.6 1.2l1.4 6.3"/><path d="M3 16c0-1.4 4-2.5 9-2.5s9 1.1 9 2.5-4 2.5-9 2.5-9-1.1-9-2.5Z"/>',
+  naocale:'<circle cx="6.8" cy="14" r="3.6"/><circle cx="17.2" cy="14" r="3.6"/><path d="M10.4 13.6c1-.8 2.2-.8 3.2 0M3.3 13 5 8.5M20.7 13 19 8.5"/>',
+  salovi:'<path d="M5 5.5c4.5 2 9.5 2 14 0v4.5c-4.5 2-9.5 2-14 0Z"/><path d="m13.5 11.3 1 9.7h3.5l-1.3-10.6"/>',
+  kravate:'<path d="M10 3h4l-.9 3.2h-2.2Z"/><path d="m10.9 6.2-1.9 11 3 3.8 3-3.8-1.9-11"/>',
+  nakit:'<path d="M7.5 4h9l3 4.5L12 20 4.5 8.5Z"/><path d="M4.5 8.5h15M10 4l2 4.5L14 4"/>',
+  satovi:'<circle cx="12" cy="12" r="5"/><path d="M12 9.6V12l1.6 1.4M9 7.6 9.6 3h4.8l.6 4.6M9 16.4l.6 4.6h4.8l.6-4.6"/>',
+  torbe:'<rect x="4" y="8" width="16" height="12.5" rx="2"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  pozadine:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.6"/>'};
 function shopDraw(){
   const box=$('shopBox'),look=SHV.look,s=look.s,ward=SHV.mode==='ward',own=myOwn(),money=wallet();
   const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -4147,10 +4173,14 @@ function shopDraw(){
   al.onclick=()=>cats.scrollBy({left:-cats.clientWidth*.6,behavior:'smooth'});ar.onclick=()=>cats.scrollBy({left:cats.clientWidth*.6,behavior:'smooth'});
   const edge=()=>{cw.classList.toggle('mL',cats.scrollLeft>4);cw.classList.toggle('mR',cats.scrollLeft+cats.clientWidth<cats.scrollWidth-4)};
   cats.addEventListener('scroll',edge,{passive:true});
-  if(cur&&cur[1].length>1)cur[1].forEach(([c,n])=>{const b=mkBtn(n,'shcat');b.setAttribute('aria-pressed',c===SHV.cat);b.onclick=()=>pick(c);cats.appendChild(b)});
+  if(cur&&cur[1].length>1)cur[1].forEach(([c,n])=>{const b=mkBtn('','shcat');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SHOP_CAT_ICONS[c]||''}</svg><span>${n}</span>`;b.setAttribute('aria-pressed',c===SHV.cat);b.onclick=()=>pick(c);cats.appendChild(b)});
   if(cats.children.length)cw.append(cats,al,ar);
-  /* things */
-  const grid=el('div','shgrid');
+  /* things: one row that scrolls sideways, with the same arrows and fades as the categories (user, 13 Dec) */
+  const iw=el('div','shcatw shitw'),grid=el('div','shrow'),il=mkBtn('‹','sharr l'),ir=mkBtn('›','sharr r');
+  il.setAttribute('aria-label','Prethodne stvari');ir.setAttribute('aria-label','Sljedeće stvari');
+  il.onclick=()=>grid.scrollBy({left:-grid.clientWidth*.8,behavior:'smooth'});ir.onclick=()=>grid.scrollBy({left:grid.clientWidth*.8,behavior:'smooth'});
+  const iedge=()=>{iw.classList.toggle('mL',grid.scrollLeft>4);iw.classList.toggle('mR',grid.scrollLeft+grid.clientWidth<grid.scrollWidth-4)};
+  grid.addEventListener('scroll',()=>{SHV.ix=grid.scrollLeft;SHV.ixc=SHV.mode+SHV.cat;iedge()},{passive:true});
   shRows(SHV.mode,SHV.cat,s).forEach(x=>{
     const has=!x[5]||own.includes(x[0]),worn=SHX.worn(look,x),poor=!has&&money<x[5];
     const c=el('button','shcard'+(SHV.tr===x[0]?' sel':'')+(has&&!ward?' own':'')+(poor&&!ward?' poor':''));c.type='button';
@@ -4162,7 +4192,9 @@ function shopDraw(){
     c.onclick=()=>{SHV.conf=false;SHV.msg='';if(ward){SHV.tr=x[0];shopWear(x,!worn)}else{SHV.tr=SHV.tr===x[0]?null:x[0];shopDraw()}};
     grid.appendChild(c);
   });
-  box.append(top,tr,gbox,cw,grid);
+  iw.append(grid,il,ir);
+  box.append(top,tr,gbox,cw,iw);
+  grid.scrollLeft=SHV.ixc===SHV.mode+SHV.cat?SHV.ix||0:0;iedge();  /* a tap redraws the shop: the row stays where it was */
   const sel=cats.querySelector('[aria-pressed=true]');if(sel)cats.scrollLeft=Math.max(0,sel.offsetLeft-cats.clientWidth/2+sel.offsetWidth/2);
   edge();
 }
