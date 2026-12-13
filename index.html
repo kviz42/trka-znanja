@@ -586,6 +586,18 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 @keyframes bgFlip{to{transform:scaleY(.15)}}
 @keyframes bgGlow{to{opacity:.55}}
 @keyframes bgCode14{to{transform:translateY(364px)}}@keyframes bgCode15{to{transform:translateY(390px)}}@keyframes bgCode16{to{transform:translateY(416px)}}@keyframes bgCode17{to{transform:translateY(442px)}}@keyframes bgCode18{to{transform:translateY(468px)}}@keyframes bgCode19{to{transform:translateY(494px)}}@keyframes bgCode20{to{transform:translateY(520px)}}@keyframes bgCode21{to{transform:translateY(546px)}}@keyframes bgCode22{to{transform:translateY(572px)}}@keyframes bgCode23{to{transform:translateY(598px)}}@keyframes bgCode24{to{transform:translateY(624px)}}
+/* five more moving backgrounds (13 Dec): fireworks, space, under the sea, northern lights, money rain */
+@keyframes bgRise{0%{transform:translateY(520px);opacity:0}4%{opacity:.9}24%{transform:translateY(0);opacity:.9}26%,100%{transform:translateY(0);opacity:0}}
+@keyframes bgBurst{0%,24%{transform:scale(.05);opacity:0}27%{opacity:1}52%{transform:scale(1);opacity:.95}74%,100%{transform:scale(1.1) translateY(16px);opacity:0}}
+@keyframes bgFlash{0%,24%{opacity:0}32%{opacity:.45}74%,100%{opacity:0}}
+@keyframes bgTwinkle{to{opacity:.1}}
+@keyframes bgPlanet{to{transform:translateX(-200px)}}
+@keyframes bgShoot{0%,55%{transform:translate(0,0);opacity:0}58%{opacity:1}80%{transform:translate(-560px,262px);opacity:0}100%{transform:translate(-560px,262px);opacity:0}}
+@keyframes bgBubble{to{transform:translateY(-520px)}}
+@keyframes bgSwim{0%{transform:translateX(-760px)}100%{transform:translateX(760px)}}
+@keyframes bgFlow{to{transform:translateX(-560px)}}
+@keyframes bgPulse{from{opacity:1}to{opacity:.35}}
+@keyframes bgSpin{to{transform:rotate(360deg)}}
 .bgpic .bga,#xmasPic .bga{animation:none!important}
 @media(prefers-reduced-motion:reduce){.bga{animation:none!important}}
 </style>
@@ -681,7 +693,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">c205692977</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">2eebed2fdd</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1327,6 +1339,11 @@ const SHOP=[
   ['u-poz-grad','pozadine','poz','','Grad noću',8000,{k:'grad'}],
   ['u-poz-planine','pozadine','poz','','Planine',10000,{k:'planine'}],
   ['u-poz-bozic','pozadine','poz','','Božićna noć',12000,{k:'bozic'}],
+  ['u-poz-podmorje_12000','pozadine','poz','','Podmorje',12000,{k:'podmorje'}],
+  ['u-poz-vatromet_15000','pozadine','poz','','Vatromet',15000,{k:'vatromet'}],
+  ['u-poz-polarna_18000','pozadine','poz','','Polarna svjetlost',18000,{k:'polarna'}],
+  ['u-poz-svemir_20000','pozadine','poz','','Svemir',20000,{k:'svemir'}],
+  ['u-poz-novac_40000','pozadine','poz','','Kiša novca',40000,{k:'novac'}],
   ['u-poz-pozornica','pozadine','poz','','Zlatna pozornica',50000,{k:'pozornica'}]
 ];
 /* developer outfit (long black coat look): not sold, never in prices(); only the developer accounts in DEV_NAMES
@@ -1962,6 +1979,112 @@ ${both(z?'M192,880 C194,960 196,1040 196,1130':'M186,880 C188,960 190,1040 190,1
 <circle cx="${tx}" cy="900" r="330" fill="url(#${P}xt)"/><rect x="${tx-18}" y="1090" width="36" height="50" fill="#5a3a22"/>${tree}${hp}${snow}${bulbs}${lights}${star}
 <path d="M-144,1080 C0,1062 160,1086 300,1074 C440,1062 560,1082 656,1072 L656,1230 L-144,1230 Z" fill="url(#${P}xn)"/>${gifts}
 <path d="M-144,1080 C0,1062 160,1086 300,1074 C440,1062 560,1082 656,1072" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>${fl}`};
+
+  /* ===== five more moving backgrounds (13 Dec, user: „još 4-5 animiranih pozadina”) =====
+     Same rules as above: moving parts carry class "bga" + a CSS animation (keyframes in shop.css) and sit inside a
+     placing <g>; with no animation (shop thumbnails, reduce motion) each part stands where it is drawn. */
+
+  /* fireworks over a city by the river: every rocket rises (bgRise) and bursts (bgBurst) on one clock; the river flashes */
+  X.vatromet=(p,z,P)=>{const r=rng(41);let st='',far='',win='',fw='',refl='',rail='';
+    for(let i=0;i<70;i++)st+=`<circle cx="${(-140+r()*790).toFixed(0)}" cy="${(90+r()*760).toFixed(0)}" r="${(r()*1.3+.4).toFixed(1)}" fill="#fff" opacity="${(.25+r()*.5).toFixed(2)}"/>`;
+    for(let x=-150;x<660;){const w=34+r()*46,top=870+r()*150;far+=`<rect x="${x.toFixed(0)}" y="${top.toFixed(0)}" width="${(w+1).toFixed(0)}" height="${(1104-top).toFixed(0)}"/>`;
+      if(r()<.25)far+=`<path d="M${(x+w/2).toFixed(0)},${top.toFixed(0)} l0,-40" stroke="#1b1838" stroke-width="3"/>`;
+      for(let yy=top+14;yy<1090;yy+=22)for(let xx=x+6;xx<x+w-8;xx+=12)if(r()<.3)win+=`<rect x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="5" height="8" fill="#ffd27a" opacity="${(.45+r()*.45).toFixed(2)}"/>`;x+=w+2}
+    const C=[['#ff5d8f','#ffd1e0'],['#ffd23f','#fff3c0'],['#5ce1ff','#d8f8ff'],['#a98bff','#e4dcff'],['#7dff9b','#e0ffe8'],['#ff8a3d','#ffe0c4'],['#ff5d8f','#fff3c0']];
+    [[80,560,115,0],[420,510,125,1.6],[250,450,95,3.2],[110,780,85,2.4],[410,760,90,.8],[-70,700,75,4.1],[590,690,75,3.8]].forEach(([x,y,R,d],i)=>{
+      const [c,c2]=C[i],n=18;let rays='';
+      for(let k=0;k<n;k++){const a=k/n*Math.PI*2+i,co=Math.cos(a),si=Math.sin(a);
+        rays+=`<path d="M${(co*R*.22).toFixed(1)},${(si*R*.22).toFixed(1)} Q${(co*R*.7).toFixed(1)},${(si*R*.7).toFixed(1)} ${(co*R).toFixed(1)},${(si*R+R*.12).toFixed(1)}" stroke="${k%3?c:c2}"/><circle cx="${(co*R*1.04).toFixed(1)}" cy="${(si*R*1.04+R*.16).toFixed(1)}" r="3" fill="${c2}"/>`}
+      const an=nm=>`class="bga" style="animation:${nm} 5s ease-out -${d}s infinite"`;
+      fw+=`<g transform="translate(${x} ${y})"><g ${an('bgRise')}><path d="M0,0 L0,30" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity=".9"/></g><g ${an('bgBurst')}><circle r="${(R*.5).toFixed(0)}" fill="${c}" opacity=".16"/><g fill="none" stroke-width="3" stroke-linecap="round">${rays}</g></g></g>`;
+      refl+=`<g transform="translate(${x} 1128)"><ellipse rx="${(R*.7).toFixed(0)}" ry="9" fill="${c}" opacity=".3" ${an('bgFlash')}/></g>`});
+    for(let x=-150;x<670;x+=46)rail+=`<path d="M${x},1162 L${x},1188" stroke="#3a3f63" stroke-width="5"/>`;
+    return `<defs>${lg(P+'vs',[[0,'#04030e'],[.55,'#141040'],[1,'#3b1f5e']],76,1104)}${lg(P+'vr',[[0,'#1a1f4a'],[1,'#070818']],1104,1160)}${lg(P+'vp',[[0,'#2b2f4f'],[1,'#121426']],1160,1220)}</defs>
+<rect ${BW} fill="url(#${P}vs)"/>${st}${fw}<g fill="#0f0d26">${far}</g>${win}
+<rect x="-144" y="1104" width="800" height="56" fill="url(#${P}vr)"/>${refl}<path d="M-144,1104 L656,1104" stroke="#2b2c55" stroke-width="3"/>
+<rect x="-144" y="1160" width="800" height="60" fill="url(#${P}vp)"/>${rail}<path d="M-144,1162 L656,1162" stroke="#4a5080" stroke-width="5"/><path d="M-144,1188 L656,1188" stroke="#3a3f63" stroke-width="4"/>`};
+
+  /* space: twinkling stars, a falling star now and then (bgShoot), a ringed planet whose storms drift round (bgPlanet),
+     the Earth far away, and the grey surface of a moon to stand on */
+  X.svemir=(p,z,P)=>{const r=rng(43);let st='',tw='',cr='',sp='';
+    for(let i=0;i<120;i++){const x=(-140+r()*790).toFixed(0),y=(80+r()*1000).toFixed(0),s=(r()*1.6+.4).toFixed(1),o=(.35+r()*.6).toFixed(2);
+      if(i%3)st+=`<circle cx="${x}" cy="${y}" r="${s}" fill="#fff" opacity="${o}"/>`;
+      else tw+=`<circle cx="${x}" cy="${y}" r="${(+s+.6).toFixed(1)}" fill="#fff" class="bga" style="animation:bgTwinkle ${(1.2+r()*2).toFixed(1)}s ease-in-out -${(r()*3).toFixed(1)}s infinite alternate"/>`}
+    for(let k=0;k<2;k++)for(let i=0;i<5;i++){const x=k*200+i*40-90+r()*14,y=-60+r()*120;sp+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(10+r()*16).toFixed(0)}" ry="${(5+r()*5).toFixed(0)}" fill="${['#b5703a','#e9c38a','#8c4a26'][i%3]}" opacity=".55"/>`}
+    for(let i=0;i<9;i++){const x=-120+r()*760,y=1120+r()*80,w=24+r()*46;cr+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${(w*.28).toFixed(0)}" fill="#5d6276"/><path d="M${(x-w).toFixed(0)},${y.toFixed(0)} A${w.toFixed(0)},${(w*.28).toFixed(0)} 0 0 1 ${(x+w).toFixed(0)},${y.toFixed(0)}" fill="none" stroke="#3f4354" stroke-width="3"/>`}
+    const pl=`<g transform="translate(395 640) scale(.85)"><ellipse rx="150" ry="30" fill="none" stroke="#e8cf9a" stroke-width="10" opacity=".45" transform="rotate(-16)"/><circle r="84" fill="url(#${P}sp)"/>
+<g clip-path="url(#${P}sc)"><path d="M-90,-40 C-40,-30 40,-50 90,-38 M-90,-8 C-30,2 30,-16 90,-4 M-90,26 C-40,36 40,18 90,30 M-90,52 C-30,60 30,46 90,56" stroke="#c98a4e" stroke-width="9" fill="none" opacity=".5"/><g class="bga" style="animation:bgPlanet 9s linear infinite">${sp}</g></g>
+<circle r="84" fill="url(#${P}ss)"/><path d="M-150,0 A150,30 0 0 0 150,0" fill="none" stroke="#f3dcab" stroke-width="10" opacity=".75" transform="rotate(-16)"/></g>`;
+    return `<defs><radialGradient id="${P}sk" gradientUnits="userSpaceOnUse" cx="256" cy="700" r="760"><stop offset="0" stop-color="#1b1446"/><stop offset=".6" stop-color="#0a0722"/><stop offset="1" stop-color="#030210"/></radialGradient>
+<radialGradient id="${P}n1"><stop offset="0" stop-color="#8b4dff" stop-opacity=".42"/><stop offset="1" stop-color="#8b4dff" stop-opacity="0"/></radialGradient><radialGradient id="${P}n2"><stop offset="0" stop-color="#1fd1c1" stop-opacity=".28"/><stop offset="1" stop-color="#1fd1c1" stop-opacity="0"/></radialGradient>
+<radialGradient id="${P}sp" cx=".38" cy=".35"><stop offset="0" stop-color="#ffe2b0"/><stop offset=".7" stop-color="#d99a5b"/><stop offset="1" stop-color="#8a4a22"/></radialGradient><clipPath id="${P}sc"><circle r="84"/></clipPath>
+<radialGradient id="${P}ss" cx=".3" cy=".3" r=".9"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<radialGradient id="${P}se" cx=".35" cy=".35"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#1d5fb8"/></radialGradient>
+${lg(P+'sm',[[0,'#a7acbf'],[1,'#5b6074']],1060,1220)}</defs>
+<rect ${BW} fill="url(#${P}sk)"/><ellipse cx="60" cy="640" rx="300" ry="170" fill="url(#${P}n1)"/><ellipse cx="460" cy="880" rx="280" ry="140" fill="url(#${P}n2)"/>${st}${tw}
+<g transform="translate(95 520)"><circle r="40" fill="url(#${P}se)"/><path d="M-22,-18 C-10,-26 4,-20 2,-8 C0,4 -16,2 -22,-6 Z M8,6 C18,0 30,8 26,20 C18,28 6,22 8,6 Z" fill="#5cc26a" opacity=".9"/><circle r="40" fill="url(#${P}ss)"/></g>
+<g transform="translate(-40 800)"><circle r="30" fill="#c2553a"/><circle cx="-8" cy="-6" r="6" fill="#a5432c"/><circle cx="10" cy="8" r="4" fill="#a5432c"/><circle r="30" fill="url(#${P}ss)"/></g><g transform="translate(560 770)"><circle r="16" fill="#cfd6e6"/><circle r="16" fill="url(#${P}ss)"/></g>${pl}${[[520,460,'-1s'],[420,760,'-3s']].map(([x,y,dl])=>`<g transform="translate(${x} ${y})"><g class="bga" style="animation:bgShoot 4s ease-in ${dl} infinite"><path d="M0,0 L160,-75" stroke="#fff" stroke-width="3" opacity=".3" stroke-linecap="round"/><path d="M0,0 L80,-37" stroke="#fff" stroke-width="5" opacity=".85" stroke-linecap="round"/><circle r="6" fill="#fff"/></g></g>`).join('')}<g transform="translate(256 900)"><g class="bga" style="animation:bgSwim 22s linear -8s infinite"><g transform="rotate(-12)"><rect x="-38" y="-7" width="26" height="14" fill="#3a6fd8" stroke="#9fc0ff" stroke-width="1.5"/><rect x="12" y="-7" width="26" height="14" fill="#3a6fd8" stroke="#9fc0ff" stroke-width="1.5"/><path d="M-12,0 L12,0" stroke="#c9cddb" stroke-width="2"/><rect x="-8" y="-9" width="16" height="18" rx="3" fill="#d9dde8"/><path d="M0,-9 L0,-20" stroke="#d9dde8" stroke-width="2"/><circle cy="-21" r="2.5" fill="#ff5a5a" class="bga" style="animation:bgTwinkle .6s steps(2) infinite"/></g></g></g>
+<path d="M-144,1090 C-40,1062 80,1086 200,1072 C330,1056 460,1084 656,1066 L656,1230 L-144,1230 Z" fill="url(#${P}sm)"/>${cr}<path d="M-144,1090 C-40,1062 80,1086 200,1072 C330,1056 460,1084 656,1066" fill="none" stroke="#c9cddb" stroke-width="3" opacity=".6"/>`};
+
+  /* under the sea: light from above sways (bgSway), bubbles rise (bgBubble, a tile 520 high), two schools of fish
+     swim across in opposite directions (bgSwim), seaweed sways from its root (bgSway) */
+  X.podmorje=(p,z,P)=>{const r=rng(47);let bub='',rays='',weed='',coral='',fish='',sand='';
+    for(let i=0;i<30;i++){const x=-130+r()*770,y=660+r()*520,s=3+r()*8;bub+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${s.toFixed(1)}" fill="#e6fbff" fill-opacity=".14" stroke="#e6fbff" stroke-opacity=".6" stroke-width="1.5"/><circle cx="${(x-s*.35).toFixed(1)}" cy="${(y-s*.35).toFixed(1)}" r="${(s*.25).toFixed(1)}" fill="#fff" opacity=".7"/>`}
+    bub=`<g class="bga" style="animation:bgBubble 11s linear infinite">${[-1,0,1].map(k=>`<g transform="translate(0 ${k*520})">${bub}</g>`).join('')}</g>`;
+    [[-20,-30,13],[230,10,15],[470,40,11]].forEach(([x,t,d],i)=>{rays+=`<g transform="translate(${x} 380)"><g class="bga" style="animation:bgSway ${d}s ease-in-out -${i*3}s infinite"><path d="M-30,0 L30,0 L${120+t},780 L${-120+t},780 Z" fill="url(#${P}pr)"/></g></g>`});
+    [[-110,1150,160,'#2f8f4e'],[-60,1170,120,'#3fae5c'],[20,1160,90,'#2f8f4e'],[430,1150,170,'#3fae5c'],[490,1165,130,'#2f8f4e'],[600,1150,150,'#3fae5c'],[540,1175,90,'#4fc46c']].forEach(([x,y,h,c],i)=>{
+      weed+=`<g transform="translate(${x} ${y})"><g class="bga" style="animation:bgSway ${(4+i%3).toFixed(0)}s ease-in-out -${i}s infinite"><path d="M-6,0 C-22,${-h*.25} 14,${-h*.45} -4,${-h*.7} C-16,${-h*.85} 4,${-h*.95} 0,${-h} C12,${-h*.9} -2,${-h*.75} 8,${-h*.6} C24,${-h*.42} -8,${-h*.25} 6,0 Z" fill="${c}"/></g></g>`});
+    const cor=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"><path d="M0,0 L0,-60 M0,-30 L-26,-62 M-26,-62 L-34,-86 M-26,-62 L-8,-84 M0,-60 L18,-92 M0,-44 L30,-58 M30,-58 L42,-80"/></g>`;
+    coral=cor(-90,1180,1.1,'#ff7a8a')+cor(70,1195,.8,'#ffa24d')+cor(560,1185,1.2,'#ff7a8a')+cor(380,1200,.7,'#c77dff');
+    const f=(x,y,s,c,c2)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0,0 C10,-14 34,-14 44,0 C34,14 10,14 0,0 Z" fill="${c}"/><path d="M2,0 L-14,-11 L-10,0 L-14,11 Z" fill="${c2}"/><path d="M22,-10 L22,10" stroke="${c2}" stroke-width="4" opacity=".8"/><circle cx="35" cy="-3" r="2.6" fill="#10202a"/></g>`;
+    fish=`<g transform="translate(120 780)"><g class="bga" style="animation:bgSwim 18s linear -6s infinite">${f(0,0,1.4,'#ffb21f','#ff7a00')}${f(-50,30,1.1,'#ffb21f','#ff7a00')}${f(-40,-34,1,'#ffb21f','#ff7a00')}</g></g>
+<g transform="translate(400 930) scale(-1 1)"><g class="bga" style="animation:bgSwim 24s linear -15s infinite">${f(0,0,.9,'#4fd2ff','#1f7fd6')}${f(-36,18,.8,'#4fd2ff','#1f7fd6')}${f(-70,-6,.85,'#4fd2ff','#1f7fd6')}${f(-104,16,.75,'#4fd2ff','#1f7fd6')}</g></g>
+<g transform="translate(-60 640)"><g class="bga" style="animation:bgSwim 30s linear -22s infinite">${f(0,0,1.8,'#ff6fae','#c2306f')}</g></g>`;
+    for(let i=0;i<5;i++)sand+=`<path d="M${-144+i*170},${1150+i%2*20} q40,-10 80,0 t80,0" fill="none" stroke="#c9a86a" stroke-width="3" opacity=".6"/>`;
+    return `<defs>${lg(P+'pw',[[0,'#1bb0dc'],[.5,'#0b6c98'],[1,'#052a48']],76,1140)}${lg(P+'pr',[[0,'#e6fbff',.28],[1,'#e6fbff',0]],0,780)}${lg(P+'ps',[[0,'#e8cf94'],[1,'#b38d4f']],1120,1220)}</defs>
+<rect ${BW} fill="url(#${P}pw)"/>${rays}${fish}${weed}${bub}
+<path d="M-144,1130 C-40,1112 90,1138 220,1124 C350,1110 480,1136 656,1118 L656,1230 L-144,1230 Z" fill="url(#${P}ps)"/>${sand}${coral}
+<g transform="translate(300 1185)"><path d="M0,-16 L5,-5 L17,-5 L8,2 L11,14 L0,7 L-11,14 L-8,2 L-17,-5 L-5,-5 Z" fill="#ff8a5c"/></g><g transform="translate(-20 1200)"><path d="M-14,0 C-14,-16 14,-16 14,0 Z" fill="#ffe0c8"/><path d="M0,0 L0,-12 M-7,0 L-4,-11 M7,0 L4,-11" stroke="#d9a98a" stroke-width="2"/></g>`};
+
+  /* northern lights: two curtains of light wave and breathe over snowy mountains (bgAurora + bgGlow), stars twinkle */
+  X.polarna=(p,z,P)=>{const r=rng(53);let st='',tw='',trees='',spark='';
+    for(let i=0;i<80;i++){const x=(-140+r()*790).toFixed(0),y=(80+r()*700).toFixed(0);
+      if(i%6)st+=`<circle cx="${x}" cy="${y}" r="${(r()*1.2+.4).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.5).toFixed(2)}"/>`;
+      else tw+=`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" class="bga" style="animation:bgTwinkle ${(1.5+r()*2).toFixed(1)}s ease-in-out -${(r()*3).toFixed(1)}s infinite alternate"/>`}
+    /* a ribbon whose edges repeat every W, so sliding it one W left (bgFlow) starts again unseen; rays inside show the flow */
+    const W=560,rib=(y,h,A,id,o,seed)=>{const rr=rng(seed),f=(x,ph)=>Math.sin(x/W*Math.PI*2+ph)*A+Math.sin(x/W*Math.PI*6+ph*2)*A*.3;let top='',bot='',rays='';
+      for(let x=-720;x<=1280;x+=20){top+=`${top?' L':'M'}${x},${(y+f(x,0)).toFixed(1)}`;bot=` L${x},${(y+h+f(x,1.3)*.6).toFixed(1)}`+bot}
+      const rs=[];for(let i=0;i<16;i++)rs.push([rr()*W,6+rr()*14,.35+rr()*.5]);
+      for(let k=-2;k<3;k++)rs.forEach(([x0,w,ao])=>{const x=x0+k*W;rays+=`<rect x="${(x-w/2).toFixed(0)}" y="${(y+f(x,0)-10).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+f(x,1.3)*.6-f(x,0)+10).toFixed(0)}" fill="url(#${P}${id})" opacity="${ao.toFixed(2)}"/>`});
+      return `<path d="${top}${bot} Z" fill="url(#${P}${id})" opacity="${o}"/>${rays}`};
+    const cur=(y,h,id,o)=>`<path d="M-260,${y} C-120,${y-70} 0,${y+60} 140,${y-10} C280,${y-80} 400,${y+50} 540,${y-20} C640,${y-70} 720,${y+20} 800,${y} L800,${y+h} C700,${y+h-60} 600,${y+h+30} 480,${y+h-20} C340,${y+h-70} 220,${y+h+40} 80,${y+h-10} C-40,${y+h-50} -160,${y+h+20} -260,${y+h} Z" fill="url(#${P}${id})" opacity="${o}"/>`;
+    const far=[[-150,900],[-60,820],[40,880],[140,780],[240,860],[330,790],[430,870],[520,800],[600,860],[662,820]];
+    for(let x=-150;x<670;x+=12+r()*14){const y=1040+Math.sin(x/80)*12+r()*10;trees+=pine(x,y,40+r()*44,'')}
+    for(let i=0;i<14;i++)spark+=`<circle cx="${(-130+r()*770).toFixed(0)}" cy="${(1110+r()*100).toFixed(0)}" r="1.6" fill="#fff" class="bga" style="animation:bgTwinkle ${(.9+r()*1.4).toFixed(1)}s ease-in-out -${(r()*2).toFixed(1)}s infinite alternate"/>`;
+    return `<defs>${lg(P+'as',[[0,'#01040c'],[.6,'#06182c'],[1,'#0d3a4a']],76,1000)}${lg(P+'a1',[[0,'#2bff9e',0],[.6,'#2bff9e',.32],[.88,'#b6ffdc',.95],[1,'#b6ffdc',0]],480,790)}${lg(P+'a2',[[0,'#b05cff',0],[.6,'#b05cff',.35],[.9,'#ff8fe0',.75],[1,'#ff8fe0',0]],340,520)}
+${lg(P+'ag',[[0,'#eaf6ff'],[1,'#b9d6ee']],1060,1220)}<clipPath id="${P}ac"><path d="${ridge(far,11,28)}"/></clipPath></defs>
+<rect ${BW} fill="url(#${P}as)"/>${st}${tw}
+<g class="bga" style="animation:bgPulse 4.2s ease-in-out infinite alternate"><g class="bga" style="animation:bgFlow 16s linear infinite reverse">${rib(370,140,36,'a2',.9,61)}</g></g>
+<g class="bga" style="animation:bgPulse 3s ease-in-out -1.4s infinite alternate"><g class="bga" style="animation:bgFlow 11s linear infinite">${rib(520,250,48,'a1',1,67)}</g></g>
+<path d="${ridge(far,11,28)}" fill="#1c3550"/>${caps(far,P+'ac','#d9f5ee',80,12)}
+<path d="M-144,1000 C-20,980 120,1004 256,992 C390,980 520,1000 656,990 L656,1230 L-144,1230 Z" fill="#0f2233"/><path d="${trees}" fill="#071722"/>
+<path d="M-144,1080 C20,1064 180,1086 300,1076 C430,1064 560,1084 656,1074 L656,1230 L-144,1230 Z" fill="url(#${P}ag)"/><path d="M-144,1080 C20,1064 180,1086 300,1076 C430,1064 560,1084 656,1074" fill="none" stroke="#9effd6" stroke-width="3" opacity=".35"/>${spark}`};
+
+  /* money rain: gold rays turn slowly (bgSpin), notes and coins fall (bgConf, a tile 375 high) and flutter (bgFlip),
+     sparkles twinkle, and the floor is a heap of coins */
+  X.novac=(p,z,P)=>{const r=rng(59);let rays='',fall='',heap='',spark='';
+    for(let i=0;i<16;i++)rays+=`<path d="M0,0 L${(Math.cos(i/8*Math.PI)*1100).toFixed(0)},${(Math.sin(i/8*Math.PI)*1100).toFixed(0)} L${(Math.cos((i+.5)/8*Math.PI)*1100).toFixed(0)},${(Math.sin((i+.5)/8*Math.PI)*1100).toFixed(0)} Z" fill="#fff6c8" opacity="${i%2?.1:.18}"/>`;
+    const note=c=>`<rect x="-24" y="-13" width="48" height="26" rx="3" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"/><rect x="-19" y="-8" width="38" height="16" rx="2" fill="none" stroke="${c[1]}" stroke-width="1.2" opacity=".7"/><circle r="6.5" fill="${c[1]}" opacity=".35"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" font-family="Barlow,sans-serif" fill="${c[1]}">€</text>`;
+    const coin=`<circle r="11" fill="#ffd34d" stroke="#c08a12" stroke-width="2"/><circle r="7" fill="none" stroke="#e3a81f" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" font-family="Barlow,sans-serif" fill="#b07a0c">€</text>`;
+    const NC=[['#8fd18a','#2f7a3a'],['#ffb36b','#a8561a'],['#8fc4ff','#2a5f9e'],['#f5a3c8','#9c3567']];
+    for(let i=0;i<30;i++){const x=-120+r()*760,y=380+r()*375,fl=` class="bga" style="animation:bgFlip ${(.7+r()*1.2).toFixed(1)}s ease-in-out -${(r()*1.5).toFixed(1)}s infinite alternate"`;
+      fall+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r()*360).toFixed(0)})"><g${fl}>${i%3?note(NC[i%4]):coin}</g></g>`}
+    fall=`<g class="bga" style="animation:bgConf 9s linear infinite">${[-1,0,1].map(k=>`<g transform="translate(0 ${k*375})">${fall}</g>`).join('')}</g>`;
+    for(let i=0;i<70;i++){const x=-140+r()*800,y=1120+r()*100+Math.abs(x-256)*.06;heap+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse rx="15" ry="6" fill="#c08a12"/><ellipse cy="-3" rx="15" ry="6" fill="#ffd34d" stroke="#e3a81f" stroke-width="1.5"/></g>`}
+    for(let i=0;i<16;i++){const x=(-130+r()*770).toFixed(0),y=(440+r()*680).toFixed(0);spark+=`<g transform="translate(${x} ${y})"><path d="M0,-9 L2,-2 L9,0 L2,2 L0,9 L-2,2 L-9,0 L-2,-2 Z" fill="#fffbe6" class="bga" style="animation:bgTwinkle ${(.8+r()*1.4).toFixed(1)}s ease-in-out -${(r()*2).toFixed(1)}s infinite alternate"/></g>`}
+    return `<defs><radialGradient id="${P}ng" gradientUnits="userSpaceOnUse" cx="256" cy="760" r="760"><stop offset="0" stop-color="#fff0b0"/><stop offset=".4" stop-color="#e5a92b"/><stop offset="1" stop-color="#4a2a02"/></radialGradient>${lg(P+'nf',[[0,'#7a4e08',0],[1,'#3a2300',.8]],1040,1220)}</defs>
+<rect ${BW} fill="url(#${P}ng)"/><g transform="translate(256 760)"><g class="bga" style="animation:bgSpin 60s linear infinite">${rays}</g></g>${spark}${fall}
+<rect x="-144" y="1040" width="800" height="180" fill="url(#${P}nf)"/>${heap}`};
 
   X.kod=(p,z,P)=>{const ch='0123456789ABCDEFXZ7ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ';let t='';
     /* every column is full height: streams that repeat with a gap, brightest at the falling head */
