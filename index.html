@@ -694,7 +694,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">f89fb8edae</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">ccfd3986cb</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1354,9 +1354,9 @@ const DEV_NAMES=['vlady42'];
    without buying it (like the developer outfit); everyone else buys it in the shop. The database rules (avOk) have the same list. */
 const XMAS_ID='u-poz-bozic',XMAS_NAMES=['aj2','cagokli','claude42','ivanajezakon','karlo','pogodikoje','stefan','vlady42','weedrana'];
 /* gifts (SHOP_GIFT): never sold; a player gets one only as a gift from a DEV_NAMES account (users/{uid}/gifts/{item id}) */
-const SHOP_GIFT=[
+const SHOP_GIFT=[  /* to: who the developer's profile button offers it to; empty = no button (Weedrana got hers, button removed 13 Dec) */
   /* to: the only players (user names, small letters) the gift button shows for */
-  ['g-zlatne','naocale','naoc','','Zlatne sunčane',0,{k:'giftgold',gift:1,to:['weedrana']}]
+  ['g-zlatne','naocale','naoc','','Zlatne sunčane',0,{k:'giftgold',gift:1,to:[]}]
 ];
 SHOP.push(...SHOP_GIFT);
 const SHOP_DEV=[
@@ -4919,7 +4919,8 @@ function profDraw(){
     /* the developer account can give a gift (SHOP_GIFT); the player gets a message the next time they are in the game */
     if(isDev())SHOP_GIFT.filter(r=>(r[6].to||[]).includes(name.toLowerCase())).forEach(r=>{if(sh.o.includes(r[0])){acts.append(el('p','pfnote',name+' već ima poklon: '+r[4]+'.'));return}
       const b=mkBtn('🎁 Pošalji poklon: '+r[4],'btn pfgift');b.onclick=()=>sendGift(id,r,b);acts.append(b)});
-    if(isDev())MONEY_GIFTS.filter(g=>g.to.includes(name.toLowerCase())).forEach(g=>{const b=mkBtn('💶 Pošalji: '+eur(moneyAmt(g.id))+' ('+g.lbl+')','btn pfgift');b.onclick=()=>sendMoney(id,g,b);acts.append(b)});
+    /* a money gift already taken (bg = the last one taken) shows no button, so it is not sent twice */
+    if(isDev())MONEY_GIFTS.filter(g=>g.to.includes(name.toLowerCase())&&d.bg!==g.id).forEach(g=>{const b=mkBtn('💶 Pošalji: '+eur(moneyAmt(g.id))+' ('+g.lbl+')','btn pfgift');b.onclick=()=>sendMoney(id,g,b);acts.append(b)});
     acts.append(modRow(id,name));
   }
   /* statistics */
