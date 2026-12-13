@@ -693,7 +693,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">c9728b5030</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">3d9b56bc36</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -4239,7 +4239,7 @@ function myShop(){return signedIn()&&ACCT.sh||{o:[],s:0}}
 /* what the player owns: bought (sh.o) plus the Christmas gift of the accounts in XMAS_NAMES (never written into sh) */
 const xmasGift=()=>signedIn()&&XMAS_NAMES.includes(String(ACCT.name).toLowerCase());
 function myOwn(){const o=myShop().o;return xmasGift()&&!o.includes(XMAS_ID)?o.concat([XMAS_ID]):o}
-function wallet(){return signedIn()?Math.max(0,(+((ACCT.st||{}).e)||0)-myShop().s):0}
+function wallet(){return signedIn()?Math.max(0,(+((ACCT.st||{}).e)||0)+(+ACCT.bn||0)-myShop().s):0}  /* bn: money received as a gift */
 /* the number at the top: the wallet for a signed-in player, otherwise the record as before */
 function setMoney(){if(ACCT_OK&&signedIn())setPts('Novčanik',wallet());else setPts('Rekord',myBest())}
 const SHV={mode:'shop',cat:'',tr:null,look:null,conf:false,busy:false,msg:'',mcls:''};
@@ -4486,7 +4486,7 @@ async function acctUser(u){
   try{const s=await F.getDoc(F.doc(db,'users',u.uid));d=s.exists()?s.data():null}
   catch(e){if(ACCT&&ACCT.uid===u.uid&&ACCT.name){acctLive()}return}  /* offline: keep playing with the saved account */
   if(!d||!d.name){ACCT={uid:u.uid,name:''};if(!NET.g)unameShow();return}
-  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}
+  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.bn=+d.bn||0;ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}
   const sv=avClean(d.av);
   const flat=x=>x&&typeof x==='object'?JSON.stringify(x,Object.keys(x).sort()):'';
   if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv));if(flat(sv)!==flat(d.av))avPush(u.uid,sv)}  /* a look the game had to correct (e.g. loose komplet parts) is saved corrected, or the rules refuse every later write */
@@ -4508,7 +4508,7 @@ function acctLive(){
   seen();const t=setInterval(()=>{if(Date.now()-seenAt>=SEEN_MS-5000)seen()},30000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
-  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
+  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.bn=+d.bn||0;ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'friends'),s=>{
     const ids=s.docs.map(d=>d.id);
     Object.keys(FR.watch).forEach(id=>{if(!ids.includes(id)){FR.watch[id]();delete FR.watch[id];delete FR.users[id]}});
@@ -4915,6 +4915,7 @@ function profDraw(){
     /* the developer account can give a gift (SHOP_GIFT); the player gets a message the next time they are in the game */
     if(isDev())SHOP_GIFT.filter(r=>(r[6].to||[]).includes(name.toLowerCase())).forEach(r=>{if(sh.o.includes(r[0])){acts.append(el('p','pfnote',name+' već ima poklon: '+r[4]+'.'));return}
       const b=mkBtn('🎁 Pošalji poklon: '+r[4],'btn pfgift');b.onclick=()=>sendGift(id,r,b);acts.append(b)});
+    if(isDev())MONEY_GIFTS.filter(g=>g.to.includes(name.toLowerCase())).forEach(g=>{const b=mkBtn('💶 Pošalji: '+eur(moneyAmt(g.id))+' ('+g.lbl+')','btn pfgift');b.onclick=()=>sendMoney(id,g,b);acts.append(b)});
     acts.append(modRow(id,name));
   }
   /* statistics */
@@ -4951,25 +4952,46 @@ async function sendGift(id,r,b){
   try{const {F,db}=await fbLoad();await F.setDoc(F.doc(db,'users',id,'gifts',r[0]),{from:ACCT.name,at:F.serverTimestamp()});b.textContent='🎁 Poklon poslan'}
   catch(e){b.textContent=e&&e.code==='permission-denied'?'Poklon je već poslan, čeka da ga prihvati':'Nije poslano, provjeri internet';b.disabled=false}
 }
+/* money as a gift with a message (users/{uid}/gifts/novac-<word>_<amount>, {from, at, msg}); taking it adds the amount to bn
+   (the wallet, not the rankings) and deletes the note in the same write (the rules allow it only so). Only DEV_NAMES send it. */
+const MONEY_RX=/^novac-[a-z0-9-]+_(\d{3,5})$/,moneyAmt=id=>+((MONEY_RX.exec(id)||[])[1]||0);
+const MONEY_GIFTS=[{id:'novac-isprika_10000',to:['emil'],lbl:'isprika',msg:'Ispričavam se! Zbog greške u igri nisi dobio novac iz naše online igre, a danas ti se igra nije htjela ni pokrenuti. Greška je popravljena, a kao ispriku dobivaš 10.000 € u novčanik. Hvala što igraš!'},
+  {id:'novac-vjerna_10000',to:['sunshine'],lbl:'vjerna igračica',msg:'Hvala ti što si vjerna igračica Trke znanja! Kao nagradu za vjernost dobivaš 10.000 € u novčanik. Uživaj i vidimo se u igri!'}];
+async function sendMoney(id,g,b){
+  b.disabled=true;b.textContent='Šaljem…';
+  try{const {F,db}=await fbLoad();await F.setDoc(F.doc(db,'users',id,'gifts',g.id),{from:ACCT.name,at:F.serverTimestamp(),msg:g.msg});b.textContent='💶 Poslano'}
+  catch(e){b.textContent=e&&e.code==='permission-denied'?'Već poslano, čeka da prihvati':'Nije poslano, provjeri internet';b.disabled=false}
+}
 let GIFTS=[],GIFT_LATER=false;  /* „Kasnije”: not again until the game is opened next time */
 function gotGifts(docs){
   const own=myShop().o;
-  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&r[6].gift&&!own.includes(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false});  /* unknown or already owned: drop */
+  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&r[6].gift&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false});  /* unknown or already owned: drop */
   showGift();
 }
 function showGift(){
   const box=$('giftBox'),g=GIFTS[0];
   if(!g){box.hidden=true;return}
   if(GIFT_LATER||!box.hidden||!invQuiet()||!$('invBox').hidden||onScr('s-shop'))return;
-  const r=SHX.item(g.id),v=g.data()||{},a=SHX.wear(myAv()||{},r);
+  const v=g.data()||{},amt=moneyAmt(g.id);$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
+  if(amt){$('giftPic').innerHTML='';const p=document.createElement('span');p.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:64px';p.textContent='💶';$('giftPic').append(p);
+    const n=document.createElement('b'),m=document.createElement('strong');n.textContent=cleanName(v.from)||'Netko';m.textContent=eur(amt);m.style.cssText='display:block;font-size:28px;color:var(--me);margin:2px 0 8px';
+    $('giftText').replaceChildren(m,n,': '+String(v.msg||'Poklon za tebe!').slice(0,400));
+    $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);return}
+  const r=SHX.item(g.id),a=SHX.wear(myAv()||{},r);
   $('giftPic').innerHTML=avatarSVG(a,{head:1});
   const b=document.createElement('b');b.textContent=cleanName(v.from)||'Netko';$('giftText').replaceChildren(b,' vam je poslao poklon: ',Object.assign(document.createElement('strong'),{textContent:r[4]}));
   $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);
 }
 setInterval(()=>{if(GIFTS.length&&$('giftBox').hidden)showGift()},3000);
 $('giftYes').onclick=async()=>{
-  const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id);
+  const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id),amt=moneyAmt(g.id);
   $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
+  if(amt){try{const {F,db}=await fbLoad(),w=F.writeBatch(db);
+      w.update(F.doc(db,'users',ACCT.uid),{bn:F.increment(amt),bg:g.id});w.delete(g.ref);await w.commit();
+      ACCT.bn=(+ACCT.bn||0)+amt;GIFTS.shift();setMoney();$('giftMsg').className='giftmsg';$('giftMsg').textContent=eur(amt)+' je u tvom novčaniku!';
+      setTimeout(()=>{$('giftBox').hidden=true;if(GIFTS.length)showGift()},2200);
+    }catch(e){$('giftYes').disabled=false;$('giftMsg').textContent='Nije uspjelo. Provjeri internet i pokušaj ponovno.'}
+    return}
   const sh={o:myShop().o.concat([r[0]]),s:myShop().s},av=avClean(SHX.wear(myAv(),r));
   try{
     const {F,db}=await fbLoad(),w=F.writeBatch(db);
