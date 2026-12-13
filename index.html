@@ -404,6 +404,7 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 #rxBar button i{font-style:normal;font-size:24px;line-height:1.1}
 #rxBar button:active{transform:scale(.92);border-color:var(--me)}
 #rxBar button:disabled{opacity:.45}
+#rxBar.adv button{max-width:110px;color:var(--ink);font-size:14px;font-weight:700}
 body.rxon{padding-bottom:78px}
 body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 #rxFeed{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;max-width:calc(100vw - 20px)}
@@ -666,7 +667,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">84a34bc8bc</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8607a257e5</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -3229,7 +3230,10 @@ const online=id=>id===NET.id||Date.now()-(NET.seenAt[id]||0)<25000;
 const nameOf=i=>T.players[i]?T.players[i].name:'';
 /* reactions: friends who are only watching (someone else's turn, or caught in the final) tap one;
    everyone in the room sees it for a few seconds with the sender's head and name. The one playing has no buttons. */
-const RX=[['👏','Bravo','Bravo!'],['🤯','Teško','Teško pitanje!'],['😬','Skoro','Skoro!'],['💪','Ajmo','Ajmo, možeš ti to!'],['😂','Haha','Hahaha'],['🔥','Vatra','Vatra!']];
+const RX=[['👏','Bravo','Bravo!'],['🤯','Teško','Teško pitanje!'],['😬','Skoro','Skoro!'],['💪','Ajmo','Ajmo, možeš ti to!'],['😂','Haha','Hahaha'],['🔥','Vatra','Vatra!'],
+  /* advice while the player picks an offer (user, 13 Dec): these three replace the reactions on the offer screen */
+  ['⬆️','Višu','Uzmi višu ponudu!'],['↔️','Srednju','Uzmi srednju!'],['⬇️','Nižu','Uzmi nižu ponudu!']];
+const RXN=[0,1,2,3,4,5],RXO=[6,7,8];
 function rxCan(){
   if(!NET.g||NET.me<0||onScr('s-end'))return false;
   if(amHunter())return T.phase==='final'&&T.sub!=='f2';
@@ -3238,9 +3242,10 @@ function rxCan(){
   return false;
 }
 function rxSync(){
-  const on=rxCan(),bar=$('rxBar');
+  const on=rxCan(),bar=$('rxBar'),md=onScr('s-offer')?'of':'rx';
+  if(on&&bar.dataset.m!==md){bar.innerHTML='';bar.dataset.m=md;bar.classList.toggle('adv',md==='of')}
   if(on&&!bar.childElementCount){
-    RX.forEach(([e,l],k)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i>${e}</i>${l}`;b.setAttribute('aria-label',RX[k][2]);
+    (md==='of'?RXO:RXN).forEach(k=>{const [e,l]=RX[k],b=document.createElement('button');b.type='button';b.innerHTML=`<i>${e}</i>${l}`;b.setAttribute('aria-label',RX[k][2]);
       b.onclick=()=>{if(!rxCan())return;netAll({t:'rx',i:NET.me,r:k});
         bar.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(()=>bar.querySelectorAll('button').forEach(x=>x.disabled=false),1500)};
       bar.appendChild(b)});
@@ -3662,8 +3667,9 @@ function specOffer(m){
   drawTrack($('offerTrack'),null,0,{offers:{2:+m.hi||0,3:+m.c||0,4:+m.lo||0},heads:1});
   $('offers').innerHTML=[[m.hi,'Visoka ponuda','2 koraka ispred lovca'],[m.c,'Novac iz brze runde','3 koraka ispred lovca'],[m.lo,'Niska ponuda','4 koraka ispred lovca']]
     .map(([v,t,d],j)=>`<button class="of ${j===1?'mid':''}" disabled><b>${eur(+v||0)}</b><span><strong style="color:var(--ink)">${t}</strong><br>${d}</span></button>`).join('');
+  rxSync();
 }
-function specScreen(){if(!onScr('s-chase')){show('s-chase','Bijeg: '+nameOf(T.idx));$('chaseQ').innerHTML='';$('chaseHud').style.visibility='hidden';NET.spec=null}}
+function specScreen(){if(!onScr('s-chase')){show('s-chase','Bijeg: '+nameOf(T.idx));$('chaseQ').innerHTML='';$('chaseHud').style.visibility='hidden';NET.spec=null;rxSync()}}
 function specState(m){
   NET.waiting=false;specScreen();
   const h=HUNT(),name=esc(nameOf(T.idx)),me=+m.me||0,hu=+m.hunt||0,bank=+m.bank||0,gap=me-hu;
