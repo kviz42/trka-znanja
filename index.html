@@ -430,6 +430,9 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .badl.lots{gap:10px 6px}.badl.lots .badm{width:84px}.badl.lots .badm i{width:58px;height:58px;margin-bottom:5px;font-size:30px;box-shadow:0 0 0 4px #f0cc5e22,0 0 22px #f0cc5e66}.badl.lots .badm b{font-size:16px}.badl.lots .badm span{font-size:12px}
 .badl .badm:nth-child(2) i{animation-delay:.12s}.badl .badm:nth-child(3) i{animation-delay:.24s}.badl .badm:nth-child(4) i{animation-delay:.36s}
 .giftc p.badn{font-size:14px;margin-bottom:4px}
+/* many at once (old players after new badges came): smaller, four in a row, and the window scrolls so Super! is always reachable */
+.badc{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+.badl.huge{gap:8px 4px}.badl.huge .badm{width:70px}.badl.huge .badm i{width:48px;height:48px;font-size:25px;margin-bottom:4px}.badl.huge .badm b{font-size:14px}.badl.huge .badm span{font-size:11px}
 @keyframes badpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.badm i{animation:none}}
 </style>
@@ -538,6 +541,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .pfb i{display:block;font-style:normal;font-size:30px;line-height:1.15}.pfb b{display:block;margin-top:4px;font:800 16px/1.1 "Barlow Condensed",sans-serif}
 .pfb span{display:block;margin-top:2px;font-size:12px;line-height:1.25;color:var(--mute)}
 .pfb.yes{border-color:var(--me);box-shadow:0 0 14px -8px var(--me)}.pfb.no{opacity:.45;filter:grayscale(1)}
+.pfbad .pfb.more{display:none}.pfbad.all .pfb.more{display:block}.pfsetup .pfbad+.pfmore{margin:12px 0 0;min-height:52px;font-size:22px}
 .pfnote{margin:4px 0;color:var(--mute);font-size:14px;line-height:1.35}.pfnote.bad{color:var(--bad)}
 
 /* gift card (users/{uid}/gifts) and the developer's gift button on a profile */
@@ -667,7 +671,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8607a257e5</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">83740355af</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -4179,7 +4183,7 @@ async function shopBuy(r){
     const {F,db}=await fbLoad();
     await F.updateDoc(F.doc(db,'users',ACCT.uid),{sh,av});
     ACCT.sh=sh;ACCT.av=av;SHV.look=av;saveLS('tz-sh:'+ACCT.uid,JSON.stringify(sh));saveLS('tz-av:'+ACCT.uid,JSON.stringify(av));
-    SHV.msg='Kupljeno! Sad je na tebi i u ormaru.';SHV.mcls='ok';beep(880,.08,'sine',.06);
+    SHV.msg='Kupljeno! Sad je na tebi i u ormaru.';SHV.mcls='ok';beep(880,.08,'sine',.06);badShop();
   }catch(e){SHV.msg=e&&e.code==='permission-denied'?'Baza nije prihvatila kupnju. Pokušaj ponovno za minutu; ako opet ne prođe, javi nam.':'Kupnja nije uspjela. Provjeri internet i pokušaj ponovno.';SHV.mcls='bad'}  /* refused by the rules vs no connection */
   SHV.busy=false;SHV.conf=false;setMoney();shopDraw();
 }
@@ -4584,25 +4588,33 @@ function removeFriend(id){
 /* ===== a player's profile (s-prof): the whole look on its background, online or last seen, statistics, you vs them,
    badges and the friend buttons. Opens from the friends panel, the ranking and the room; Back returns there.
    A game that starts in the room simply replaces this screen. Costs 1 read (2 from the room, the name is looked up). */
-const PROF={id:'',name:'',d:null,from:'',back:false,err:'',tok:0};
+const PROF={id:'',name:'',d:null,from:'',back:false,err:'',tok:0,all:false};
 /* every badge comes from numbers that only grow (games, wins, money, the shop), so a badge is never lost;
-   12 easier ones added on 11 Dec (user: more badges an ordinary player can get) */
+   12 easier ones added on 11 Dec (user: more badges an ordinary player can get), 20 more on 13 Dec (10 for beginners,
+   10 middle). Ordered from easy to hard: the profile shows the hardest earned first. */
 const BADGES=[
-  ['🎮','Prva igra','1 igra',s=>s.g>=1],['🏆','Prva pobjeda','1 pobjeda',s=>s.w>=1],['🎯','Zagrijan','5 igara',s=>s.g>=5],
-  ['🎩','Hat-trick','3 pobjede',s=>s.w>=3],['🛍️','Prva kupnja','1 stvar u ormaru',s=>s.o>=1],['💵','Dobar ulov','dobitak 5.000 €',s=>s.b>=5000],
-  ['🔟','Stalni igrač','10 igara',s=>s.g>=10],['🖼️','Nova pozadina','kupljena pozadina',s=>s.p],['🪙','Prva ušteđevina','ukupno 25.000 €',s=>s.e>=25000],
-  ['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💶','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],['🧥','Moderan','5 stvari u ormaru',s=>s.o>=5],
-  ['🎲','Redovan gost','25 igara',s=>s.g>=25],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['🛒','Veliki kupac','u shopu potrošeno 50.000 €',s=>s.s>=50000],
-  ['🎖️','Majstor','25 pobjeda',s=>s.w>=25],['📅','Zaljubljenik','50 igara',s=>s.g>=50],['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],
-  ['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],['💼','Imućan','ukupno 250.000 €',s=>s.e>=250000],['💯','Veteran','100 igara',s=>s.g>=100],
-  ['👑','Šampion','50 pobjeda',s=>s.w>=50],['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
+  ['🎮','Prva igra','1 igra',s=>s.g>=1],['🏆','Prva pobjeda','1 pobjeda',s=>s.w>=1],['🌱','Početnik','3 igre',s=>s.g>=3],
+  ['💸','Prvi novci','dobitak 1.000 €',s=>s.b>=1000],['🛍️','Prva kupnja','1 stvar u ormaru',s=>s.o>=1],['✌️','Dvije pobjede','2 pobjede',s=>s.w>=2],
+  ['🎯','Zagrijan','5 igara',s=>s.g>=5],['🎩','Hat-trick','3 pobjede',s=>s.w>=3],['💵','Džeparac','dobitak 3.000 €',s=>s.b>=3000],
+  ['🧢','Pod kapom','kupljena kapa',s=>s.k.kapa],['🕶️','Cool','kupljene naočale',s=>s.k.naoc],['👟','Novi koraci','kupljena obuća',s=>s.k.obuca],
+  ['🎽','Novi stil','2 stvari u ormaru',s=>s.o>=2],['🖐️','Pet pobjeda','5 pobjeda',s=>s.w>=5],['💶','Dobar ulov','dobitak 5.000 €',s=>s.b>=5000],
+  ['🔟','Stalni igrač','10 igara',s=>s.g>=10],['🧾','Prvih 10.000','ukupno 10.000 €',s=>s.e>=10000],['🖼️','Nova pozadina','kupljena pozadina',s=>s.p],
+  ['🪙','Prva ušteđevina','ukupno 25.000 €',s=>s.e>=25000],['🥇','Pobjednik','10 pobjeda',s=>s.w>=10],['💴','Lijepa svota','dobitak 10.000 €',s=>s.b>=10000],
+  ['🧥','Moderan','5 stvari u ormaru',s=>s.o>=5],['🌊','Na valu','15 pobjeda',s=>s.w>=15],['💳','Shopaholičar','u shopu potrošeno 20.000 €',s=>s.s>=20000],
+  ['🤵','Kompletan','kupljen komplet',s=>s.k.komplet],['🎲','Redovan gost','25 igara',s=>s.g>=25],['🤑','Krupna lova','dobitak 20.000 €',s=>s.b>=20000],
+  ['🏧','Lijepa ušteđevina','ukupno 50.000 €',s=>s.e>=50000],['🎨','Svestran','stvari 5 različitih vrsta',s=>s.v>=5],['🎖️','Majstor','25 pobjeda',s=>s.w>=25],
+  ['💷','Debeli novčanik','dobitak 30.000 €',s=>s.b>=30000],['🏦','Štediša','ukupno 100.000 €',s=>s.e>=100000],['🛒','Veliki kupac','u shopu potrošeno 50.000 €',s=>s.s>=50000],
+  ['👕','Kolekcionar','10 stvari u ormaru',s=>s.o>=10],['🏅','Iskusan','35 pobjeda',s=>s.w>=35],['📅','Zaljubljenik','50 igara',s=>s.g>=50],
+  ['👗','Garderoba','15 stvari u ormaru',s=>s.o>=15],['🕹️','Strastven','75 igara',s=>s.g>=75],['💰','Veliki zgoditak','dobitak 50.000 €',s=>s.b>=50000],
+  ['💼','Imućan','ukupno 250.000 €',s=>s.e>=250000],['👑','Šampion','50 pobjeda',s=>s.w>=50],['💯','Veteran','100 igara',s=>s.g>=100],
+  ['💎','Jackpot','dobitak 100.000 €',s=>s.b>=100000],['🚀','Milijunaš','ukupno 1.000.000 €',s=>s.e>=1000000]];
 /* new badge window: after a game that updates the account's statistics, every badge earned now and not seen before
    gets one window on the end screen (several in one window). Seen badges (by name) are kept per account on this phone,
    tz-badges:<uid>; when the account's data first arrives and there is no list yet, the badges earned so far are written in
-   silently, so old players do not get a pile of windows. Kolekcionar (shop) shows after the next game. */
+   silently, so old players do not get a pile of windows. Shop badges show at once after the purchase (user, 13 Dec). */
 let BADQ=[];
 const badKey=()=>'tz-badges:'+ACCT.uid;
-const badS=(st,sh)=>{st=st||{};sh=shClean(sh);return {g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:sh.o.length,s:sh.s,p:sh.o.some(x=>SHX.item(x)[2]==='poz')}};
+const badS=(st,sh)=>{st=st||{};sh=shClean(sh);const k={};sh.o.forEach(x=>{k[SHX.item(x)[2]]=1});return {g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:sh.o.length,s:sh.s,p:!!k.poz,k,v:Object.keys(k).length}};
 function badSeen(){try{const v=localStorage.getItem(badKey());const a=v==null?null:JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
 function badSeed(){if(signedIn()&&!badSeen())saveLS(badKey(),JSON.stringify(BADGES.filter(b=>b[3](badS(ACCT.st,ACCT.sh))).map(b=>b[1])))}
 function badCheck(win,p){
@@ -4610,10 +4622,10 @@ function badCheck(win,p){
   const st=ACCT.st||{},s=badS({g:(st.g||0)+1,w:(st.w||0)+(win?1:0),e:(st.e||0)+p,b:Math.max(st.b||0,p)},ACCT.sh);
   BADQ=BADGES.filter(b=>b[3](s)&&!seen.includes(b[1]));if(BADQ.length)setTimeout(badShow,900);
 }
-function badShow(){
-  if(!BADQ.length||!onScr('s-end')||!$('badBox').hidden||!signedIn())return;
+function badShow(any){
+  if(!BADQ.length||!any&&!onScr('s-end')||!$('badBox').hidden||!signedIn())return;
   const q=BADQ;BADQ=[];const seen=badSeen()||[];saveLS(badKey(),JSON.stringify(seen.concat(q.map(b=>b[1]).filter(n=>!seen.includes(n)))));
-  const l=$('badList');l.innerHTML='';l.classList.toggle('many',q.length>1);l.classList.toggle('lots',q.length>4);
+  const l=$('badList');l.innerHTML='';l.classList.toggle('many',q.length>1);l.classList.toggle('lots',q.length>4);l.classList.toggle('huge',q.length>9);
   q.forEach(b=>{const m=document.createElement('div'),i=document.createElement('i'),n=document.createElement('b'),d=document.createElement('span');
     m.className='badm';i.textContent=b[0];n.textContent=b[1];d.textContent=b[2].replace(/ €/g,'\u00a0€');m.append(i,n,d);l.append(m)});
   const all=seen.length+q.length;
@@ -4622,11 +4634,15 @@ function badShow(){
   $('badProf').hidden=NET.on;  /* online the profile's Back would leave the room */
   $('badBox').hidden=false;beep(988,.08);setTimeout(()=>beep(1319,.1),120);setTimeout(()=>beep(1568,.16),240);
 }
+/* after a purchase: the badges it earned show at once, over the shop */
+function badShop(){const seen=badSeen();if(!seen)return;const s=badS(ACCT.st,ACCT.sh);
+  BADQ=BADGES.filter(b=>b[3](s)&&!seen.includes(b[1]));if(BADQ.length)setTimeout(()=>badShow(1),700)}
 $('badYes').onclick=()=>{$('badBox').hidden=true};
 $('badProf').onclick=()=>{$('badBox').hidden=true;myProf()};
 function myProf(){if(signedIn())profOpen({id:ACCT.uid,name:ACCT.name,av:myAv(),st:ACCT.st})}
 function profOpen(o){
   if(!signedIn())return;
+  if(o&&o.id!==PROF.id)PROF.all=false;
   const from=!$('lbPanel').hidden?'lb':!$('frPanel').hidden?'fr':onScr('s-lobby')?'lobby':onScr('s-prof')?PROF.from:'start';
   if(anyPanel()){Object.values(PANELS).forEach(([p,b])=>{$(p).hidden=true;$(b).setAttribute('aria-expanded','false')});document.body.style.overflow=''}
   /* one history entry: the open panel's entry becomes the profile's, so the phone's Back returns to the list */
@@ -4703,10 +4719,13 @@ function profDraw(){
       const r=el('tr');r.append(el('th','',l),el('td',a>b?'w':'',f(a)),el('td',b>a?'w':'',f(b)));tb.append(r)});
     parts.push(el('h3','pfh','Ti i '+name),tb);
   }
-  /* badges: the earned ones first, the others grey with what is needed */
-  const got=BADGES.filter(b=>b[3](S1)),bx=el('div','pfbad');
-  got.concat(BADGES.filter(b=>!b[3](S1))).forEach(b=>{const yes=got.includes(b),c=el('div','pfb '+(yes?'yes':'no'));c.append(el('i','',b[0]),el('b','',b[1]),el('span','',b[2].replace(/ €/g,' €')));bx.append(c)});
+  /* badges: 9 at first (user, 13 Dec), the earned ones first (the hardest first), then grey the next ones to get;
+     the green button shows all of them */
+  const got=BADGES.filter(b=>b[3](S1)),list=got.slice().reverse().concat(BADGES.filter(b=>!b[3](S1))),bx=el('div','pfbad'+(PROF.all?' all':''));
+  list.forEach((b,k)=>{const yes=got.includes(b),c=el('div','pfb '+(yes?'yes':'no')+(k>=9?' more':''));c.append(el('i','',b[0]),el('b','',b[1]),el('span','',b[2].replace(/ €/g,'\u00a0€')));bx.append(c)});
   parts.push(el('h3','pfh',`Značke ${got.length}/${BADGES.length}`),bx);
+  if(list.length>9){const more='Vidi još ('+(list.length-9)+')',mb=el('button','go pfmore',PROF.all?'Prikaži manje':more);mb.type='button';
+    mb.onclick=()=>{PROF.all=bx.classList.toggle('all');mb.textContent=PROF.all?'Prikaži manje':more;if(!PROF.all)bx.scrollIntoView({block:'nearest'})};parts.push(mb)}
   if(PROF.err)parts.push(el('p','pfnote bad',PROF.err));
   const card=el('div','setup pfsetup');card.append(...parts);  /* where the start screen has Igraj online / offline */
   box.append(back,hero,card);
