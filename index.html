@@ -75,11 +75,13 @@ button:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 .metag svg{flex:none;width:14px;height:14px;fill:none;stroke:var(--me);stroke-width:2.4;stroke-linecap:round}
 .phase{color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp{flex:1}
+.hudav{flex:1 1 0;min-width:0;display:flex;justify-content:center;align-self:center}.hudav .rh{width:42px;height:42px;box-shadow:0 0 0 2px var(--me)}.hudav .rh.hu{box-shadow:0 0 0 2px var(--hunt)}.hudav.n2 .rh,.hudav.n3 .rh,.hudav.n4 .rh{width:34px;height:34px}.hudav .rh+.rh{margin-left:-6px}.hudav .rh svg{display:block;width:100%;height:100%}
 .pts{text-align:right;line-height:1.1;font-size:13px;color:var(--mute)}
 .pts b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}
 @media(max-width:400px){.top{gap:6px}.brand{font-size:19px}.pts{font-size:12px}.pts b{font-size:19px}}
 /* narrow phones (Android ~360px): smaller round buttons and edges so the whole user name and the streak fit; the streak is never cut */
 .metag .fl{flex:none;margin-left:4px}
+.metag .mst{flex:none;width:10px;height:10px;margin:0 2px;border-radius:50%;background:var(--me);box-shadow:0 0 6px rgba(214,245,59,.6)}.metag .mst.wait{background:#ffb547;box-shadow:0 0 6px rgba(255,181,71,.6)}.metag .mst.off{background:var(--bad);box-shadow:0 0 6px rgba(255,80,80,.6)}
 @media(max-width:400px){.top{gap:5px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.frbtn,.mute{width:40px;height:40px}}
 .frbtn{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:#000;border:2px solid var(--me);color:var(--me);padding:0;display:grid;place-items:center}
 .frbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -121,7 +123,7 @@ h2{font:800 30px/1.05 "Barlow Condensed",sans-serif;margin:26px 0 12px}
 .row.caught{background:linear-gradient(90deg,var(--hunt) 50%,var(--me) 50%)}
 .row.offer{background:#1e1c26;color:var(--me);border:2px dashed color-mix(in srgb,var(--me) 60%,transparent)}
 .row.fin{background:conic-gradient(#f3e6d6 25%,#1a1512 0 50%,#f3e6d6 0 75%,#1a1512 0) 0 0/16px 16px}
-.row.fin span{background:var(--chalk);color:#1a1512;padding:3px 8px;border-radius:5px}
+.row.fin>span:not(.rh){background:var(--chalk);color:#1a1512;padding:3px 8px;border-radius:5px}
 .row.fin.me{background:var(--me)}
 .hp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--hunt) 55%,transparent);background:var(--card);color:var(--ink);margin-bottom:6px}.hp[hidden]{display:none}
 .hp .hpi{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1f3346,#0d141c 72%);display:grid;place-items:center}
@@ -586,7 +588,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 <div class="app">
   <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b style="left:12%"></b><b style="left:38%"></b><b style="left:64%"></b><b style="left:90%"></b></div>
   <header class="top">
-    <div class="brand"><button type="button" class="logo" id="logoBtn" aria-label="Naslovna"><span class="kv">KVIZ:</span> <span class="tz">Trka <b>znanja</b></span></button><button class="metag" id="meTag" hidden aria-label="Moj račun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span id="meName"></span><span class="fl" id="streak" hidden></span></button></div>
+    <div class="brand"><button type="button" class="logo" id="logoBtn" aria-label="Naslovna"><span class="kv">KVIZ:</span> <span class="tz">Trka <b>znanja</b></span></button><button class="metag" id="meTag" hidden aria-label="Moj račun"><i class="mst" id="meSt" aria-hidden="true"></i><span id="meName"></span><span class="fl" id="streak" hidden></span></button></div>
     <div class="phase" id="phase">Postavke igre</div>
     <div class="sp"></div>
     <span class="net" id="netDot" hidden></span>
@@ -664,7 +666,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">8faffb5477</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">84a34bc8bc</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -677,7 +679,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     <section class="scr" id="s-cash">
       <p class="who" id="cashWho"></p>
       <div class="bar"><i id="cashBar"></i></div>
-      <div class="hud"><span class="big" id="cashTime">60</span><span>s</span><span class="sp"></span><span>točnih</span><span class="big me" id="cashN">0</span></div>
+      <div class="hud"><span class="big" id="cashTime">60</span><span>s</span><span class="hudav" id="cashAv"></span><span>točnih</span><span class="big me" id="cashN">0</span></div>
       <div class="qcard" id="cashQ"></div>
     </section>
 
@@ -695,14 +697,14 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 
     <section class="scr" id="s-fin1">
       <div class="bar"><i id="f1Bar"></i></div>
-      <div class="hud"><span class="big" id="f1Time">120</span><span>s</span><span class="sp"></span><span>koraci</span><span class="big me" id="f1N">1</span></div>
+      <div class="hud"><span class="big" id="f1Time">120</span><span>s</span><span class="hudav" id="f1Av"></span><span>koraci</span><span class="big me" id="f1N">1</span></div>
       <p class="status" id="f1Note"></p>
       <div class="qcard" id="f1Q"></div>
     </section>
 
     <section class="scr" id="s-fin2">
       <div class="bar"><i id="f2Bar" style="background:var(--hunt)"></i></div>
-      <div class="hud"><span class="big" id="f2Time">120</span><span>s</span><span class="sp"></span><span>lovac</span><span class="big hunt" id="f2C">0</span><span>od</span><span class="big me" id="f2T">0</span></div>
+      <div class="hud"><span class="big" id="f2Time">120</span><span>s</span><span class="hudav" id="f2Av"></span><span>lovac</span><span class="big hunt" id="f2C">0</span><span>od</span><span class="big me" id="f2T">0</span></div>
       <div class="meter" id="meter"></div>
       <p class="status" id="f2Status"></p>
       <div class="qcard" id="f2Q"></div>
@@ -2551,6 +2553,16 @@ function drawTrack(el,me,hunt,opt){
   el.innerHTML=rows;
 }
 
+/* online: the head of whoever answers, between the clock and the score (user, 13 Dec): the player in the cash
+   round, the finalists in the final, the chaser when the chaser answers; offline the place stays empty */
+function hunterSvg(){const h=HUNT();return h.img?`<svg viewBox="${h.hc||'0 0 512 512'}"><image href="${h.img}" width="512" height="512"/></svg>`:h.human?avHead(h.av).innerHTML:''}
+function hudAv(id,who){const el=$(id);if(!el)return;el.innerHTML='';el.className='hudav';
+  if(!NET.on||!who)return;
+  const L=(who==='hunt'?[{hu:1,html:hunterSvg()}]:who.filter(Boolean).map(p=>({html:avHead(p.av).innerHTML}))).filter(x=>x.html);
+  el.className='hudav n'+L.length;
+  L.forEach(x=>{const s=document.createElement('span');s.className='rh'+(x.hu?' hu':'');s.innerHTML=x.html;el.appendChild(s)})}
+const finHeads=()=>(T.ans||[]).map(i=>T.players[i]).filter(p=>p&&!p.gone&&!p.hunter);
+
 /* screens */
 function lights(m){$('lights').className='lights'+(m?' '+m:'')}
 function show(id,phase){lights('');if(id!=='s-end'){const b=document.getElementById('badBox');if(b)b.hidden=true}if(id!=='s-start'&&typeof popHide==='function'){POPH=false;popHide()}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('phase').textContent=phase;scrollTo(0,0)}
@@ -2672,7 +2684,7 @@ function startCash(){
   clearTimers();
   G={cash:0,n:0,tick:-1};if(R)R.pl.push({cash:bucket(),off:null,eur:0,ch:bucket(),hc:0,home:null});
   show('s-cash','Brza runda');setPts('Novac',0);$('cashN').textContent='0';
-  $('cashWho').textContent=many()?P().name:'';
+  $('cashWho').textContent=many()?P().name:'';hudAv('cashAv',[P()]);
   const tk=timerTick('cashTime','cashBar',CASH_S);
   G.clk=makeClock(CASH_S,NET.g?t=>{tk(t);const s=Math.ceil(t);if(s!==G.sent){G.sent=s;tell({t:'cclk',left:t})}}:tk,()=>{
     $('cashQ').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);tell({t:'cend'});later(startOffer,1000)});
@@ -2775,7 +2787,7 @@ function chaseQ(){
 function startFin1(){
   clearTimers();
   G={steps:T.head,tick:-1};if(R)R.fin={head:T.head,res:T.rescue?1:0,run:bucket(),tgt:0,hc:0,hw:0,pt:0,pb:0,left:0};
-  show('s-fin1','Finale: vaša trka');setPts('U igri',T.prize);$('f1N').textContent=G.steps;
+  show('s-fin1','Finale: vaša trka');setPts('U igri',T.prize);$('f1N').textContent=G.steps;hudAv('f1Av');
   $('f1Note').textContent=(T.rescue&&many()&&T.solo!=null?T.players[T.solo].name+' igra sam. ':'')+`Prednost: ${T.head} ${korak(T.head)}. Svaki točan odgovor je još jedan korak.`;
   G.clk=makeClock(FIN_S,timerTick('f1Time','f1Bar',FIN_S),()=>{
     $('f1Q').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);later(startFin2,1200)});
@@ -2793,7 +2805,7 @@ function nextFin1(){
 /* 4b. final: chaser run with pushbacks */
 function startFin2(){
   const h=HUNT();G.c=0;G.target=G.steps;G.tick=-1;G.over=false;if(R&&R.fin)R.fin.tgt=G.target;
-  show('s-fin2','Finale: lovac juri');drawMeter();
+  show('s-fin2','Finale: lovac juri');drawMeter();hudAv('f2Av');
   status('f2Status',`<b>${h.name}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('imate','imaš')} ${pbS()} sekundi za točan odgovor koji donosi korak više.`);
   G.clk=makeClock(FIN_S,timerTick('f2Time','f2Bar',FIN_S),()=>{if(G.over)return;G.over=true;later(()=>end(true),900)});
   later(huntTurn,1200);
@@ -2866,7 +2878,7 @@ function end(win,stage){
   clearTimers();
   const h=HUNT(),box=$('endBox'),hu=amHunter(),prize=win&&!hu?T.prize:0;
   if(hu){endHunter(win,stage);return}
-  if(R){R.win=win?1:0;R.prize=prize;R.end=stage==='all'||stage==='gone'?'chase':stage||'final';if(R.fin&&stage!=='chase'&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(win,myShare(prize))}
+  if(R){R.win=win?1:0;R.prize=prize;R.end=stage==='all'||stage==='gone'?'chase':stage||'final';if(R.fin&&stage!=='chase'&&G.clk)R.fin.left=Math.round(G.clk.left);saveStats(R);unsent++;R=null;acctGame(win&&myIn(),myShare(prize))}
   endStatsBox();
   const rec=win&&prize>myBest();
   if(win&&prize>best){best=prize;saveLS("tz-best",best)}
@@ -3258,7 +3270,12 @@ function rxShow(m){
 }
 const onScr=id=>$(id).classList.contains('on');
 function netNote(t){$('lobbyNote').className='fb no';$('lobbyNote').textContent=t;$('netFb').textContent=t}
-function netDot(){const d=$('netDot');d.hidden=!NET.on;if(!NET.on)return;const ok=netUpNow();d.classList.toggle('ok',ok);d.textContent=ok?'Spojeno':'Spajam…'}
+/* the dot next to the user name (user, 13 Dec; the word Spojeno pushed the name away): green = connected,
+   yellow = a room is connecting again, red = no internet */
+function netDot(){$('netDot').hidden=true;const d=$('meSt');if(!d)return;
+  const off=navigator.onLine===false,wait=!off&&NET.on&&!netUpNow();
+  d.className='mst'+(off?' off':wait?' wait':'');d.title=off?'Nema interneta':wait?'Spajam se…':'Spojen'}
+addEventListener('online',()=>netDot());addEventListener('offline',()=>netDot());setTimeout(()=>netDot(),0);
 function netSend(m){
   m.f=NET.id;m.s=++NET.seq;m.v=NETV;const s=JSON.stringify(m);
   let sent=false;NET.conns.forEach(c=>{if(c.send(s))sent=true});
@@ -3618,7 +3635,7 @@ function onTurn(m){
 function specCashScreen(){
   if(onScr('s-cash'))return;
   NET.waiting=false;NET.spec=null;show('s-cash','Brza runda: '+nameOf(T.idx));
-  $('cashWho').textContent=nameOf(T.idx);$('cashN').textContent='0';setPts('Novac',0);$('cashTime').textContent=CASH_S;$('cashBar').style.width='100%';$('cashQ').innerHTML='';
+  $('cashWho').textContent=nameOf(T.idx);hudAv('cashAv',[T.players[T.idx]]);$('cashN').textContent='0';setPts('Novac',0);$('cashTime').textContent=CASH_S;$('cashBar').style.width='100%';$('cashQ').innerHTML='';
 }
 function specCq(m){
   if(!Array.isArray(m.q))return;specCashScreen();
@@ -3725,7 +3742,7 @@ function onFinal(m){
 }
 function showF1(){
   T.sub='f1';if(!NET.host)G={steps:T.head,tick:-1,target:0,c:0};
-  show('s-fin1','Finale: vaša trka');setPts('U igri',T.prize);$('f1N').textContent=G.steps;
+  show('s-fin1','Finale: vaša trka');setPts('U igri',T.prize);$('f1N').textContent=G.steps;hudAv('f1Av',finHeads());
   $('f1Time').textContent=FIN_S;$('f1Bar').style.width='100%';
   $('f1Note').textContent=(T.rescue?nameOf(T.solo)+' igra sam. ':'')+`Prednost: ${T.head} ${korak(T.head)}. Svaki točan odgovor je još jedan korak.`;
   $('f1Q').innerHTML='<p class="status">Prvo pitanje stiže…</p>';NET.fv=null;
@@ -3733,7 +3750,7 @@ function showF1(){
 function showF2(m){
   T.sub='f2';if(!NET.host){G.c=0;G.target=+m.target||0;G.tick=-1}
   if(R&&R.fin)R.fin.tgt=G.target;
-  const h=HUNT();show('s-fin2','Finale: lovac juri');drawMeter();$('f2Time').textContent=FIN_S;$('f2Bar').style.width='100%';$('f2Q').innerHTML='';
+  const h=HUNT();show('s-fin2','Finale: lovac juri');drawMeter();hudAv('f2Av','hunt');$('f2Time').textContent=FIN_S;$('f2Bar').style.width='100%';$('f2Q').innerHTML='';
   status('f2Status',amHunter()?`<b>Ti si lovac.</b> Moraš stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješiš, sat stane, a ekipa ima ${pbS()} sekundi za točan odgovor.`
     :`<b>${esc(h.name)}</b> mora stići <b>${G.target}</b> ${korak(G.target)} za 2 minute. Kad pogriješi, sat stane, a ${V('imate','imaš')} ${pbS()} sekundi za točan odgovor koji donosi korak više.`);
 }
@@ -3745,7 +3762,7 @@ function showFq(m){
   if(ph===1&&m.steps!=null){G.steps=+m.steps;$('f1N').textContent=G.steps}
   const can=T.ans.includes(NET.me),q=m.q,o=Array.isArray(m.o)?m.o:null;
   const who=ph===2?(o?'Vaša prilika':'Vaša prilika, lovac je rekao „'+String(m.wrong||'')+'”'):'';
-  const v=NET.fv={id:m.id,ph,q,o,el,btns:null,res:false,t0:performance.now()};
+  const v=NET.fv={id:m.id,ph,q,o,el,btns:null,res:false,t0:performance.now()};if(ph===2)hudAv('f2Av',finHeads());
   if(o)v.btns=renderQ(el,q,o,can?i=>{v.btns[i].classList.add('pick');netAnswer({id:m.id,pick:i});preMark(v,i)}:null,who);
   else if(can)renderOpen(el,q,(c,fb)=>{netAnswer({id:m.id,txt:c});preOpen(v,c,fb)},who);
   else{head(el,q,who);const p=document.createElement('p');p.className='chs';p.textContent='Odgovara: '+T.ans.map(nameOf).join(', ');el.appendChild(p)}
@@ -3792,7 +3809,7 @@ function showHq(m){
   NET.qmax=Math.max(NET.qmax,+m.id||0);
   if(!Array.isArray(m.q)||(NET.hv&&NET.hv.id===m.id))return;
   const h=HUNT(),el=$('f2Q'),o=Array.isArray(m.o)?m.o:null;
-  const v=NET.hv={id:m.id,q:m.q,o,btns:null,say:null,done:false};NET.fv=null;
+  const v=NET.hv={id:m.id,q:m.q,o,btns:null,say:null,done:false};NET.fv=null;hudAv('f2Av','hunt');
   if(amHunter()){
     const send=a=>{if(v.sent)return;v.sent=true;huntAns(Object.assign({id:m.id},a));huntPre(v,a)};
     if(o)v.btns=renderQ(el,m.q,o,i=>{v.btns[i].classList.add('pick');send({pick:i})},'Ti odgovaraš');
@@ -4802,9 +4819,19 @@ $('invNo').onclick=dropInvite;
 function myShare(prize){
   if(!prize)return 0;
   if(!many())return prize;
+  /* a team on one phone is one account: it gets the biggest amount one player brought home, never more than the
+     prize (user, 13 Dec: 10.000 + 5.000 + 2.500 + 2.500 -> 10.000 €) */
+  if(!NET.on)return Math.min(prize,Math.max(0,...T.players.filter(p=>!p.hunter&&p.home).map(p=>+p.amount||0)));
   const me=NET.on?T.players[NET.me]:(T.players.find(p=>signedIn()&&p.name===ACCT.name)||T.players[0]);
   if(!me||me.hunter||!(T.rescue||me.home))return 0;
   return Math.floor(prize/Math.max(1,T.split)/10)*10;
+}
+/* a team win is a win on the account only for a player who reached the final (user, 13 Dec: a player caught
+   in the chase got a win in the ranking without any money) */
+function myIn(){
+  if(!many()||!NET.on)return true;  /* one phone = one account: the team's win is its win */
+  const me=NET.on?T.players[NET.me]:(T.players.find(p=>signedIn()&&p.name===ACCT.name)||T.players[0]);
+  return !!me&&!me.hunter&&!!(T.rescue||me.home);
 }
 function acctGame(win,prize){
   if(!ACCT_OK||!signedIn()||!FB)return;
