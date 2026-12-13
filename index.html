@@ -693,7 +693,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">2eebed2fdd</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">c9728b5030</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2207,6 +2207,9 @@ const HUNTERS=[
    catch:['Puf! Nisi me ni vidio.','Brže, više, jače. Ja.'],miss:['Prebrzo sam pritisnuo, priznajem.','Jesi li ti to pobjegao? Vidjet ćemo.']}
 ];
 const $=id=>document.getElementById(id);
+/* errors of the game's own code (not the Firebase library's, nor its expected network refusals) go to errNote */
+addEventListener('error',e=>{if(e&&e.message&&!/^Script error/.test(e.message)&&(!e.filename||e.filename.split('#')[0].split('?')[0]===location.href.split('#')[0].split('?')[0]))errNote(e)});
+addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(r&&(r.name==='FirebaseError'||r.code))return;errNote(e,'async')});
 const fmt=n=>n.toLocaleString('hr-HR');
 const eur=n=>fmt(n)+' €';
 const rnd=a=>a[Math.random()*a.length|0];
@@ -2394,9 +2397,29 @@ function dist(n,ans,person){
   }
   return best;
 }
-let VOCAB=[];
+let VOCAB=[],QFAIL=false;
+/* an error that would otherwise be silent: written small at the bottom of the start screen (a player can send a picture) */
+function errNote(e,where){
+  try{console.error(where||'',e);
+    const m=String(e&&(e.message||e.reason&&e.reason.message||e.reason)||e).slice(0,140)+(where?' ['+where+']':'')+(e&&e.lineno?' @'+e.lineno:'');
+    let n=$('errNote');if(!n){n=document.createElement('p');n.id='errNote';n.className='note';n.style.cssText='color:#ff8a7a;font-size:12px;word-break:break-word';const s=$('srcNote');if(!s)return;s.after(n)}
+    n.textContent='Greška (pošalji sliku ovoga): '+m;
+  }catch(x){}
+}
+
+/* runs fn as soon as the questions are there; if loading failed, it tries again; the note says what is happening */
+function whenQ(fn,say){
+  if(Q.length){fn();return}
+  if(QFAIL){QFAIL=false;loadQuestions(0)}
+  say('Učitavam pitanja…');
+  const t0=Date.now(),w=()=>{if(Q.length){say('');fn();return}
+    if(QFAIL||Date.now()-t0>30000){say('Pitanja se nisu učitala. Zatvori igru i otvori je ponovno.');return}
+    setTimeout(w,300)};
+  setTimeout(w,300);
+}
 /* how a name sounds, written the Croatian way, so that a spoken (or typed) „Šekspir”, „Džon”, „Čajkovski”
    meets „Shakespeare”, „John”, „Tchaikovsky”. Used on both sides, after the exact check has failed. */
+loadQuestions(0);  /* early on purpose: the work runs a moment later, after the start-up code */
 const NAMEFIX={michael:'majkl',george:'dzordz',james:'dzejms',charles:'carls',richard:'rickard',joseph:'dzozef',stephen:'stiven',steven:'stiven',
   william:'viljam',thomas:'tomas',paul:'pol',mary:'meri',jane:'dzejn',kate:'kejt',david:'dejvid',jean:'zan',jacques:'zak',pierre:'pjer'};
 /* only in words spelled the English way: Python → pajton, Kyoto → kjoto, Joyce → jojs, Hawking → hoking, Disney → disni, Facebook → fejsbuk */
@@ -2770,7 +2793,7 @@ function drawHunters(){
   document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);if(S.hp){S.hp=false;saveSet()}drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
 }
 $('hpBtn').onclick=()=>{S.hp=true;saveSet();drawHunters()};
-function home(){clearTimers();show('s-start','Postavke igre');setMoney();drawStreak();drawDaily();drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000});badLogin()}
+function home(){clearTimers();show('s-start','Postavke igre');[setMoney,drawStreak,drawDaily,drawSetup,drawFriends,drawHunters,()=>drawTrack($('demoTrack'),4,1,{amount:6000}),badLogin].forEach(f=>{try{f()}catch(e){errNote(e,'home')}})}
 
 /* team flow */
 function newGame(){
@@ -3036,7 +3059,7 @@ function end(win,stage){
   const sl=$('shareList');sl.innerHTML='';
   if(win&&many()){
     const share=Math.floor(prize/T.split/10)*10;
-    T.players.filter(p=>!p.hunter&&(T.rescue||p.home)).forEach(p=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
+    T.players.filter(p=>!p.hunter&&(T.rescue||finIn(p))).forEach(p=>{const li=document.createElement('li'),n=document.createElement('b'),s=document.createElement('span');
       n.textContent=p.name;s.textContent=eur(share);li.className='home';li.append(n,s);sl.appendChild(li)});
   }
   const ok=T.hist.filter(x=>x.ok).length;
@@ -3448,7 +3471,7 @@ function netUp(){
   const q=NET.queue;NET.queue=[];q.forEach(s=>NET.conns.forEach(c=>c.send(s)));
   if(Date.now()-NET.hiAt<1500)return;NET.hiAt=Date.now();
   if(NET.host){hostRoom();if(NET.g){if(NET.last)netSend(NET.last);if(NET.lastQ)netSend(NET.lastQ)}}
-  else{netSend({t:'hi',name:NET.name,av:myAv()});netResync()}
+  else{NET.backAt=Date.now();netSend({t:'hi',name:NET.name,av:myAv()});netResync()}
 }
 
 /* keep the screen on while in a room, and check the connection when the phone comes back */
@@ -3456,7 +3479,7 @@ let WL=null;
 async function wakeLock(){try{if(NET.on&&!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible'){NET.hidAt=Date.now();return}
-  if(NET.on){wakeLock();NET.conns.forEach(c=>c.check());if(NET.hidAt&&Date.now()-NET.hidAt>5000)hostAway()}
+  if(NET.on){wakeLock();NET.conns.forEach(c=>c.check());if(NET.hidAt&&Date.now()-NET.hidAt>5000){NET.backAt=Date.now();hostAway()}}
   NET.hidAt=0;
 });
 addEventListener('online',()=>{if(NET.on)NET.conns.forEach(c=>c.check())});
@@ -3549,7 +3572,7 @@ function hostSetHc(id,on){
   hostRoom();
 }
 function hostRoom(){netSend({t:'room',pl:NET.roster,h:S.hp?HP_ID:sel,m:S.mode,g:!!NET.g,hc:S.hp?NET.hc:null});if(onScr('s-lobby'))netLobbyList()}
-function hostPhase(m){m.k=(m.gid||NET.g.gid)+':'+m.t+(m.i!=null?':'+m.i:'');NET.last=m;NET.lastQ=null;netAll(m)}
+function hostPhase(m){if(['f1','f2','end'].includes(m.t)&&T.phase==='final'&&Array.isArray(T.ans))m.fin=finInfo();m.k=(m.gid||NET.g.gid)+':'+m.t+(m.i!=null?':'+m.i:'');NET.last=m;NET.lastQ=null;netAll(m)}
 function hostStart(){
   if(!NET.host)return;
   const pl=NET.roster.filter(p=>online(p.id)),gid=Math.random().toString(36).slice(2,8);
@@ -3571,7 +3594,7 @@ function hostStart(){
 $('mkRoom').onclick=()=>{
   const nm=cleanName($('netName').value);
   if(!nm){netNote('Upiši svoje ime.');$('netName').focus();return}
-  if(!Q.length){netNote('Pitanja se još učitavaju, pričekaj trenutak.');return}
+  if(!Q.length){whenQ(()=>$('mkRoom').click(),netNote);return}
   S.me=nm;saveSet();netNote('');netCreate();
 };
 $('joinForm').onsubmit=e=>{
@@ -3579,7 +3602,7 @@ $('joinForm').onsubmit=e=>{
   const nm=cleanName($('netName').value),code=$('joinCode').value.toUpperCase().replace(/[^A-Z]/g,'');
   if(!nm){netNote('Upiši svoje ime.');$('netName').focus();return}
   if(code.length!==5){netNote('Kod sobe ima 5 slova.');$('joinCode').focus();return}
-  if(!Q.length){netNote('Pitanja se još učitavaju, pričekaj trenutak.');return}
+  if(!Q.length){whenQ(()=>$('joinForm').requestSubmit?$('joinForm').requestSubmit():$('joinForm').onsubmit({preventDefault(){}}),netNote);return}
   S.me=nm;saveSet();netNote('');netJoin(code);
 };
 $('lobbyGo').onclick=hostStart;
@@ -3591,7 +3614,7 @@ $('lobbyInvite').onclick=()=>{
 };
 
 /* every message from the room */
-const HOSTMSG=new Set(['turn','pick','final','f1','f2','end','fq','hq','fr','ha','clk','f1end','gone']);
+const HOSTMSG=new Set(['turn','pick','final','f1','f2','end','fq','hq','fr','ha','clk','f1end','gone','back']);
 function netOn(m){
   const H=NET.host;
   switch(m.t){
@@ -3652,7 +3675,7 @@ function netOn(m){
     case 'gone':{
       const p=T.players[m.i];if(!p||p.gone)return;
       if(p.hunter){p.gone=true;hcAbort();return}  /* the player-chaser left: the game stops, everyone back to the room */
-      p.gone=true;if(T.phase==='chase'&&!p.done){p.done=true;p.home=false}
+      p.gd=p.done;p.gone=true;if(T.phase==='chase'&&!p.done){p.done=true;p.home=false}
       T.bank=T.players.reduce((a,x)=>a+(x.home?x.amount:0),0);
       goneNote(m.i);
       if(H&&T.phase==='final'&&['f1','f1x','f2'].includes(T.sub)&&!T.ans.some(j=>!T.players[j].gone)){G.over=true;clearTimers();hostPhase({t:'end',win:false});return}
@@ -3660,18 +3683,25 @@ function netOn(m){
       else if(!playing())netWait();
       if(H)hostStep();return;
     }
+    case 'back':{  /* a player marked as gone is connected again: in the game again (a turn not played yet comes back too) */
+      const p=T.players[m.i];if(!p||!p.gone||p.hunter)return;
+      p.gone=false;if(T.phase==='chase'&&p.gd===false&&m.i>T.idx){p.done=false;p.home=false;p.amount=0}
+      T.bank=T.players.reduce((a,x)=>a+(x.home?x.amount:0),0);
+      if(!playing()&&onScr('s-turn'))netWait();else netTeam();
+      return;
+    }
     case 'pick':return onPick();
     case 'final':return onFinal(m);
-    case 'f1':return showF1();
+    case 'f1':if(m.fin&&!T.finMsg)applyFin(m.fin);return showF1();
     case 'fq':NET.lastQ=m;return showFq(m);
     case 'fa':if(H)hostJudge(m);return;
     case 'fr':return showFr(m);
     case 'clk':if(!H){NET.left=+m.left||0;const f=m.p==='f2';timerTick(f?'f2Time':'f1Time',f?'f2Bar':'f1Bar',FIN_S)(+m.left||0)}return;
     case 'f1end':T.sub='f1x';if(NET.fv)NET.fv.res=true;$('f1Q').querySelectorAll('button,input').forEach(b=>b.disabled=true);beep(440,.4,'triangle',.08);return;
-    case 'f2':return showF2(m);
+    case 'f2':if(m.fin&&!T.finMsg)applyFin(m.fin);return showF2(m);
     case 'hq':NET.lastQ=m;return showHq(m);
     case 'ha':return showHa(m);
-    case 'end':T.sub='end';NET.fv=NET.hv=null;end(!!m.win,m.st==='all'||m.st==='gone'?m.st:undefined);return;
+    case 'end':if(m.fin)applyFin(m.fin);T.sub='end';NET.fv=NET.hv=null;end(!!m.win,m.st==='all'||m.st==='gone'?m.st:undefined);return;
     case 'rx':return rxShow(m);
   }
 }
@@ -3683,7 +3713,10 @@ function onHi(m){
     if(!p){if(NET.roster.length>=ROOM_MAX+(S.hp?1:0)){netSend({t:'full',to:m.f});return}p={id:m.f,name:''};NET.roster.push(p)}
     p.name=cleanName(m.name)||'Igrač '+NET.roster.length;p.av=avClean(m.av);hostRoom();return;
   }
-  if(T.players.some(x=>x.id===m.f)){hostRoom();if(NET.last)netSend(NET.last);if(NET.lastQ)netSend(NET.lastQ)}
+  if(T.players.some(x=>x.id===m.f)){
+    const bi=T.players.findIndex(x=>x.id===m.f),bp=T.players[bi];
+    if(bp.gone&&!bp.hunter&&T.phase==='chase'){NET.byes.delete(m.f);netAll({t:'back',i:bi})}  /* was away, not gone for good */
+    hostRoom();if(NET.last)netSend(NET.last);if(NET.lastQ)netSend(NET.lastQ)}
   else netSend({t:'busy',to:m.f});
 }
 
@@ -3746,7 +3779,8 @@ function netRefresh(){
     if(NET.host&&!NET.hold)T.players.forEach((p,i)=>{if(i!==NET.me&&!p.gone&&!online(p.id))netAll({t:'gone',i})});  /* closed the app: out of the game */
     if(NET.host&&NET.ht&&Date.now()-(NET.annAt||0)>3500){NET.annAt=Date.now();netSend({t:'host',i:NET.me,ht:NET.ht})}
     else if(!NET.host&&!NET.hold){const h=T.players[NET.hi];
-      if(h&&(h.gone||!online(h.id))&&T.players.findIndex((p,i)=>i!==NET.hi&&!p.gone&&online(p.id))===NET.me)hostTake()}
+      /* a phone just back from the background or a lost connection first waits 8 s to hear the host, so it does not take over by mistake */
+      if(h&&(h.gone||!online(h.id))&&Date.now()-(NET.backAt||0)>8000&&T.players.findIndex((p,i)=>i!==NET.hi&&!p.gone&&online(p.id))===NET.me)hostTake()}
   }
   if(onScr('s-lobby'))netLobbyList();
   else if(NET.g&&NET.waiting&&onScr('s-turn'))netWait();
@@ -3865,6 +3899,18 @@ function onPick(){
     netTeam();go.hidden=true;
   }
 }
+/* the final's facts (prize, how it is shared, who is in it); the host adds them to f1, f2 and end, so a phone
+   that was away when 'final' came (screen off, another app) still gets its share at the end (Emil, 13 Dec) */
+function finInfo(){return {head:T.head,prize:T.prize,split:T.split,rescue:!!T.rescue,ans:T.ans}}
+function applyFin(f){
+  if(!f||!Array.isArray(f.ans))return;
+  const ans=f.ans.map(Number).filter(i=>T.players[i]);
+  Object.assign(T,{phase:'final',head:+f.head||1,prize:+f.prize||0,split:+f.split||1,rescue:!!f.rescue,ans,solo:f.rescue?ans[0]:null});
+  if(!T.finMsg)T.finMsg=Object.assign({t:'final'},f);
+  if(R&&!R.fin)R.fin={head:T.head,res:T.rescue?1:0,run:bucket(),tgt:0,hc:0,hw:0,pt:0,pb:0,left:0};
+}
+/* is this player in the final? Online the host's list of finalists decides */
+const finIn=p=>NET.on&&Array.isArray(T.ans)&&T.finMsg?T.ans.includes(T.players.indexOf(p)):!!p.home;
 function onFinal(m){
   T.phase='final';T.sub='wait';T.finMsg=m;NET.waiting=false;
   const ans=(Array.isArray(m.ans)?m.ans:[]).map(Number).filter(i=>T.players[i]);
@@ -4440,13 +4486,13 @@ async function acctUser(u){
   try{const s=await F.getDoc(F.doc(db,'users',u.uid));d=s.exists()?s.data():null}
   catch(e){if(ACCT&&ACCT.uid===u.uid&&ACCT.name){acctLive()}return}  /* offline: keep playing with the saved account */
   if(!d||!d.name){ACCT={uid:u.uid,name:''};if(!NET.g)unameShow();return}
-  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));badSeed();badLogin();
+  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}
   const sv=avClean(d.av);
   const flat=x=>x&&typeof x==='object'?JSON.stringify(x,Object.keys(x).sort()):'';
   if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv));if(flat(sv)!==flat(d.av))avPush(u.uid,sv)}  /* a look the game had to correct (e.g. loose komplet parts) is saved corrected, or the rules refuse every later write */
   else if(ACCT.av)avPush(u.uid,ACCT.av);  /* a look saved only on the phone goes to the account */
-  if(onScr('s-auth')||onScr('s-uname')||(!ACCT.av&&preGame()&&!onScr('s-avatar')&&!NET.g))avOrHome();else drawFriends();
-  refOffer();
+  try{if(onScr('s-auth')||onScr('s-uname')||(!ACCT.av&&preGame()&&!onScr('s-avatar')&&!NET.g))avOrHome();else drawFriends()}catch(e){errNote(e,'user')}
+  try{refOffer()}catch(e){errNote(e,'ref')}
   acctLive();
   if(DELWANT){DELWANT=false;authNote='';delShow()}
 }
@@ -4462,7 +4508,7 @@ function acctLive(){
   seen();const t=setInterval(()=>{if(Date.now()-seenAt>=SEEN_MS-5000)seen()},30000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
-  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));badSeed();badLogin();const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
+  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'friends'),s=>{
     const ids=s.docs.map(d=>d.id);
     Object.keys(FR.watch).forEach(id=>{if(!ids.includes(id)){FR.watch[id]();delete FR.watch[id];delete FR.users[id]}});
@@ -4947,7 +4993,7 @@ $('xmasNo').onclick=()=>{$('xmasBox').hidden=true};
 
 /* invites: inviting makes a room (or uses the one you host) and leaves a note for the friend */
 async function inviteFriend(id,btn){
-  if(!Q.length)return;
+  if(!Q.length){whenQ(()=>inviteFriend(id,btn),frSay);return}
   if(NET.g||!(preGame()||onScr('s-end')||onScr('s-lobby'))){frSay('Prijatelje možeš pozvati kad ova igra završi.');return}
   frClose();
   if(!(NET.on&&NET.host&&!NET.g)){
@@ -4995,7 +5041,7 @@ setInterval(()=>{if(INV&&$('invBox').hidden)showInvite()},3000);
 const dropInvite=()=>{const i=INV;INV=null;$('invBox').hidden=true;if(i&&i.ref)INV_DONE.add(i.ref.id);if(i)FB.F.deleteDoc(i.ref).catch(()=>{});return i};
 $('invYes').onclick=()=>{
   if(!INV)return;
-  if(!Q.length){$('invText').textContent='Pitanja se još učitavaju, pričekaj trenutak pa prihvati.';return}
+  if(!Q.length){const i=INV;whenQ(()=>{if(INV===i)$('invYes').click()},t=>{if(t&&INV===i)$('invText').textContent=t});return}
   const i=dropInvite();
   if(!invQuiet())clearTimers();  /* accepted during a game: that game stops */
   if(NET.on){netBye();netClose(300)}
@@ -5014,7 +5060,7 @@ function myShare(prize){
      prize (user, 13 Dec: 10.000 + 5.000 + 2.500 + 2.500 -> 10.000 €) */
   if(!NET.on)return Math.min(prize,Math.max(0,...T.players.filter(p=>!p.hunter&&p.home).map(p=>+p.amount||0)));
   const me=NET.on?T.players[NET.me]:(T.players.find(p=>signedIn()&&p.name===ACCT.name)||T.players[0]);
-  if(!me||me.hunter||!(T.rescue||me.home))return 0;
+  if(!me||me.hunter||!(T.rescue||finIn(me)))return 0;
   return Math.floor(prize/Math.max(1,T.split)/10)*10;
 }
 /* a team win is a win on the account only for a player who reached the final (user, 13 Dec: a player caught
@@ -5022,15 +5068,15 @@ function myShare(prize){
 function myIn(){
   if(!many()||!NET.on)return true;  /* one phone = one account: the team's win is its win */
   const me=NET.on?T.players[NET.me]:(T.players.find(p=>signedIn()&&p.name===ACCT.name)||T.players[0]);
-  return !!me&&!me.hunter&&!!(T.rescue||me.home);
+  return !!me&&!me.hunter&&!!(T.rescue||finIn(me));
 }
 function acctGame(win,prize){
   if(!ACCT_OK||!signedIn()||!FB)return;
   const {F,db}=FB,st=ACCT.st||{},p=Math.max(0,Math.round(+prize||0));
-  badCheck(win,p);
   const u={'st.g':F.increment(1),'st.w':F.increment(win?1:0),'st.e':F.increment(p),'st.t':F.serverTimestamp()};
   if(p>(st.b||0))u['st.b']=p;
-  F.updateDoc(F.doc(db,'users',ACCT.uid),u).catch(()=>{});
+  F.updateDoc(F.doc(db,'users',ACCT.uid),u).catch(e=>errNote(e,'novac'));
+  try{badCheck(win,p)}catch(e){errNote(e,'bad')}
 }
 
 /* sharing the game: a message with the link, how to install it and the user name to add */
@@ -5150,8 +5196,8 @@ muteDraw();
 
 /* an invite link (…#soba=ABCDE) opens the join form with the code filled in */
 {const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(onScr('s-start'))popOpen('net')},400)}}
-if(ACCT_OK&&!signedIn())authShow();else home();
-acctStart();
+try{if(ACCT_OK&&!signedIn())authShow();else home()}catch(e){errNote(e,'start')}
+try{acctStart()}catch(e){errNote(e,'acct')}
 
 /* install as an app: Android/Chrome offers a prompt, iPhone needs Share → Add to Home Screen;
    the offline copy (sw.js) is only set up when the game is opened on its own, not inside another page */
@@ -5196,7 +5242,7 @@ function loadQuestions(n){
   (box?Promise.resolve().then(()=>JSON.parse(box.textContent))
       :fetch('questions.json',{cache:n?'reload':'default'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(d=>{
   Q=d;BY={};Q.forEach(q=>{q.k=qkey(q[0]);q.p=tpl(q[0]);q.open=!MCONLY.test(q[0])&&q[1].length<=40&&!/^„/.test(q[1])&&!q[2].some(w=>norm(w)===norm(q[1]));(BY[q[3]]=BY[q[3]]||[]).push(q)});
-  VOCAB=[...new Set(Q.flatMap(q=>[q[1],...q[2]]).flatMap(forms))];
+  try{VOCAB=[...new Set(Q.flatMap(q=>[q[1],...q[2]]).flatMap(forms))]}catch(e){console.error(e);VOCAB=[...new Set(Q.flatMap(q=>[q[1],...q[2]]).map(norm))]}
   CATS=Object.keys(BY).map(k=>({k,w:Math.sqrt(BY[k].length)}));
   QK=new Map(Q.map(q=>[q.k,q]));const sn=[...SEEN].filter(k=>QK.has(k));
   if(sn.length<SEEN.size){SEEN=new Set(sn);saveLS('tz-seen',JSON.stringify(sn))}
@@ -5205,10 +5251,9 @@ function loadQuestions(n){
 }).catch(err=>{Q=[];
     console.error('questions.json',err);
     if(n<3){setTimeout(()=>loadQuestions(n+1),800*(n+1));return}
-    btn.disabled=false;btn.textContent='Pitanja se nisu učitala. Dodirni za novi pokušaj.';
+    QFAIL=true;btn.disabled=false;btn.textContent='Pitanja se nisu učitala. Dodirni za novi pokušaj.';
   });
 }
-loadQuestions(0);
 }
 </script>
 <div id="rxFeed" aria-live="polite"></div>
