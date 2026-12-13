@@ -681,7 +681,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">3d05eaf925</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">c205692977</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -2647,7 +2647,7 @@ function drawHunters(){
   document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);if(S.hp){S.hp=false;saveSet()}drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
 }
 $('hpBtn').onclick=()=>{S.hp=true;saveSet();drawHunters()};
-function home(){clearTimers();show('s-start','Postavke igre');setMoney();drawStreak();drawDaily();drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})}
+function home(){clearTimers();show('s-start','Postavke igre');setMoney();drawStreak();drawDaily();drawSetup();drawFriends();drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000});badLogin()}
 
 /* team flow */
 function newGame(){
@@ -4317,7 +4317,7 @@ async function acctUser(u){
   try{const s=await F.getDoc(F.doc(db,'users',u.uid));d=s.exists()?s.data():null}
   catch(e){if(ACCT&&ACCT.uid===u.uid&&ACCT.name){acctLive()}return}  /* offline: keep playing with the saved account */
   if(!d||!d.name){ACCT={uid:u.uid,name:''};if(!NET.g)unameShow();return}
-  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));badSeed();
+  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));badSeed();badLogin();
   const sv=avClean(d.av);
   const flat=x=>x&&typeof x==='object'?JSON.stringify(x,Object.keys(x).sort()):'';
   if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv));if(flat(sv)!==flat(d.av))avPush(u.uid,sv)}  /* a look the game had to correct (e.g. loose komplet parts) is saved corrected, or the rules refuse every later write */
@@ -4339,7 +4339,7 @@ function acctLive(){
   seen();const t=setInterval(()=>{if(Date.now()-seenAt>=SEEN_MS-5000)seen()},30000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
-  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));badSeed();const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
+  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));badSeed();badLogin();const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'friends'),s=>{
     const ids=s.docs.map(d=>d.id);
     Object.keys(FR.watch).forEach(id=>{if(!ids.includes(id)){FR.watch[id]();delete FR.watch[id];delete FR.users[id]}});
@@ -4648,7 +4648,18 @@ let BADQ=[];
 const badKey=()=>'tz-badges:'+ACCT.uid;
 const badS=(st,sh)=>{st=st||{};sh=shClean(sh);const k={};sh.o.forEach(x=>{k[SHX.item(x)[2]]=1});return {g:st.g||0,w:st.w||0,b:st.b||0,e:st.e||0,o:sh.o.length,s:sh.s,p:!!k.poz,k,v:Object.keys(k).length}};
 function badSeen(){try{const v=localStorage.getItem(badKey());const a=v==null?null:JSON.parse(v);return Array.isArray(a)?a:null}catch(e){return null}}
-function badSeed(){if(signedIn()&&!badSeen())saveLS(badKey(),JSON.stringify(BADGES.filter(b=>b[3](badS(ACCT.st,ACCT.sh))).map(b=>b[1])))}
+/* the 20 badges added on 13 Dec are never written in silently: whoever has one gets the window once (user, 13 Dec) */
+const BADNEW=['Početnik','Prvi novci','Dvije pobjede','Džeparac','Pod kapom','Cool','Novi koraci','Novi stil','Pet pobjeda','Prvih 10.000',
+  'Na valu','Shopaholičar','Kompletan','Krupna lova','Lijepa ušteđevina','Svestran','Debeli novčanik','Iskusan','Garderoba','Strastven'];
+function badSeed(){if(signedIn()&&!badSeen())saveLS(badKey(),JSON.stringify(BADGES.filter(b=>b[3](badS(ACCT.st,ACCT.sh))&&!BADNEW.includes(b[1])).map(b=>b[1])))}
+/* badges earned but never shown on this phone: one window on the start screen as soon as the account's data is here
+   (opening the game, signing in, coming back to the start screen); never in a game or over another window */
+function badLogin(){
+  if(!signedIn()||!onScr('s-start')||NET.g||!$('badBox').hidden||!$('instW').hidden||!$('popW').hidden)return;
+  const seen=badSeen();if(!seen)return;
+  const q=BADGES.filter(b=>b[3](badS(ACCT.st,ACCT.sh))&&!seen.includes(b[1]));
+  if(q.length)setTimeout(()=>{if(!onScr('s-start')||NET.g)return;BADQ=q;badShow(1)},900);
+}
 function badCheck(win,p){
   const seen=badSeen();if(!seen)return;  /* the account's data never arrived on this phone: nothing to compare with */
   const st=ACCT.st||{},s=badS({g:(st.g||0)+1,w:(st.w||0)+(win?1:0),e:(st.e||0)+p,b:Math.max(st.b||0,p)},ACCT.sh);
