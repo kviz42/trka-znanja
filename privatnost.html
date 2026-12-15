@@ -29,7 +29,7 @@
 <main>
   <a class="back" href="./">‹ Natrag u igru</a>
   <h1>Privatnost i brisanje računa</h1>
-  <p class="mute">Kviz: Trka znanja · vrijedi od 11. 12. 2026. · <a href="uvjeti.html">Uvjeti korištenja</a></p>
+  <p class="mute">Kviz: Trka znanja · vrijedi od 15. 12. 2026. · <a href="uvjeti.html">Uvjeti korištenja</a></p>
 
   <p>Igru „Kviz: Trka znanja” izrađuje <b>kviz42</b> (fizička osoba iz Hrvatske). Igra je besplatna, nema reklama i ne prodaje se ništa za pravi novac. Ovdje piše koje podatke igra koristi, zašto i kako ih obrisati.</p>
   <p>Kontakt: <a id="contact" href="mailto:quarantinebeats42@gmail.com">quarantinebeats42@gmail.com</a></p>
@@ -42,13 +42,14 @@
     <li><b>Što vide drugi igrači:</b> tvoje korisničko ime, lik, statistiku, mjesto na ljestvici i jesi li sad aktivan. Tvoj e-mail ne vidi nitko.</li>
     <li><b>Na tvom mobitelu</b> (ne šalje se nikamo): postavke, statistika igara, već odigrana pitanja i rekord. Ako na kraju igre dodirneš „Pošalji statistiku”, sam biraš kome je šalješ.</li>
     <li><b>Igra na više mobitela:</b> dok igraš u sobi, poruke igre (korisničko ime, lik, odgovori i reakcije) idu ostalim igračima u sobi preko javnih poslužitelja za poruke (HiveMQ, EMQX, shiftr.io). Mi te poruke ne spremamo.</li>
+    <li><b>Obavijesti</b> (samo u instaliranoj igri, i samo ako ih uključiš): igra sprema oznaku tvog mobitela za obavijesti (Firebase Cloud Messaging) u tvoj račun; nitko drugi je ne vidi. Kad te prijatelj pozove u igru, pošalje zahtjev za prijateljstvo ili stigne poklon, mali program na usluzi Cloudflare Workers provjeri to u bazi i preko Googlea pošalje obavijest s korisničkim imenom pošiljatelja. Ništa ne sprema. Obavijesti isključiš na svom profilu u igri ili u postavkama mobitela; oznaka se briše i kad se odjaviš ili obrišeš račun.</li>
     <li><b>Mikrofon:</b> radi samo dok držiš gumb „Drži i govori”. Govor u tekst pretvara tvoj mobitel ili preglednik (na Androidu Google, na iPhoneu Apple); igra dobiva samo tekst i ne snima zvuk.</li>
   </ul>
 
   <h2>Što igra ne radi</h2>
   <ul>
     <li>Nema reklama ni praćenja (analitike).</li>
-    <li>Ne prodajemo i ne dajemo podatke nikome. Podatke za nas obrađuje samo Google (Firebase), za rad računa i baze.</li>
+    <li>Ne prodajemo i ne dajemo podatke nikome. Podatke za nas obrađuje samo Google (Firebase), za rad računa, baze i obavijesti, a za slanje obavijesti i Cloudflare.</li>
     <li>Nema plaćanja pravim novcem; novac u igri nije pravi.</li>
   </ul>
 

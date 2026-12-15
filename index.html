@@ -344,6 +344,8 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 /* account and friends */
 .authf{display:grid;gap:10px;margin-top:14px}
 .authf input{min-height:52px}
+.authf .pchk{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3;text-align:left;cursor:pointer}
+.authf .pchk[hidden]{display:none}.authf .pchk input{min-height:0;width:17px;height:17px;margin:0;padding:0;flex:none;accent-color:var(--me)}
 #s-del h2{margin:6px 0 8px;font:800 34px/1 "Barlow Condensed",sans-serif}.delwhat{margin:0 0 4px;padding-left:20px;color:var(--mute);line-height:1.4}.delwhat li{margin:6px 0}.go.del{background:var(--bad);color:#2a0600}
 .linkb{background:none;border:0;color:var(--mute);text-decoration:underline;font-weight:700;padding:10px 0;justify-self:start}
 .acct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--mute)}
@@ -380,6 +382,8 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 .inv[hidden]{display:none}
 /* the free daily database limit is used up (qNote): a calm note at the bottom, the game itself goes on */
 .qnote{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:55;max-width:520px;margin:0 auto;padding:10px 40px 10px 14px;border-radius:14px;border:2px solid #f0cc5e;background:var(--bg2);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 10px 30px #000c}
+.pask{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:54;max-width:520px;margin:0 auto;padding:14px;border-radius:16px;border:2px solid var(--me);background:var(--bg2);color:var(--ink);box-shadow:0 10px 30px #000c;font-size:15px;line-height:1.35}
+.pask p{margin:0 0 10px}.pask p b{color:var(--me)}.pask div{display:flex;gap:8px}.pask .go{flex:1;margin:0}.pask .btn{flex:none}
 .qnote b{color:#f6d36a}.qnote button{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 @keyframes invin{from{transform:translateY(-120%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.inv{animation:none}}
@@ -714,7 +718,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">cacd68cad6</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">af62a1f4b5</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -784,6 +788,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <form class="authf" id="authForm">
         <input type="email" id="authMail" placeholder="E-mail" aria-label="E-mail" autocomplete="email" autocapitalize="none" spellcheck="false" required>
         <input type="password" id="authPass" placeholder="Lozinka (barem 6 znakova)" aria-label="Lozinka" autocomplete="current-password" minlength="6" required>
+        <label class="pchk" id="authPushL" hidden><input type="checkbox" id="authPush" checked> 🔔 Šalji mi obavijesti kad me prijatelj pozove u igru, doda za prijatelja ili stigne poklon</label>
         <button class="go" id="authGo" type="submit">Prijavi se</button>
       </form>
       <p class="hint" id="authTerms" hidden>Izradom računa prihvaćaš <a href="uvjeti.html">Uvjete korištenja</a> i <a href="privatnost.html">Pravila privatnosti</a>.</p>
@@ -4409,7 +4414,7 @@ function hcAbort(){
    Data: users/{uid} {name, lower, seen, st:{g games, w wins, e euros won, b best}}, users/{uid}/friends/{fid},
    users/{uid}/invites/{id} {from, fromName, code, at}, usernames/{lower} {uid}, requests/{to}_{from} {from, to, fromName, toName, at}. */
 const FBV='13.4.0';
-const FB_CFG={apiKey:'AIzaSyDBvCjqu1hKtfZAT_SuOEhFjNl3Q5Duf7s',authDomain:'trka-znanja.firebaseapp.com',projectId:'trka-znanja',appId:'1:597387251652:web:6bfea8297da887c0d7de91'};
+const FB_CFG={apiKey:'AIzaSyDBvCjqu1hKtfZAT_SuOEhFjNl3Q5Duf7s',authDomain:'trka-znanja.firebaseapp.com',projectId:'trka-znanja',messagingSenderId:'597387251652',appId:'1:597387251652:web:6bfea8297da887c0d7de91'};
 const ACCT_OK=!!FB_CFG.apiKey&&(location.protocol==='https:'&&location.hostname==='kviz42.github.io'||location.hostname==='localhost');
 let FB=null,fbP=null,ACCT=null,INV=null,UNSUB=[];
 const FR={list:[],users:{},watch:{},inc:[],out:[]};
@@ -4670,13 +4675,18 @@ function authDraw(){
   $('authPass').autocomplete=up?'new-password':'current-password';
   $('authLede').textContent=up?'Napravi račun mailom i lozinkom. Račun čuva tvoje korisničko ime, prijatelje i rezultate.'
     :'Prijavi se mailom i lozinkom. Račun čuva tvoje korisničko ime, prijatelje i rezultate.';
-  $('authForgot').hidden=up;$('authTerms').hidden=!up;$('authFb').className=authNote?'fb ok':'fb no';$('authFb').textContent=authNote;
+  $('authForgot').hidden=up;$('authTerms').hidden=!up;$('authPushL').hidden=!(up&&PUSH_OK);$('authFb').className=authNote?'fb ok':'fb no';$('authFb').textContent=authNote;
 }
 $('authSwitch').onclick=()=>{authNote='';authMode=authMode==='in'?'up':'in';authDraw()};
 $('authForm').onsubmit=async e=>{
   e.preventDefault();
   authNote='';const fb=$('authFb'),btn=$('authGo'),mail=$('authMail').value.trim(),pass=$('authPass').value;
   fb.className='fb';fb.textContent='Spajam se…';btn.disabled=true;
+  /* new account in the installed game: the ticked box asks the phone now (iPhone allows it only straight from a tap);
+     the token is saved once the account is ready (acctLive). Either way the start-screen card is not shown again. */
+  if(authMode==='up'&&PUSH_OK){saveLS('tz-push-ask',String(Date.now()));
+    if($('authPush').checked){saveLS('tz-push-new','1');try{if(Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}}
+    else try{localStorage.removeItem('tz-push-new')}catch(e){}}
   try{
     const {U,auth}=await fbLoad();
     if(authMode==='up')await U.createUserWithEmailAndPassword(auth,mail,pass);else await U.signInWithEmailAndPassword(auth,mail,pass);
@@ -4755,6 +4765,7 @@ async function acctUser(u){
 function acctStop(){UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[]}
 function acctLive(){
   acctStop();
+  if(PUSH_OK)setTimeout(()=>{try{pushRefresh();pushAsk()}catch(e){}},5000);
   const {F,db}=FB,uid=ACCT.uid;
   /* „online” costs a write here and a read for every friend watching, so it is written every 4 min (ONLINE_MS is 5)
      and on coming back to the game, but not again if the last write is under a minute old */
@@ -4800,6 +4811,7 @@ function acctLive(){
 }
 $('acctOut').onclick=async()=>{
   if(NET.on){netBye();netClose(300)}
+  if(pushIsOn())await pushOff();  /* this phone stops getting the old account's notifications */
   try{const {U,auth}=await fbLoad();await U.signOut(auth)}catch(e){}
   acctStop();ACCT=null;try{localStorage.removeItem('tz-acct')}catch(e){}authShow();
 };
@@ -4998,6 +5010,7 @@ async function sendReq(to,toName,btn){
   try{
     const {F,db}=await fbLoad(),me=ACCT.uid;
     await F.setDoc(F.doc(db,'requests',to+'_'+me),{from:me,to,fromName:ACCT.name,toName,at:F.serverTimestamp()});
+    pushNotify('req',to,to+'_'+me);
     frSay(`Zahtjev je poslan. Kad ga ${toName} prihvati, bit ćete prijatelji.`,true);
   }catch(err){frSay('Nije uspjelo. Provjeri internet i pokušaj ponovno.');if(btn&&btn.isConnected)btn.disabled=false}
 }
@@ -5155,6 +5168,8 @@ function profDraw(){
   const acts=el('div','pfacts');
   if(me&&myAv()){const b=mkBtn('Promijeni izgled','btn');b.onclick=()=>{PROF.back=false;if(history.state&&history.state.prof)try{history.replaceState({},'')}catch(e){}avShow(myAv(),myProf)};
     const f=mkBtn('Prijatelji ('+nf+')','btn');f.onclick=()=>{PROF.from='start';profExit();setTimeout(()=>pOpen('fr'),0)};acts.append(b,f)}
+  if(me&&PUSH_OK){const on=pushIsOn(),den=Notification.permission==='denied',nb=mkBtn(den?'🔕 Obavijesti su isključene u postavkama mobitela':on?'🔔 Obavijesti: uključene':'🔕 Obavijesti: isključene','btn');
+    nb.disabled=den;nb.onclick=async()=>{nb.disabled=true;try{if(pushIsOn())await pushOff();else await pushOn(true)}catch(e){}if(onScr('s-prof'))profDraw()};acts.append(nb)}
   if(me){const dl=mkBtn('Obriši račun','pfrm');dl.onclick=()=>{PROF.back=false;if(history.state&&history.state.prof)try{history.replaceState({},'')}catch(e){}delShow()};acts.append(dl)}
   if(id&&!me){
     const fr=FR.list.includes(id),out=FR.out.find(r=>r.to===id),inc=FR.inc.find(r=>r.from===id),inRoom=NET.on&&NET.roster.some(p=>p.name.toLowerCase()===name.toLowerCase());
@@ -5294,7 +5309,8 @@ async function inviteFriend(id,btn){
   const name=cleanName((FR.users[id]||{}).name)||'prijatelj';
   try{
     const {F,db}=FB;
-    await F.addDoc(F.collection(db,'users',id,'invites'),{from:ACCT.uid,fromName:ACCT.name,code:NET.code,at:F.serverTimestamp()});
+    const iv=await F.addDoc(F.collection(db,'users',id,'invites'),{from:ACCT.uid,fromName:ACCT.name,code:NET.code,at:F.serverTimestamp()});
+    pushNotify('inv',id,iv.id);
     lobbySay(`Poziv je poslan: ${name}. Čim ga prihvati, pojavit će se u sobi.`,true);
   }catch(e){lobbySay(`Poziv za ${name} nije poslan. Provjeri internet.`)}
   if(btn&&btn.isConnected){btn.textContent='Pozvan';btn.disabled=true}
@@ -5424,11 +5440,64 @@ function delShow(){
   if(!DELBACK){DELBACK=true;try{history.pushState({del:1},'')}catch(e){}}  /* the phone's Back button returns to the profile */
 }
 const delOut=()=>{if(signedIn())myProf();else home()};
+/* ===== push notifications (user 15 Dec 2026: only for players who installed the game) =====
+   Asked for and kept only in the installed game (Play app = TWA, or the home screen; never in a browser tab).
+   This device's token is users/{uid}/push/{device} {t,at,p} (read and written only by its owner). After an invite,
+   a friend request or a gift, the sender's game asks the worker (tools/obavijesti/worker.js on Cloudflare, free plan)
+   to notify the receiver; the worker checks the thing in Firestore and sends through Firebase Cloud Messaging; sw.js
+   shows it. PUSH_URL / PUSH_VAPID empty = everything here is off. */
+const PUSH_URL='https://trka-obavijesti.kviz42.workers.dev';  /* the Cloudflare worker, https://….workers.dev */
+const PUSH_VAPID='BPwpgIsx8a-mDd1KGR__ZK4gb8jfPhmymbBWyT0oGFBeIc3MRGFCjIUw6ptL_reROf5yKqo_izxfnKnctSdcqHA';  /* Firebase console → Project settings → Cloud Messaging → Web Push certificates: the public key */
+const INSTALLED=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||document.referrer.startsWith('android-app://')}catch(e){return false}})();
+const PUSH_OK=!!(PUSH_URL&&PUSH_VAPID&&INSTALLED&&ACCT_OK&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window);
+function pushDev(){let d='';try{d=localStorage.getItem('tz-dev')||''}catch(e){}
+  if(!/^[0-9a-f]{12}$/.test(d)){d=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');saveLS('tz-dev',d)}return d}
+const pushIsOn=()=>{try{return PUSH_OK&&signedIn()&&(localStorage.getItem('tz-push')||'').split('|')[0]===ACCT.uid&&Notification.permission==='granted'}catch(e){return false}};
+let MSGP=null;
+function pushMsg(){if(!MSGP)MSGP=fbLoad().then(()=>Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-messaging.js`)]))
+  .then(([A,M])=>({M,m:M.getMessaging(A.getApp())})).catch(e=>{MSGP=null;throw e});return MSGP}
+/* ask = called from a tap: may ask the phone for permission */
+async function pushOn(ask){
+  if(!PUSH_OK||!signedIn())return false;
+  let p=Notification.permission;
+  if(p==='default'&&ask)p=await Notification.requestPermission();
+  if(p!=='granted')return false;
+  const {M,m}=await pushMsg(),t=await M.getToken(m,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:await navigator.serviceWorker.ready});
+  if(!t)return false;
+  const {F,db}=FB;await F.setDoc(F.doc(db,'users',ACCT.uid,'push',pushDev()),{t,at:F.serverTimestamp(),p:/iphone|ipad|ipod/i.test(navigator.userAgent)?'ios':'android'});
+  saveLS('tz-push',ACCT.uid+'|'+Date.now());return true;
+}
+async function pushOff(){
+  try{const {F,db}=await fbLoad();await F.deleteDoc(F.doc(db,'users',ACCT.uid,'push',pushDev()))}catch(e){}
+  try{localStorage.removeItem('tz-push')}catch(e){}
+  try{const {M,m}=await pushMsg();await M.deleteToken(m)}catch(e){}
+}
+/* once a day the token is written again (it can change; the worker deletes dead ones);
+   a new account that kept the box ticked gets its token here, as soon as it is signed in */
+function pushRefresh(){
+  try{if(localStorage.getItem('tz-push-new')&&Notification.permission!=='default'){localStorage.removeItem('tz-push-new');if(Notification.permission==='granted'){pushOn(false).catch(()=>{});return}}}catch(e){}
+  if(!pushIsOn())return;const at=+((localStorage.getItem('tz-push')||'').split('|')[1])||0;if(Date.now()-at>86400e3)pushOn(false).catch(()=>{})}
+/* the sender's side: works from any game (browser too); only installed receivers have a token */
+function pushNotify(t,to,id){
+  const u=PUSH_URL&&FB&&FB.auth&&FB.auth.currentUser;if(!u)return;
+  u.getIdToken().then(k=>fetch(PUSH_URL+'/notify',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({t,to,id}),keepalive:true})).catch(()=>{});
+}
+/* asked once on the start screen of the installed game; later only from your own profile */
+function pushAsk(){
+  if(!PUSH_OK||!signedIn()||Notification.permission!=='default'||document.querySelector('.pask'))return;
+  try{if(localStorage.getItem('tz-push-ask'))return}catch(e){return}
+  if(!onScr('s-start')||NET.g||!$('giftBox').hidden){setTimeout(pushAsk,20000);return}
+  const w=document.createElement('div');w.className='pask';w.setAttribute('role','dialog');w.setAttribute('aria-label','Obavijesti');
+  const tx=document.createElement('p'),b=document.createElement('b');b.textContent='🔔 Obavijesti? ';tx.append(b,'Javimo ti kad te prijatelj pozove u igru, pošalje zahtjev za prijateljstvo ili stigne poklon. Ništa drugo.');
+  const r=document.createElement('div'),y=mkBtn('Uključi','go'),n=mkBtn('Ne sada','btn');
+  const done=()=>{saveLS('tz-push-ask',String(Date.now()));w.remove()};
+  y.onclick=()=>{done();pushOn(true).catch(()=>{})};n.onclick=done;r.append(y,n);w.append(tx,r);document.body.append(w);
+}
 $('delBack').onclick=()=>{if(DELBACK&&history.state&&history.state.del)try{history.back();return}catch(e){}DELBACK=false;delOut()};  /* Back lets popstate (below) leave, like the phone's Back button */
 addEventListener('popstate',()=>{if(DELBACK&&onScr('s-del')){DELBACK=false;delOut()}});
 async function delData(F,db,uid){
   await F.deleteDoc(F.doc(db,'users',uid));
-  for(const n of ['friends','invites','gifts','blocked']){
+  for(const n of ['friends','invites','gifts','blocked','push']){
     const s=await F.getDocs(F.collection(db,'users',uid,n));
     for(const d of s.docs){if(n==='friends')await F.deleteDoc(F.doc(db,'users',d.id,'friends',uid));await F.deleteDoc(d.ref)}
   }

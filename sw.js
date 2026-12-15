@@ -2,7 +2,7 @@
    The page is fetched from the network first, so a new version arrives as soon as there is a connection,
    and the saved copy is used offline. Icons, fonts and the Firebase library (www.gstatic.com) are served from the saved copy first.
    VERSION is stamped by tools/bundle.py, so every build replaces the old saved copy. */
-const VERSION = 'cacd68cad6';
+const VERSION = 'af62a1f4b5';
 const CACHE = 'trka-znanja-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
@@ -38,4 +38,24 @@ self.addEventListener('fetch', e => {
       return res;
     })));
   }
+});
+
+/* push notifications (index.html „push notifications”, tools/obavijesti/worker.js): the worker sends FCM data
+   {title, body, url, tag}. Every push shows a notification (iPhone and Chrome take the permission back otherwise). */
+self.addEventListener('push', e => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch (err) {}
+  const title = d.title || 'Trka znanja', url = d.url || './';
+  e.waitUntil(self.registration.showNotification(title, {body: d.body || '', tag: d.tag || 'tz', renotify: true,
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: {url}, lang: 'hr'}));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    /* an open game already shows the invite or the gift itself: just bring it to the front */
+    const c = list.find(w => w.url.startsWith(self.registration.scope));
+    return c ? c.focus().catch(() => self.clients.openWindow(url)) : self.clients.openWindow(url);
+  }));
 });
