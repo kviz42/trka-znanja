@@ -378,6 +378,9 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 /* a friend's invite: a small card at the top, like a phone notification */
 .inv{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));z-index:50;max-width:520px;margin:0 auto;padding:10px 10px 10px 12px;border-radius:16px;border:2px solid var(--me);background:var(--bg2);box-shadow:0 10px 30px #000c;display:flex;align-items:center;gap:10px;animation:invin .25s ease-out}
 .inv[hidden]{display:none}
+/* the free daily database limit is used up (qNote): a calm note at the bottom, the game itself goes on */
+.qnote{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:55;max-width:520px;margin:0 auto;padding:10px 40px 10px 14px;border-radius:14px;border:2px solid #f0cc5e;background:var(--bg2);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 10px 30px #000c}
+.qnote b{color:#f6d36a}.qnote button{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 @keyframes invin{from{transform:translateY(-120%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.inv{animation:none}}
 .inv .avh{width:44px;height:44px}
@@ -391,6 +394,7 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 .hero{align-items:stretch}.herol{display:flex;flex-direction:column;justify-content:center}.herol .lede{margin:6px 0 2px;font-size:14px;line-height:1.4;color:#fff}
 .heroshare{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 -10px;padding:4px 6px;border:2px solid var(--me);border-radius:12px;background:transparent;color:var(--me);font:800 18px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;cursor:pointer}.heroshare[hidden]{display:none}
 @media(max-width:350px){.heroshare{font-size:16px}}
+.heroshare.setshare{min-height:48px;margin:2px 0 0;font-size:20px;border-radius:16px}  /* the same share button under Dnevni izazov (user, 15 Dec) */
 .heroshare svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .meav{flex:1;position:relative;min-height:200px;display:block;width:100%;background:none;border:0;padding:0;cursor:pointer}.meav[hidden]{display:none}
 .meav svg{position:absolute;inset:0;width:100%;height:100%}
@@ -646,14 +650,14 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <div class="hero">
         <div class="herol"><h1><span class="kv">KVIZ:</span> Trka <b>znanja</b></h1>
         <div class="avrow"><button type="button" class="avside" id="wardBtn" hidden aria-label="Ormar: tvoje stvari"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M12 2.5v19M9.5 10.5v3M14.5 10.5v3M4 18h16"/></svg><span>Ormar</span></button><button type="button" class="meav" id="meAv" hidden aria-label="Tvoj lik. Dodirni za svoj profil."></button><button type="button" class="avside shop" id="shopBtn" hidden aria-label="Shop: kupi stvari za lik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>Shop</span></button></div>
-        <p class="lede" id="heroLede">Skupi novac u brzoj rundi, pobjegni lovcu niz ploču do cilja, a onda ga s ekipom nadmudri u finalnoj trci.</p>
-        <button type="button" class="heroshare" id="heroShare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli s prijateljima</button></div>
+        <p class="lede" id="heroLede">Skupi novac u brzoj rundi, pobjegni lovcu niz ploču do cilja, a onda ga s ekipom nadmudri u finalnoj trci.</p></div>
         <div class="board" id="demoTrack"></div>
       </div>
       <div class="setup">
         <button class="pb" id="pbNet" data-k="net" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.5 16.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="20" r="1"/></svg><span>Igraj online<small>Do 5 ljudi: 4 bježe, jedan lovi</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbOne" data-k="one" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbDn" data-k="dn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 15l2 2 3.5-4"/></svg><span><span id="dnTitle">Dnevni izazov</span><small id="dnSub"></small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button type="button" class="heroshare setshare" id="setShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli s prijateljima</button>
         <div class="acc dnacc" id="dnAcc" hidden>
           <p class="hint" id="dnText"></p>
           <div class="dnsq" id="dnSq"></div>
@@ -710,7 +714,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">fe17fcdf94</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">c623e6d480</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -4415,9 +4419,11 @@ function avHead(av){
   return s;
 }
 /* the whole figure on the start screen, drawn again only when the look changes; tapping it opens the editor */
+/* a thing in the hand sticks out to the left of the figure: a viewBox wider to the left keeps it inside the card (user, 15 Dec) */
+var HERO_HOLD_VB='-60 76 516 1144';
 function meAvDraw(){
   const b=$('meAv'),av=ACCT_OK&&myAv(),k=av?JSON.stringify(av):'';
-  b.hidden=$('wardBtn').hidden=$('shopBtn').hidden=!av;if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=av?avatarSVG(av,{nobg:1}):'';b.parentNode.classList.toggle('holds',!!(av&&av.ruka));  /* a thing in the hand: both buttons on the right, the thing gets the left side */
+  b.hidden=$('wardBtn').hidden=$('shopBtn').hidden=!av;if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=av?avatarSVG(av,av.ruka?{nobg:1,vb:HERO_HOLD_VB}:{nobg:1}):'';b.parentNode.classList.toggle('holds',!!(av&&av.ruka));  /* a thing in the hand: both buttons on the right, the thing gets the left side */
     const h=b.closest('.herol');let g=h.querySelector('.herobg');if(!g){g=document.createElement('div');g.className='herobg';g.setAttribute('aria-hidden','true');h.prepend(g)}
     g.innerHTML=av?SHX.bg(av):'';h.classList.toggle('hasbg',!!g.innerHTML)}  /* a bought background fills the whole area around the figure */
 }
@@ -4600,9 +4606,27 @@ $('shopBtn').onclick=()=>{if(onScr('s-start')&&!NET.g)shopShow('shop')};
 $('wardBtn').onclick=()=>{if(onScr('s-start')&&!NET.g)shopShow('ward')};
 /* after signing in: the editor once for an account without a look, otherwise the start screen */
 function avOrHome(){if(signedIn()&&!ACCT.av&&!NET.g)avShow();else home()}
+/* Firebase's free daily limit (Spark: 50k reads, 20k writes) answers resource-exhausted until it resets (09:00 our time).
+   Every database call goes through qWrap, so any of them can show the note once; the game without the database goes on */
+let QNOTE=false;
+function qNote(){
+  if(QNOTE)return;QNOTE=true;const n=document.createElement('div');n.className='qnote';n.setAttribute('role','status');
+  const b=document.createElement('b');b.textContent='Danas igra puno igrača! ';n.append(b,'Ljestvica, prijatelji, pozivi u igru i kupnje u shopu privremeno ne rade. Igra radi normalno, a sve se vraća samo od sebe kasnije (najkasnije sutra ujutro).');
+  const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Zatvori');x.textContent='×';x.onclick=()=>n.remove();n.append(x);document.body.append(n);
+}
+const qErr=e=>{if(e&&e.code==='resource-exhausted')qNote();throw e};
+function qWrap(F){
+  const W=Object.assign({},F);
+  ['getDoc','getDocs','getDocsFromServer','getDocFromServer','getCountFromServer','setDoc','updateDoc','addDoc','deleteDoc'].forEach(k=>{if(typeof F[k]==='function')W[k]=(...a)=>F[k](...a).catch(qErr)});
+  if(F.writeBatch)W.writeBatch=(...a)=>{const b=F.writeBatch(...a),c=b.commit.bind(b);b.commit=()=>c().catch(qErr);return b};
+  if(F.onSnapshot)W.onSnapshot=(...a)=>{const i=a.findIndex((x,j)=>j>0&&typeof x==='function'),e=a[i+1];
+    const on=err=>{if(err&&err.code==='resource-exhausted')qNote();if(typeof e==='function')e(err)};
+    if(i>0){if(typeof e==='function')a[i+1]=on;else a.splice(i+1,0,on)}return F.onSnapshot(...a)};
+  return W;
+}
 function fbLoad(){
   if(!fbP)fbP=Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`)))
-    .then(([A,U,F])=>{const app=A.initializeApp(FB_CFG),auth=U.getAuth(app);auth.languageCode='hr';FB={U,F,auth,db:F.getFirestore(app)};return FB})
+    .then(([A,U,F])=>{const app=A.initializeApp(FB_CFG),auth=U.getAuth(app);auth.languageCode='hr';F=qWrap(F);FB={U,F,auth,db:F.getFirestore(app)};return FB})
     .catch(e=>{fbP=null;throw e});
   return fbP;
 }
@@ -4777,7 +4801,7 @@ function frRow(ul,name,status,on,acts,av,open){
 function tapOpen(els,f){els.forEach(x=>{x.classList.add('tap');x.setAttribute('role','button');x.tabIndex=0;x.onclick=f;x.onkeydown=e=>{if(e.key==='Enter')f()}})}
 function drawFriends(){
   meAvDraw();
-  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('heroShare').hidden=box.hidden;$('heroLede').hidden=!box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
+  const box=$('friendsBox');box.hidden=!(ACCT_OK&&signedIn());$('heroLede').hidden=!box.hidden;$('frBtn').hidden=box.hidden;$('lbBtn').hidden=box.hidden;
   /* signed in: the user name stands in the header, so the name field for network play is not needed */
   const nn=$('netName');$('meTag').hidden=box.hidden;nn.hidden=nn.readOnly=!box.hidden;
   $('meName').textContent=box.hidden?'':ACCT.name;if(!box.hidden)nn.value=ACCT.name;
@@ -4787,7 +4811,7 @@ function drawFriends(){
   const req=$('frReq');req.innerHTML='';$('frReqH').hidden=!FR.inc.length;
   FR.inc.forEach(r=>frRow(req,cleanName(r.fromName)||'Igrač','te želi dodati',false,[['Prihvati',()=>acceptReq(r),true],['Odbij',()=>FB.F.deleteDoc(FB.F.doc(FB.db,'requests',r.id)).catch(()=>{})]],null,()=>profOpen({id:r.from,name:r.fromName})));
   const ul=$('frList');ul.innerHTML='';
-  const fr=FR.list.map(id=>({id,u:FR.users[id]||{}})).sort((a,b)=>(isOnline(b.u)-isOnline(a.u))||String(a.u.name||'').localeCompare(String(b.u.name||'')));
+  const fr=FR.list.map(id=>({id,u:FR.users[id]||{}})).sort((a,b)=>(isOnline(b.u)-isOnline(a.u))||((tsMs(b.u.seen)||0)-(tsMs(a.u.seen)||0))||String(a.u.name||'').localeCompare(String(b.u.name||'')));  /* online first, then the most recently active (user, 15 Dec) */
   const nOn=fr.filter(f=>isOnline(f.u)).length;$('frCount').textContent=fr.length?`(${nOn} od ${fr.length} aktivno)`:'';
   fr.forEach(({id,u})=>{const on=isOnline(u);
     frRow(ul,cleanName(u.name)||'…',on?'aktivan':'neaktivan · '+ago(tsMs(u.seen)),on,[['Pozovi',b=>inviteFriend(id,b),true],['Ukloni',b=>{if(b.textContent!=='Sigurno?'){b.textContent='Sigurno?';setTimeout(()=>{if(b.isConnected)b.textContent='Ukloni'},3000);return}removeFriend(id)}]],u.av,()=>profOpen({id,name:u.name,av:u.av}))});
@@ -4908,7 +4932,8 @@ $('frClose').onclick=()=>frClose();
 $('lbClose').onclick=()=>frClose();
 addEventListener('popstate',()=>frClose(true));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')frClose()});
-$('heroShare').onclick=()=>{if($('shareBox').hidden)$('shareBtn').click();else $('shareBox').scrollIntoView({block:'nearest',behavior:'smooth'})};
+/* share button under Dnevni izazov (the one on the character card was removed 15 Dec, the figure got its room) */
+$('setShare').onclick=()=>{if($('shareBox').hidden)$('shareBtn').click();else $('shareBox').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('frShare').onclick=()=>{
   if(!onScr('s-start')){if(onScr('s-end')||onScr('s-stats'))home();else{frSay('Igru možeš podijeliti kad ova igra završi.');return}}
   frClose();if($('shareBox').hidden)$('shareBtn').click();else $('shareBox').scrollIntoView({block:'nearest',behavior:'smooth'})};
