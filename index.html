@@ -582,6 +582,12 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 @keyframes lbeat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.07)}}
 .gift.love .lmsg{display:block;margin-bottom:10px;color:var(--ink);font-size:19px;font-weight:700;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.lheart{animation:none}}
+/* a reward from the game (APP_FROM): the player's figure wearing the gifts, the text and the list of things */
+.gift.app .giftc .giftpic{width:170px;height:212px;border-radius:18px;border:3px solid #f0cc5e;background:radial-gradient(circle at 50% 35%,#2a3a4d,#0b0a0e 85%)}
+.gift.app .giftpic svg{display:block;width:100%;height:100%}
+.gift.app .lmsg{display:block;margin-bottom:10px;color:var(--ink);font-size:17px;font-weight:600;line-height:1.35}
+.gitems{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.gitems b{padding:4px 10px;border-radius:99px;background:#f0cc5e22;border:1px solid #f0cc5e88;color:#f6d36a;font-size:14px}
 .giftc .giftmsg{margin:8px 0 0;font-size:14px;min-height:1em}
 /* moving backgrounds (10. 12.): parts with class bga inside the background pictures (stvari.js) move with these keyframes;
    shop thumbnails, the Christmas picture and phones set to reduce motion show the still picture */
@@ -704,7 +710,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">887d0d3f0e</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">fe17fcdf94</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -892,7 +898,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     </div>
   </div>
   <div class="gift" id="giftBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="giftText"><div class="giftc">
-    <span class="gifti" aria-hidden="true">🎁</span><h2 id="giftH">Stigao ti je poklon!</h2><div class="giftpic avh" id="giftPic"></div><p id="giftText"></p>
+    <span class="gifti" id="giftI" aria-hidden="true">🎁</span><h2 id="giftH">Stigao ti je poklon!</h2><div class="giftpic avh" id="giftPic"></div><p id="giftText"></p>
     <button class="go" id="giftYes">Prihvati i probaj</button><button class="btn giftno" id="giftNo">Kasnije</button><p class="giftmsg" id="giftMsg"></p></div></div>
   <div class="gift" id="xmasBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="xmasH"><div class="giftc">
     <span class="gifti" aria-hidden="true">🎄</span><h2 id="xmasH">Sretan Božić!</h2><div class="xmaspic" id="xmasPic"></div>
@@ -997,11 +1003,15 @@ ${strand('M210,88 C224,62 288,58 304,86')}${strand('M206,104 C220,74 294,70 306,
   const scal=(pts,h)=>{let d='';for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],L=Math.hypot(x2-x1,y2-y1)||1;
     d+=` Q${((x1+x2)/2+(y2-y1)/L*h).toFixed(1)},${((y1+y2)/2-(x2-x1)/L*h).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`}return d};
   const arc=(cx,cy,rx,ry,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const t=(a0+(a1-a0)*i/n)*Math.PI/180;return [cx+rx*Math.cos(t),cy-ry*Math.sin(t)]});
+  /* curls under a hat (user, 15 Dec: curls stuck out round every hat; the hats stay as they are): the curls are cut off
+     above the hat's band line, so they show only below the brim, as if pressed down by the hat */
+  const KC=k==='kovrce'&&SX&&SX.item(a.kapa)?` clip-path="url(#${P}kc)"`:'';
+  if(KC)o+=`<defs><clipPath id="${P}kc"><rect x="-400" y="${z?172:170}" width="1300" height="2000"/></clipPath></defs>`;
   if(k==='kovrce'&&!z){const p=arc(256,176,118,82,212,-32,13);  /* men: a short curly cloud behind the head, no hanging sides */
-    o+=`<g id="kosa-straga"><path fill="var(--kosa-sjena)" d="M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}${scal(p,22)} L300,250 L212,250 Z"/></g>`}
+    o+=`<g id="kosa-straga"${KC}><path fill="var(--kosa-sjena)" d="M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}${scal(p,22)} L300,250 L212,250 Z"/></g>`}
   else if(k==='kovrce'){let c='';const pts=[[156,262,26],[150,222,28],[160,180,30],[184,144,32],[218,118,34],[256,108,36],[294,118,34],[328,144,32],[352,180,30],[362,222,28],[356,262,26]];
     pts.forEach(([x,y,r])=>c+=`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--kosa)"/><circle cx="${x+4}" cy="${y+5}" r="${r*.55}" fill="var(--kosa-sjena)" opacity=".55"/>`);
-    o+=`<g id="kosa-straga">${c}</g>`}
+    o+=`<g id="kosa-straga"${KC}>${c}</g>`}
 
   if(SX)o+=SX.back(a,z,P);
   /* ---- arms (skin, under the sleeves), hands */
@@ -1224,7 +1234,7 @@ ${strand('M224,108 C220,130 210,156 196,178')}${strand('M232,112 C268,128 304,15
 ${strand('M250,160 C232,140 200,140 182,166')}${strand('M246,144 C224,126 192,132 172,168')}${strand('M262,160 C280,140 312,140 330,166')}${strand('M266,144 C288,126 320,132 340,168')}${strand('M256,166 L256,106')}${strand('M240,136 C220,124 196,132 184,150',1)}`;
   else if(k==='celav')f=`<ellipse cx="226" cy="150" rx="26" ry="12" fill="#fff" opacity=".18" transform="rotate(-18 226 150)"/>
 <path ${HS} opacity=".5" d="M160,226 C158,206 160,192 166,180 L172,182 C168,196 168,210 170,228 Z"/><path ${HS} opacity=".5" d="M352,226 C354,206 352,192 346,180 L340,182 C344,196 344,210 342,228 Z"/>`;
-  o+=`<g id="kosa-sprijeda">${f}</g>${obrve}${SX?SX.top(a,z,P):''}</svg>`;  /* brows over the fringe, so the expression shows */
+  o+=`<g id="kosa-sprijeda"${KC}>${f}</g>${obrve}${SX?SX.top(a,z,P):''}</svg>`;  /* brows over the fringe, so the expression shows */
   if(NL&&SX&&SX.nol)SX.nol(0);
   return o;
 }
@@ -1297,6 +1307,7 @@ const SHOP=[
   ['z-francuska-bez','kape','kapa','z','Bež francuska kapa',3000,{k:'beret',c:'#d6c19c'}],
   ['z-slamnati','kape','kapa','z','Slamnati šešir',4500,{k:'straw'}],
   ['z-elegant','kape','kapa','z','Elegantni šešir',15000,{k:'wide',c:'#1b1b20',band:'#b3202a'}],
+  ['u-kapa-bozic_5000','kape','kapa','','Božićna kapa',5000,{k:'santa'}],  /* men and women; given free to all accounts of 15 Dec 2026 (tools/poklon.py) */
   ['z-okrugle','naocale','naoc','z','Okrugle naočale',1000,{k:'round'}],
   ['z-crne','naocale','naoc','z','Crne sunčane',25000,{k:'black'}],
   ['z-macje','naocale','naoc','z','Mačje sunčane',4000,{k:'cat'}],
@@ -1481,6 +1492,26 @@ const SHX=(()=>{
 <path d="M152,156 C200,166 312,166 360,156 L360,184 C312,194 200,194 152,184 Z" fill="#d9607e"/>
 <path d="M330,168 C350,180 356,204 344,222 M338,170 C362,174 372,190 370,210" fill="none" stroke="#d9607e" stroke-width="7" stroke-linecap="round"/></g>`};
   const big=(a,s,y)=>a&&a.kosa==='kovrce'?`<g transform="translate(256 ${y}) scale(${s}) translate(-256 -${y})">`:'<g>';  /* curls: the hat grows up and sideways from its lower edge y, never over the eyes */
+  /* Christmas hat (user, 15 Dec): red velvet, the tip falls over to the right with a fluffy pompom, a thick white fur band */
+  X.santa=(p,z,P)=>{const y=(z?4:0)-8,f=n=>n.toFixed(1),bow=x=>12*(1-((x-256)/112)**2);
+    /* the fur band: one soft roll with a scalloped top and bottom edge (the band curves round the head) */
+    let top='',bot='';const N=20,w=220/N;
+    for(let i=0;i<N;i++){const x0=146+i*w,x1=x0+w,xm=x0+w/2;top+=` Q${f(xm)},${f(156+y-bow(xm)-7)} ${f(x1)},${f(162+y-bow(x1))}`}
+    for(let i=N;i>0;i--){const x0=146+i*w,x1=x0-w,xm=x0-w/2;bot+=` Q${f(xm)},${f(196+y-bow(xm)*.8+7)} ${f(x1)},${f(192+y-bow(x1)*.8)}`}
+    let tufts='';for(let i=0;i<26;i++){const x=154+i*8.1,j=(i*53%11)/11,yy=166+y-bow(x)*.9+j*20;tufts+=`M${f(x)},${f(yy)} q3,-4 7,-1 `}
+    let puff='';[[0,0,14],[-10,-8,10],[10,-9,10],[-11,7,10],[11,8,10],[0,12,10],[0,-12,9],[-6,4,9],[7,-2,9]].forEach(([dx,dy,r])=>puff+=`<circle cx="${398+dx}" cy="${190+y+dy}" r="${r}"/>`);
+    return `<defs><radialGradient id="${P}sv" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#f0434e"/><stop offset=".5" stop-color="#c81d2c"/><stop offset="1" stop-color="#7c0c18"/></radialGradient>
+<linearGradient id="${P}sf" gradientUnits="userSpaceOnUse" x1="0" y1="${140+y}" x2="0" y2="${204+y}"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4f0ea"/><stop offset="1" stop-color="#ddd6cc"/></linearGradient>
+<radialGradient id="${P}sp" gradientUnits="userSpaceOnUse" cx="392" cy="${182+y}" r="30"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f2eee7"/><stop offset="1" stop-color="#d4cdc2"/></radialGradient></defs>
+<path d="M156,${172+y} C150,116 196,72 264,68 C326,64 376,92 396,${136+y+8} C404,158 406,172 402,${184+y} C394,160 382,146 364,136 C366,154 362,166 358,${172+y} Z" fill="url(#${P}sv)"/>
+<path d="M364,136 C382,146 394,160 402,${184+y} C406,164 402,146 392,130 C384,132 374,134 364,136 Z" fill="#6e0a15" opacity=".55"/>
+<path d="M292,72 C330,80 358,102 364,136" fill="none" stroke="#7c0c18" stroke-width="4" opacity=".5" stroke-linecap="round"/>
+<path d="M210,96 C192,112 180,136 178,158" fill="none" stroke="#ff7b84" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+<path d="M234,80 C254,73 276,71 296,74" fill="none" stroke="#ff8f97" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+<path d="M146,${f(162+y-bow(146))}${top} L366,${f(192+y-bow(366)*.8)}${bot} Z" fill="url(#${P}sf)"/>
+<path d="${tufts}" fill="none" stroke="#cfc7bb" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+<path d="M166,${f(166+y-bow(166))} Q256,${f(152+y-12)} 346,${f(166+y-bow(346))}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+<g fill="url(#${P}sp)">${puff}</g><path d="M388,${180+y} q4,-5 9,-2 M400,${194+y} q4,-4 8,-1 M386,${195+y} q3,-4 7,-1" fill="none" stroke="#cfc7bb" stroke-width="1.6" stroke-linecap="round"/><circle cx="390" cy="${181+y}" r="4" fill="#fff"/>`};
   X.beret=(p,z,P,a)=>{const c=p.c,d=C(c,-.3);
     return big(a,'1.24 1.3',190)+`<path d="M156,178 C138,128 200,92 268,96 C344,100 386,132 368,170 C344,190 190,194 156,178 Z" fill="${c}"/>
 <path d="M300,100 C350,110 382,136 368,170 C352,178 330,182 306,184 C330,160 326,126 300,100 Z" fill="${d}" opacity=".55"/><path d="M164,178 C220,188 320,186 364,172" fill="none" stroke="${d}" stroke-width="5"/>
@@ -5124,18 +5155,29 @@ function profDraw(){
    Prihvati: a thing goes into the wardrobe for free (the rules allow it while the note exists), is put on, and the
    wardrobe opens; money is added to bn (the wallet, not the rankings) and the note is deleted in the same write */
 const MONEY_RX=/^novac-[a-z0-9-]+_(\d{3,5})$/,moneyAmt=id=>+((MONEY_RX.exec(id)||[])[1]||0);
+const APP_FROM='Trka znanja';  /* gifts sent in the game's name (tools/poklon.py --app): one card for all of them */
+const appWear=(a,r)=>r[2]==='ruka'&&a.ruka?a:SHX.wear(a,r);  /* the reward does not take away a thing already in the hand */
+const appSet=()=>{const g=GIFTS[0],v=g&&g.data()||{};return GIFTS.filter(d=>!moneyAmt(d.id)&&(d.data()||{}).from===APP_FROM&&(d.data()||{}).msg===v.msg)};
 let GIFTS=[],GIFT_LATER=false;  /* „Kasnije”: not again until the game is opened next time */
 function gotGifts(docs){
   const own=myShop().o;
-  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false});  /* unknown or already owned: drop */
+  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false})
+    .sort((x,y)=>((x.data()||{}).from===APP_FROM)-((y.data()||{}).from===APP_FROM));  /* a personal gift first, the game's reward after it (user, 15 Dec) */  /* unknown or already owned: drop */
   showGift();
 }
 function showGift(){
   const box=$('giftBox'),g=GIFTS[0];
   if(!g){box.hidden=true;return}
   if(GIFT_LATER||!box.hidden||!invQuiet()||!$('invBox').hidden||onScr('s-shop'))return;
-  const v=g.data()||{},amt=moneyAmt(g.id),love=!amt&&!!v.msg;$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
-  box.classList.toggle('love',love);$('giftH').textContent=love?'Poruka za vas':'Stigao ti je poklon!';
+  const v=g.data()||{},amt=moneyAmt(g.id),app=!amt&&v.from===APP_FROM,love=!amt&&!app&&!!v.msg;$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
+  box.classList.toggle('love',love);box.classList.toggle('app',app);$('giftH').textContent=love?'Poruka za vas':'Stigao ti je poklon!';$('giftI').textContent='🎁';
+  if(app){  /* a reward from the game itself: all its things in one card (msg: first line = heading, the rest = text) */
+    const set=appSet(),[h,...rest]=String(v.msg||'').slice(0,400).split('\n');let a=myAv()||{};set.forEach(d=>{const r=SHX.item(d.id);if(r)a=appWear(a,r)});
+    $('giftH').textContent=h||'Stigao ti je poklon!';if(/Božić/.test(h))$('giftI').textContent='🎄';
+    $('giftPic').innerHTML=avatarSVG(a,{vb:'-86 64 520 650'});
+    const m=document.createElement('span');m.className='lmsg';m.textContent=rest.join(' ').trim();const ul=document.createElement('span');ul.className='gitems';
+    set.forEach(d=>{const r=SHX.item(d.id);if(r)ul.append(Object.assign(document.createElement('b'),{textContent:r[4]}))});
+    $('giftText').replaceChildren(m,ul);$('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);return}
   if(amt){$('giftPic').innerHTML='';const p=document.createElement('span');p.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:64px';p.textContent='💶';$('giftPic').append(p);
     const n=document.createElement('b'),m=document.createElement('strong');n.textContent=cleanName(v.from)||'Netko';m.textContent=eur(amt);m.style.cssText='display:block;font-size:28px;color:var(--me);margin:2px 0 8px';
     $('giftText').replaceChildren(m,n,': '+String(v.msg||'Poklon za tebe!').slice(0,400));
@@ -5154,6 +5196,16 @@ setInterval(()=>{if(GIFTS.length&&$('giftBox').hidden)showGift()},3000);
 $('giftYes').onclick=async()=>{
   const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id),amt=moneyAmt(g.id);
   $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
+  if(!amt&&(g.data()||{}).from===APP_FROM){  /* the game's reward: one write per thing (the rules add one thing per write) */
+    const set=appSet();let first=null;
+    try{const {F,db}=await fbLoad();
+      for(const d of set){const x=SHX.item(d.id);if(!x)continue;const sh={o:myShop().o.includes(x[0])?myShop().o:myShop().o.concat([x[0]]),s:myShop().s},av=avClean(appWear(myAv()||{},x)),w=F.writeBatch(db);
+        if(sh.o.length!==myShop().o.length)w.update(F.doc(db,'users',ACCT.uid),{sh,av});w.delete(d.ref);await w.commit();
+        ACCT.sh=sh;ACCT.av=av;saveLS('tz-sh:'+ACCT.uid,JSON.stringify(sh));saveLS('tz-av:'+ACCT.uid,JSON.stringify(av));GIFTS=GIFTS.filter(y=>y!==d);first=first||x}
+      $('giftBox').hidden=true;
+      if(first){SHV.cat=first[1];shopShow('ward');SHV.tr=first[0];SHV.msg='Pokloni su u tvom ormaru i već ih nosiš!';SHV.mcls='ok';shopDraw()}
+    }catch(e){$('giftYes').disabled=false;$('giftMsg').textContent='Nije uspjelo. Provjeri internet i pokušaj ponovno.'}
+    return}
   if(amt){try{const {F,db}=await fbLoad(),w=F.writeBatch(db);
       w.update(F.doc(db,'users',ACCT.uid),{bn:F.increment(amt),bg:g.id});w.delete(g.ref);await w.commit();
       ACCT.bn=(+ACCT.bn||0)+amt;GIFTS.shift();setMoney();$('giftMsg').className='giftmsg';$('giftMsg').textContent=eur(amt)+' je u tvom novčaniku!';
