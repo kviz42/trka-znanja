@@ -714,7 +714,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">c623e6d480</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">cacd68cad6</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -1408,7 +1408,8 @@ const SHOP_DEV=[
   ['dev-kaput','jakne','jakna','','Dugi crni kaput',0,{k:'trench',c:'#141417',part:1}],
   ['dev-hlace','hlace','dolje','','Crne hlače s kopčama',0,{k:'tact',c:'#18181b',part:1}],
   ['dev-cizme','obuca','obuca','','Crne čizme s kopčama',0,{k:'combat',c:'#1a1a1d',sole:'#0b0b0c',top:1030,part:1}],
-  ['dev-poz','pozadine','poz','','Zeleni kod',0,{k:'kod'}]
+  ['dev-poz','pozadine','poz','','Zeleni kod',0,{k:'kod'}],
+  ['dev-pilule','ruka','ruka','','Crvena i plava pilula',0,{k:'pills',vb:'-110 400 360 270'}]  /* only vlady42 (user, 15 Dec): offered on the open palm */
 ];
 SHOP.push(...SHOP_DEV);
 /* shop categories in order (Kravate only for men, Suknje i haljine only for women) */
@@ -1947,6 +1948,19 @@ ${R}
   <rect x="16" y="-62" width="92" height="126" rx="9" fill="url(#${P}br)"/>${dim}<rect x="16" y="52" width="92" height="14" rx="6" fill="#f4e7c2" opacity=".85"/>
   <rect x="16" y="-62" width="92" height="128" rx="9" fill="none" stroke="#f3f0e2" stroke-width="4" opacity=".75"/><path d="M26,-54 L26,54" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>
   <path d="M10,-58 C2,-74 18,-88 30,-78 C34,-94 58,-96 62,-82 C70,-96 94,-92 96,-80 C110,-84 118,-66 110,-58 C116,-50 106,-42 102,-48 L102,-36 C102,-28 94,-28 94,-36 L94,-52 L18,-52 C8,-52 6,-58 10,-58 Z" fill="#fbf6e8"/></g>${fist(H[0],H[1],8)}`}},
+  /* the blue and the red pill, one on each open palm, both forearms towards the viewer (dev-pilule, vlady42 only; user 15 Dec:
+     „u svakoj ruci po jednu”). two:1 = held() bends the other arm too, as a mirror image of this one */
+  pills:{pose:[35,.3],two:1,top:(z,H,P,p,side)=>{  /* side 0 = screen left (red), 1 = the mirrored hand (blue), as in the user's photo */
+    const c1=side?'#2b72ea':'#e0202f',c2=side?'#0d2f6e':'#7a0a12',sk='stroke="var(--koza-tamna)" stroke-width="1.2" stroke-opacity=".5"';
+    let f='';[[-14,-6],[-5,-2],[5,-2],[14,-6]].forEach(([x,r],i)=>{f+=`<rect x="${x-5}" y="6" width="10" height="${i%3?24:21}" rx="5" transform="rotate(${r*-1} ${x} 8)" fill="var(--koza)" ${sk}/>`});
+    return `<defs><filter id="${P}pg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="${P}pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C(c1,.4)}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${C(c1,-.45)}"/></linearGradient></defs>
+<g transform="translate(${H[0].toFixed(1)},${(H[1]+6).toFixed(1)}) scale(1.55)">${f}
+  <path d="M-21,-8 C-23,6 -12,14 0,14 C12,14 23,6 21,-8 C13,-15 -13,-15 -21,-8 Z" fill="var(--koza)" ${sk}/>
+  <path d="M-13,-3 C-6,3 6,3 13,-3" fill="none" stroke="var(--koza-sjena)" stroke-width="2.6" opacity=".55" stroke-linecap="round"/>
+  <path d="M-20,-7 C-27,-2 -28,5 -25,11 C-23,16 -17,16 -16,11 C-15,6 -15,2 -14,-2 Z" fill="var(--koza)" ${sk}/><path d="M-24,10 C-22,12 -19,12 -17,10" fill="none" stroke="var(--koza-tamna)" stroke-width="1" opacity=".4"/>
+  <ellipse cx="0" cy="-4" rx="22" ry="14" fill="${c1}" opacity=".35" filter="url(#${P}pg)"/>
+  <g transform="translate(0,-6) rotate(-8) scale(1.15)"><ellipse cx="1" cy="8" rx="16" ry="4" fill="#000" opacity=".25"/><rect x="-16" y="-7.5" width="32" height="15" rx="7.5" fill="url(#${P}pc)"/><path d="M0,-7.5 L0,7.5" stroke="${c2}" stroke-width="1.8" opacity=".55"/>
+  <rect x="-12" y="-5.4" width="19" height="3.8" rx="1.9" fill="#fff" opacity=".75"/></g></g>`}},
   /* the gold trophy held proudly at the chest */
   trophy:{pose:[140,.95],top:(z,H,P)=>`<g transform="translate(${H[0].toFixed(1)},${H[1].toFixed(1)}) scale(1.35)"><defs><linearGradient id="${P}tr" x1="0" x2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".35" stop-color="#f2c544"/><stop offset=".75" stop-color="#c8901c"/><stop offset="1" stop-color="#8a5a0c"/></linearGradient></defs>
   <path d="M-44,-100 C-76,-104 -74,-50 -30,-46 M44,-100 C76,-104 74,-50 30,-46" fill="none" stroke="#c8901c" stroke-width="8" stroke-linecap="round"/>
@@ -1988,10 +2002,19 @@ ${R}
     const card=!opt.vb&&!opt.nobg&&BY[a.poz];  /* a figure on its background card (editor): the card grows to the left, the thing stays on it */
     let s=avatarSVG(b,Object.assign({},opt,{under:lay(it.under),mid:lay(it.mid),noL:!!it.pose},card?{wvb:'-144 76 600 1144'}:{}));const AD=ARMD.slice();
     if(!opt.vb&&!card)s=s.replace('style="','style="overflow:visible;');
-    let add='';
+    let add='',arm='';
     if(it.pose){const f=avatarSVG(b,{nobg:1,nohair:opt.nohair}),fb=f.slice(f.indexOf('>')+1,f.lastIndexOf('</svg>'));
-      add=`<defs><g id="${Q}fig">${fb}</g><clipPath id="${Q}ua"><polygon points="${pts(g.up)}"/></clipPath><clipPath id="${Q}fa"><polygon points="${pts(g.fore)}"/><circle cx="${g.E[0]}" cy="${g.E[1]}" r="${g.r}"/></clipPath><clipPath id="${Q}as">${AD.map(d=>`<path d="${d}"/>`).join('')}</clipPath></defs>
-<g pointer-events="none"><use href="#${Q}fig" clip-path="url(#${Q}ua)"/><g transform="${T}"><g clip-path="url(#${Q}fa)"><use href="#${Q}fig" clip-path="url(#${Q}as)"/></g></g></g>`}
+      add=`<defs><g id="${Q}fig">${fb}</g><clipPath id="${Q}ua"><polygon points="${pts(g.up)}"/></clipPath><clipPath id="${Q}fa"><polygon points="${pts(g.fore)}"/><circle cx="${g.E[0]}" cy="${g.E[1]}" r="${g.r}"/></clipPath><clipPath id="${Q}as">${AD.map(d=>`<path d="${d}"/>`).join('')}</clipPath></defs>`;
+      arm=`<g pointer-events="none"><use href="#${Q}fig" clip-path="url(#${Q}ua)"/><g transform="${T}"><g clip-path="url(#${Q}fa)"><use href="#${Q}fig" clip-path="url(#${Q}as)"/></g></g></g>`;add+=arm}
+    if(it.two){  /* the other arm bent the same way: the figure loses its other arm (the arm zone is cut out and filled with the
+         mirror image of the side without an arm), then the bent arm and the thing are drawn mirrored. Asymmetric details in
+         that zone (a bag) come out mirrored; used only by dev-pilule */
+      const W=`translate(512,0) scale(-1,1)`,o=s.indexOf('>')+1,e=s.lastIndexOf('</svg>'),zr='M320,376 L560,376 L560,802 L320,802 Z';
+      s=s.slice(0,o)+`<defs><clipPath id="${Q}nz"><path clip-rule="evenodd" d="M-400,-200 L1000,-200 L1000,1600 L-400,1600 Z ${zr}"/></clipPath><clipPath id="${Q}zz"><path d="${mir(zr)}"/></clipPath></defs>`
+        +`<g id="${Q}body" clip-path="url(#${Q}nz)">${s.slice(o,e)}</g><g transform="${W}"><use href="#${Q}body" clip-path="url(#${Q}zz)"/></g>`+s.slice(e);
+      add+=`<g transform="${W}">${arm}</g>`;
+      const top2=it.top?`<g pointer-events="none" transform="${W}">${it.top(z,H,Q+'b',p,1)}</g>`:'';
+      return s.slice(0,s.lastIndexOf('</svg>'))+add+lay(it.top)+top2+'</svg>'}
     return s.slice(0,s.lastIndexOf('</svg>'))+add+lay(it.top)+'</svg>'};
 
   /* ===== backgrounds =====
@@ -4423,7 +4446,8 @@ function avHead(av){
 var HERO_HOLD_VB='-60 76 516 1144';
 function meAvDraw(){
   const b=$('meAv'),av=ACCT_OK&&myAv(),k=av?JSON.stringify(av):'';
-  b.hidden=$('wardBtn').hidden=$('shopBtn').hidden=!av;if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=av?avatarSVG(av,av.ruka?{nobg:1,vb:HERO_HOLD_VB}:{nobg:1}):'';b.parentNode.classList.toggle('holds',!!(av&&av.ruka));  /* a thing in the hand: both buttons on the right, the thing gets the left side */
+  b.hidden=$('wardBtn').hidden=$('shopBtn').hidden=!av;if(b.dataset.k!==k){b.dataset.k=k;const hr=av&&av.ruka&&SHX.item(av.ruka),one=!!(hr&&!(SHX.HELD[hr[6].k]||{}).two);  /* a thing in both hands (dev-pilule) stays inside the figure: normal layout */
+    b.innerHTML=av?avatarSVG(av,one?{nobg:1,vb:HERO_HOLD_VB}:{nobg:1}):'';b.parentNode.classList.toggle('holds',one);  /* a thing in the hand: both buttons on the right, the thing gets the left side */
     const h=b.closest('.herol');let g=h.querySelector('.herobg');if(!g){g=document.createElement('div');g.className='herobg';g.setAttribute('aria-hidden','true');h.prepend(g)}
     g.innerHTML=av?SHX.bg(av):'';h.classList.toggle('hasbg',!!g.innerHTML)}  /* a bought background fills the whole area around the figure */
 }
