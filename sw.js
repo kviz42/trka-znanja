@@ -2,7 +2,7 @@
    The page is fetched from the network first, so a new version arrives as soon as there is a connection,
    and the saved copy is used offline. Icons, fonts and the Firebase library (www.gstatic.com) are served from the saved copy first.
    VERSION is stamped by tools/bundle.py, so every build replaces the old saved copy. */
-const VERSION = 'af62a1f4b5';
+const VERSION = 'f6cecd29a2';
 const CACHE = 'trka-znanja-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
@@ -41,21 +41,32 @@ self.addEventListener('fetch', e => {
 });
 
 /* push notifications (index.html „push notifications”, tools/obavijesti/worker.js): the worker sends FCM data
-   {title, body, url, tag}. Every push shows a notification (iPhone and Chrome take the permission back otherwise). */
+   {t: inv|req|gift, title, body, url, go, tag, icon}. Every push shows a notification (iPhone and Chrome take the
+   permission back otherwise). icon = the sender's head (Android, big picture), badge = white runner in the status bar.
+   Buttons (Android; iPhone shows none): invite „Uđi u sobu” / „Kasnije”, request „Prihvati” / „Kasnije”, gift „Otvori poklon”. */
+const ACTS = {inv: [{action: 'go', title: 'Uđi u sobu'}, {action: 'later', title: 'Kasnije'}],
+  req: [{action: 'go', title: 'Prihvati'}, {action: 'later', title: 'Kasnije'}], gift: [{action: 'go', title: 'Otvori poklon'}]};
+const BUZZ = {inv: [250, 120, 250, 120, 400], req: [180, 100, 180], gift: [120, 80, 120, 80, 300]};
 self.addEventListener('push', e => {
   let d = {};
   try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch (err) {}
-  const title = d.title || 'Trka znanja', url = d.url || './';
+  const title = d.title || 'Trka znanja', t = d.t || '';
   e.waitUntil(self.registration.showNotification(title, {body: d.body || '', tag: d.tag || 'tz', renotify: true,
-    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: {url}, lang: 'hr'}));
+    icon: /^data:image\//.test(d.icon || '') ? d.icon : 'icons/icon-192.png', badge: 'icons/badge-96.png',
+    actions: ACTS[t] || [], vibrate: BUZZ[t] || [200], data: {url: d.url || './', go: d.go || d.url || './'}, lang: 'hr'}));
 });
 
+/* tap on the notification: open (or bring up) the game; „go” buttons also do the thing: the game reads
+   #obavijest=inv-CODE (accept the invite) or #obavijest=req-UID (accept the request); an open game gets it as a message */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  if (e.action === 'later') return;
+  const dt = e.notification.data || {}, go = e.action === 'go';
+  const url = new URL((go ? dt.go : dt.url) || './', self.registration.scope).href, hash = new URL(url).hash;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
-    /* an open game already shows the invite or the gift itself: just bring it to the front */
     const c = list.find(w => w.url.startsWith(self.registration.scope));
-    return c ? c.focus().catch(() => self.clients.openWindow(url)) : self.clients.openWindow(url);
+    if (!c) return self.clients.openWindow(url);
+    if (go && hash) c.postMessage({tzgo: hash});
+    return c.focus().catch(() => self.clients.openWindow(url));
   }));
 });

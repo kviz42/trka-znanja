@@ -718,7 +718,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">af62a1f4b5</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">f6cecd29a2</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -5477,11 +5477,42 @@ async function pushOff(){
 function pushRefresh(){
   try{if(localStorage.getItem('tz-push-new')&&Notification.permission!=='default'){localStorage.removeItem('tz-push-new');if(Notification.permission==='granted'){pushOn(false).catch(()=>{});return}}}catch(e){}
   if(!pushIsOn())return;const at=+((localStorage.getItem('tz-push')||'').split('|')[1])||0;if(Date.now()-at>86400e3)pushOn(false).catch(()=>{})}
+/* the sender's own head as a small picture for the receiver's notification (Android shows it big; a push carries at
+   most 4 KB, so webp 128 px, or jpeg 72 px where the browser has no webp, as on iPhone; too big = none) */
+let AVIMG=null;
+async function pushAvImg(){
+  const a=myAv();if(!a||typeof avatarSVG!=='function')return '';
+  const k=JSON.stringify(a);if(AVIMG&&AVIMG.k===k)return AVIMG.d;
+  const draw=async(px,type,q)=>{
+    const u=URL.createObjectURL(new Blob([avatarSVG(a,{head:1}).replace('<svg ',`<svg width="${px}" height="${px}" `)],{type:'image/svg+xml'}));
+    try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+      const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.fillStyle='#1b2340';g.fillRect(0,0,px,px);g.drawImage(im,0,0,px,px);
+      return c.toDataURL(type,q)}finally{URL.revokeObjectURL(u)}};
+  let d='';
+  try{d=await draw(128,'image/webp',.6);if(!d.startsWith('data:image/webp')||d.length>2900)d=await draw(72,'image/jpeg',.6);if(d.length>2900)d=''}catch(e){d=''}
+  AVIMG={k,d};return d;
+}
 /* the sender's side: works from any game (browser too); only installed receivers have a token */
 function pushNotify(t,to,id){
   const u=PUSH_URL&&FB&&FB.auth&&FB.auth.currentUser;if(!u)return;
-  u.getIdToken().then(k=>fetch(PUSH_URL+'/notify',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({t,to,id}),keepalive:true})).catch(()=>{});
+  Promise.all([u.getIdToken(),t==='req'?'':pushAvImg().catch(()=>'')]).then(([k,img])=>fetch(PUSH_URL+'/notify',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({t,to,id,img}),keepalive:true})).catch(()=>{});
 }
+/* a button on the notification: „Uđi u sobu” (inv-CODE) accepts that invite as soon as it has loaded, else opens the
+   join form with the code; „Prihvati” (req-UID) accepts that friend request and opens Prijatelji. Called on start
+   (#obavijest=… in the address) and by sw.js when the game is already open. */
+function pushGo(h){
+  const m=String(h||'').match(/obavijest=(inv|req)-([A-Za-z0-9_-]{1,128})/);if(!m)return;
+  const t0=Date.now(),[,k,v]=m;
+  const tick=()=>{
+    if(Date.now()-t0>25000){if(k==='inv'&&/^[A-Z]{5}$/.test(v)&&onScr('s-start')){S.where='net';saveSet();$('joinCode').value=v;popOpen('net')}return}
+    if(!signedIn()||!FB){setTimeout(tick,500);return}
+    if(k==='inv'){if(INV&&INV.code===v){$('invYes').click();return}if(NET.on&&NET.code===v)return}
+    else{const r=FR.inc.find(x=>x.from===v);if(r){acceptReq(r).then(()=>{try{pOpen('fr')}catch(e){}});return}if(FR.list.includes(v))return}
+    setTimeout(tick,500);
+  };
+  tick();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tzgo)pushGo(e.data.tzgo)});
 /* asked once on the start screen of the installed game; later only from your own profile */
 function pushAsk(){
   if(!PUSH_OK||!signedIn()||Notification.permission!=='default'||document.querySelector('.pask'))return;
@@ -5554,6 +5585,8 @@ const muteDraw=()=>{const b=$('mute');b.innerHTML=muted?'<svg viewBox="0 0 24 24
 $('mute').onclick=()=>{muted=!muted;saveLS('tz-mute',muted?'1':'0');muteDraw()};
 muteDraw();
 
+/* a notification button opened the game (#obavijest=…, see pushGo) */
+if(/obavijest=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);pushGo(h)}
 /* an invite link (…#soba=ABCDE) opens the join form with the code filled in */
 {const m=location.hash.match(/soba=([A-Za-z]{5})/);if(m){S.where='net';saveSet();$('joinCode').value=m[1].toUpperCase();history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(onScr('s-start'))popOpen('net')},400)}}
 try{if(ACCT_OK&&!signedIn())authShow();else home()}catch(e){errNote(e,'start')}
