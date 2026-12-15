@@ -573,6 +573,15 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
 .giftc .xmaspic svg{display:block;width:100%;height:100%}
 .giftc .go{width:100%}
 .giftc .giftno{width:100%;margin-top:8px;min-height:40px}
+/* a gift with a message (ITEM_GIFTS): red card, a big beating heart instead of the 🎁 and the face */
+.gift.love .giftc{border-color:#ff5d7a;background:radial-gradient(circle at 50% 0,#4d1022,var(--bg2) 62%);box-shadow:0 20px 60px #000e,0 0 40px #ff3d6a44}
+.gift.love .gifti{display:none}
+.gift.love .giftc h2{color:#ff8fa6}
+.gift.love .giftc .giftpic{width:150px;height:138px;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+.lheart{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px #ff2d55aa);animation:lbeat 1.3s ease-in-out infinite}
+@keyframes lbeat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.07)}}
+.gift.love .lmsg{display:block;margin-bottom:10px;color:var(--ink);font-size:19px;font-weight:700;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.lheart{animation:none}}
 .giftc .giftmsg{margin:8px 0 0;font-size:14px;min-height:1em}
 .pfgift{border-color:#f0cc5e;color:#f6d36a}
 /* moving backgrounds (10. 12.): parts with class bga inside the background pictures (stvari.js) move with these keyframes;
@@ -696,7 +705,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">f00955a4b8</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">fc75596b83</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -884,7 +893,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
     </div>
   </div>
   <div class="gift" id="giftBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="giftText"><div class="giftc">
-    <span class="gifti" aria-hidden="true">🎁</span><h2>Stigao ti je poklon!</h2><div class="giftpic avh" id="giftPic"></div><p id="giftText"></p>
+    <span class="gifti" aria-hidden="true">🎁</span><h2 id="giftH">Stigao ti je poklon!</h2><div class="giftpic avh" id="giftPic"></div><p id="giftText"></p>
     <button class="go" id="giftYes">Prihvati i probaj</button><button class="btn giftno" id="giftNo">Kasnije</button><p class="giftmsg" id="giftMsg"></p></div></div>
   <div class="gift" id="xmasBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="xmasH"><div class="giftc">
     <span class="gifti" aria-hidden="true">🎄</span><h2 id="xmasH">Sretan Božić!</h2><div class="xmaspic" id="xmasPic"></div>
@@ -1348,8 +1357,8 @@ const SHOP=[
   /* things held in the hand (slot ruka, 15 Dec 2026): each one drawn in its own way in the free hand (screen left; bags use the other one) */
   ['r-balon_5000','ruka','ruka','','Balon na uzici',5000,{k:'balloon',c:'#e0344a',vb:'-70 96 340 255'}],
   ['r-knjiga_6000','ruka','ruka','','Bund knjiga',6000,{k:'book',c:'#7a1f2b',vb:'-30 395 460 277'}],
-  ['r-krigla_2500','ruka','ruka','','Krigla točenog piva',2500,{k:'beer',vb:'-90 300 360 270'}],
-  ['r-buket_9000','ruka','ruka','','Buket cvijeća',9000,{k:'flowers',vb:'-100 200 360 270'}],
+  ['r-krigla_2500','ruka','ruka','','Krigla točenog piva',2500,{k:'beer',vb:'-110 420 360 270'}],
+  ['r-buket_9000','ruka','ruka','','Buket crvenih ruža',9000,{k:'flowers',vb:'-120 140 360 270'}],
   ['r-gitara_22000','ruka','ruka','','Gitara',22000,{k:'guitar',vb:'-230 800 480 360'}],
   ['r-surf_28000','ruka','ruka','','Daska za surfanje',28000,{k:'surf',vb:'-170 130 480 360'}],
   ['r-pehar_30000','ruka','ruka','','Zlatni pehar',30000,{k:'trophy',vb:'-100 280 360 270'}],
@@ -1854,20 +1863,51 @@ ${[520,660,740].map(y=>`<circle cx="236" cy="${y}" r="5" fill="${d}"/><circle cx
   <rect x="${x0+46}" y="${yy+h/2-4}" width="${w-110}" height="8" rx="2" fill="#e8c766" opacity=".85"/>`;yy-=1});
     return `<g transform="rotate(16 ${x+20} ${yb})">${o}<rect x="${x+120}" y="${yy-8}" width="16" height="${yb-yy+14}" rx="3" fill="#5a3520"/><rect x="${x+124}" y="${yy-2}" width="8" height="${yb-yy+2}" rx="2" fill="#7a4a2c"/><rect x="${x+116}" y="${yy+60}" width="24" height="20" rx="2" fill="none" stroke="#c9a227" stroke-width="3.5"/></g>`},
     top:(z,H)=>''},
-  /* a bouquet held up in front of the chest, the flowers up and a little out */
-  flowers:{pose:[128,.8],top:(z,H,P)=>{const rose=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x+r*.15}" cy="${y+r*.2}" r="${r*.72}" fill="${C(c,-.15)}"/>
-  <path d="M${x-r*.5},${y} C${x-r*.4},${y-r*.6} ${x+r*.5},${y-r*.6} ${x+r*.45},${y} C${x+r*.4},${y+r*.45} ${x-r*.25},${y+r*.45} ${x-r*.2},${y+r*.05} C${x-r*.1},${y-r*.25} ${x+r*.25},${y-r*.2} ${x+r*.15},${y+r*.1}" fill="none" stroke="${C(c,-.4)}" stroke-width="2" stroke-linecap="round"/>`;
-    const daisy=(x,y)=>{let s='';for(let i=0;i<10;i++){const t=i*Math.PI/5,px=x+Math.cos(t)*10,py=y+Math.sin(t)*10;s+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="7" ry="3.4" transform="rotate(${i*36} ${px.toFixed(1)} ${py.toFixed(1)})" fill="#fbf8ef"/>`}return s+`<circle cx="${x}" cy="${y}" r="5" fill="#f2c230"/>`};
-    const leaf=(x,y,a)=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="8" transform="rotate(${a} ${x} ${y})" fill="#3f8a43"/>`;
-    let f=leaf(-62,-176,-30)+leaf(58,-180,30)+leaf(-40,-236,-70)+leaf(44,-232,60)+leaf(0,-252,90);
-    f+=rose(-38,-196,22,'#d6304a')+rose(8,-212,24,'#f07ca0')+rose(44,-190,20,'#d6304a')+daisy(-14,-176)+rose(-24,-236,19,'#f4a3bd')+daisy(30,-236)+rose(-56,-218,16,'#d6304a')+rose(54,-222,16,'#f07ca0')+daisy(-2,-262)+rose(14,-178,17,'#c2263c');
-    let dots='';[[-70,-196],[-60,-246],[66,-204],[40,-262],[-30,-268],[70,-240]].forEach(([x,y])=>dots+=`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/><circle cx="${x+6}" cy="${y+5}" r="2.4" fill="#fff"/>`);
-    return `<g transform="translate(${H[0].toFixed(1)},${H[1].toFixed(1)}) rotate(-18)">
-  <path d="M-12,56 L-82,-170 C-40,-200 40,-200 82,-170 L12,56 Z" fill="#cdb48a"/>${f}${dots}
-  <path d="M-12,56 L-70,-150 C-30,-140 30,-140 70,-150 L12,56 Z" fill="#e9d8b4"/><path d="M0,50 L-30,-140 M4,50 L28,-140" stroke="#cdb48a" stroke-width="2.4"/>
-  <path d="M-15,-26 C-34,-44 -40,-14 -16,-14 M12,-26 C30,-46 38,-14 14,-14" fill="none" stroke="#c2263c" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="-18" r="6" fill="#c2263c"/></g>${fist(H[0],H[1],-18)}`}},
+  /* a bouquet of red roses like a florist's (user, 15 Dec, with a photo): 16 roses seen from the side (cupped petals, dark
+     gaps between them), a tall matte sheet behind that rises above them, folded sheets in front, a satin ribbon with long
+     tails. Paper colour: HELD.flowers.pap (row param p.pap wins) */
+  flowers:{pose:[128,.8],pap:'#c49a6c',top:(z,H,P,p)=>{const w=p.pap||HELD.flowers.pap,lt=C(w,.22),dk=C(w,-.35),rb='#8e1028';
+    const rose=v=>`<g id="${P}r${v}"><path d="M-12,10 L-24,22 L-6,17 Z M12,10 L24,21 L6,17 Z M-5,15 L-2,28 L4,15 Z" fill="#2f6a30" stroke="#1d4520" stroke-width=".8"/><path d="M-19,-4 C-21,-16 -9,-21 0,-18 C9,-21 21,-16 19,-4 Z" fill="url(#${P}b${v})"/>
+<path d="M-17,-11 C-12,-17 -4,-18 0,-16 M17,-11 C12,-17 4,-18 0,-16" fill="none" stroke="#ee5367" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="0" cy="-7" rx="15" ry="7.5" fill="#4a0510"/>
+<path d="M-11,-6 C-10,-13 7,-14 10,-7 C6,-4 -6,-3 -11,-6 Z" fill="url(#${P}b${v})"/><path d="M-11,-6 C-10,-13 7,-14 10,-7" fill="none" stroke="#f06476" stroke-width="1.2"/>
+<path d="M-6,-6 C-5,-10 4,-11 5,-7" fill="none" stroke="#5a0714" stroke-width="1.6"/><path d="M-2,-7 C-1,-9 2,-9 2,-7" fill="none" stroke="#5a0714" stroke-width="1.2"/>
+<path d="M-20,-5 C-21,8 -11,19 0,19 C11,19 21,8 20,-5 C14,-1 6,-3 0,-1 C-6,-3 -14,-1 -20,-5 Z" fill="url(#${P}c${v})"/>
+<path d="M-20,-5 C-16,-9 -6,-6 -1,1 C-3,12 -11,16 -17,9 C-20,5 -21,0 -20,-5 Z" fill="url(#${P}c${v})" stroke="#6a0817" stroke-width=".8"/>
+<path d="M20,-5 C16,-9 6,-6 1,1 C3,12 11,16 17,9 C20,5 21,0 20,-5 Z" fill="url(#${P}c${v})" stroke="#6a0817" stroke-width=".8"/>
+<path d="M-12,1 C-6,-5 6,-5 12,1 C11,12 5,18 0,18 C-5,18 -11,12 -12,1 Z" fill="url(#${P}c${v})" stroke="#6a0817" stroke-width=".8"/>
+<path d="M-19,-5 C-15,-8 -9,-7 -5,-3 M19,-5 C15,-8 9,-7 5,-3" fill="none" stroke="#e8506a" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><path d="M-11,0 C-6,-5 6,-5 11,0" fill="none" stroke="#f06478" stroke-width="1.4" stroke-linecap="round"/><path d="M-12,8 C-8,15 8,15 12,8" fill="none" stroke="#4e0612" stroke-width="1" opacity=".5"/></g>`;
+    const gr=(v,a,b,c)=>`<linearGradient id="${P}c${v}" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+<linearGradient id="${P}b${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+    const leaf=(x,y,a,l)=>`<path d="M0,0 C${l*.3},${-l*.28} ${l*.75},${-l*.22} ${l},0 C${l*.75},${l*.22} ${l*.3},${l*.28} 0,0 Z" transform="translate(${x},${y}) rotate(${a})" fill="#24502a"/><path d="M2,0 L${l*.9},0" transform="translate(${x},${y}) rotate(${a})" stroke="#3d7343" stroke-width="1.4"/>`;
+    let R='',S='';[[-46,-268,1.08,-10,1],[0,-276,1.1,2,0],[46,-266,1.08,10,2],[-80,-238,1.16,-16,2],[-28,-244,1.2,-4,0],[28,-243,1.2,5,1],[80,-236,1.16,15,0],[-58,-206,1.26,-9,1],[0,-212,1.3,1,2],[58,-205,1.26,9,0],[-30,-176,1.32,-5,0],[30,-175,1.32,6,2]].forEach(([x,y,s,a,v])=>{S+=`<path d="M${x},${y+20*s} Q${(x*.45).toFixed(1)},${(y+80).toFixed(1)} ${(x*.08).toFixed(1)},20" fill="none" stroke="#3a7434" stroke-width="5"/><path d="M${x-1.5},${y+20*s} Q${(x*.45-1.5).toFixed(1)},${(y+80).toFixed(1)} ${(x*.08-1.5).toFixed(1)},20" fill="none" stroke="#5c9a50" stroke-width="1.3"/>`;R+=`<use href="#${P}r${v}" transform="translate(${x},${y}) rotate(${a}) scale(${s})"/>`});
+    return `<g transform="translate(${H[0].toFixed(1)},${H[1].toFixed(1)}) rotate(-18)"><defs>
+${gr(0,'#e0384f','#b5132d','#5e0614')}${gr(1,'#d42840','#a20e26','#520411')}${gr(2,'#ea4a5e','#c21a34','#68081a')}
+<linearGradient id="${P}wb" x1="0" x2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${w}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+<linearGradient id="${P}wf" x1="0" x2="1"><stop offset="0" stop-color="${C(w,.3)}"/><stop offset=".6" stop-color="${C(w,.08)}"/><stop offset="1" stop-color="${C(w,-.25)}"/></linearGradient>
+<linearGradient id="${P}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c41a3a"/><stop offset=".5" stop-color="${rb}"/><stop offset="1" stop-color="#5e0818"/></linearGradient>
+${rose(0)}${rose(1)}${rose(2)}</defs>
+${[[-9,-15,96],[-5,-8,104],[-1,-1,99],[3,6,106],[7,12,98],[10,18,92]].map(([a,b,l])=>`<path d="M${a},20 L${b},${l}" stroke="#3f7a37" stroke-width="5" stroke-linecap="butt"/><path d="M${a-1},20 L${b-1},${l}" stroke="#5f9a52" stroke-width="1.4"/><ellipse cx="${b}" cy="${l}" rx="2.6" ry="1.3" fill="#a9c98c"/>`).join('')}
+<path d="M-12,68 l-6,-4 M8,76 l7,-3 M-3,86 l-5,-2" stroke="#3f7a37" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M-12,40 L-96,-168 Q-108,-206 -104,-252 Q-90,-286 -54,-292 Q-32,-304 -6,-306 Q24,-310 52,-296 Q88,-288 104,-252 Q108,-206 98,-168 L12,40 Z" fill="url(#${P}wb)"/>
+<path d="M-6,30 L-82,-272 M2,30 L-6,-302 M8,30 L84,-274" stroke="${dk}" stroke-width="2" opacity=".45"/>
+<path d="M-104,-252 Q-90,-286 -54,-292 Q-32,-304 -6,-306 Q24,-310 52,-296 Q88,-288 104,-252" fill="none" stroke="${lt}" stroke-width="2.4"/>
+<ellipse cx="0" cy="-226" rx="84" ry="56" fill="#16351a"/>${S}
+${leaf(-78,-262,-125,28)}${leaf(76,-266,-52,28)}${leaf(-92,-222,-165,26)}${leaf(92,-220,-15,26)}
+${R}
+<path d="M-12,46 L-96,-150 Q-72,-126 -40,-128 Q-28,-98 4,-104 L8,46 Z" fill="url(#${P}wf)"/>
+<path d="M-96,-150 Q-72,-126 -40,-128 Q-28,-98 4,-104" fill="none" stroke="${C(w,.4)}" stroke-width="2"/>
+<path d="M-8,46 L-6,-104 Q30,-100 52,-124 Q76,-118 98,-148 L12,46 Z" fill="url(#${P}wf)"/>
+<path d="M-6,-104 Q30,-100 52,-124 Q76,-118 98,-148" fill="none" stroke="${C(w,.35)}" stroke-width="2"/>
+<path d="M-6,-104 L-4,40 M52,-124 L8,40 M-40,-128 L-8,40" stroke="${dk}" stroke-width="1.8" opacity=".5"/>
+<path d="M-2,-40 C-30,-70 -60,-58 -50,-38 C-44,-26 -20,-30 -2,-36 Z M2,-40 C30,-70 60,-58 50,-38 C44,-26 20,-30 2,-36 Z" fill="url(#${P}rb)" stroke="#4e0612" stroke-width="1.2"/>
+<path d="M-42,-56 C-32,-60 -18,-54 -8,-44 M42,-56 C32,-60 18,-54 8,-44" fill="none" stroke="#e85a72" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+<path d="M-5,-32 C-14,0 -26,40 -40,82 L-28,86 C-16,46 -8,8 0,-30 Z M5,-32 C10,4 20,44 34,92 L46,86 C30,40 18,2 4,-30 Z" fill="url(#${P}rb)" stroke="#4e0612" stroke-width="1"/>
+<path d="M-33,82 L-40,96 L-28,86 Z M40,88 L42,102 L46,86 Z" fill="#6a0a1c"/>
+<rect x="-9" y="-46" width="18" height="16" rx="6" fill="#a8142f" stroke="#4e0612" stroke-width="1.2"/></g>${fist(H[0],H[1],-18)}`}},
   /* a tankard raised for a toast ("živjeli") */
-  beer:{pose:[148,.95],top:(z,H,P)=>{let dim='';for(let r=0;r<4;r++)for(let i=0;i<3;i++)dim+=`<ellipse cx="${30+i*24+(r%2)*12}" cy="${-40+r*26}" rx="9" ry="10" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  beer:{pose:[90,.52],  /* held easy at the waist, forearm towards the viewer (raised high looked "fruity", user 15 Dec) */
+  top:(z,H,P)=>{let dim='';for(let r=0;r<4;r++)for(let i=0;i<3;i++)dim+=`<ellipse cx="${30+i*24+(r%2)*12}" cy="${-40+r*26}" rx="9" ry="10" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>`;
     return `<g transform="translate(${H[0].toFixed(1)},${H[1].toFixed(1)}) rotate(8) scale(-1,1)"><defs><linearGradient id="${P}br" x1="0" x2="1"><stop offset="0" stop-color="#f7c44a"/><stop offset=".5" stop-color="#e99a1c"/><stop offset="1" stop-color="#b8650e"/></linearGradient></defs>
   <path d="M20,-42 C-14,-44 -16,34 20,36" fill="none" stroke="#e6e3d6" stroke-width="13" stroke-linecap="round" opacity=".95"/>
   <rect x="16" y="-62" width="92" height="126" rx="9" fill="url(#${P}br)"/>${dim}<rect x="16" y="52" width="92" height="14" rx="6" fill="#f4e7c2" opacity=".85"/>
@@ -1881,8 +1921,9 @@ ${[520,660,740].map(y=>`<circle cx="236" cy="${y}" r="5" fill="${d}"/><circle cx
   <rect x="-7" y="-34" width="14" height="56" fill="url(#${P}tr)"/><ellipse cx="0" cy="-28" rx="12" ry="5" fill="#e0ad34"/><path d="M-24,20 L24,20 L30,40 L-30,40 Z" fill="url(#${P}tr)"/>
   <rect x="-36" y="40" width="72" height="24" rx="2" fill="#3a2414"/><rect x="-18" y="46" width="36" height="12" rx="2" fill="#e2b84a"/></g>${fist(H[0],H[1],0)}`},
   /* a big balloon floating behind the shoulder, the string from the hanging hand */
-  balloon:{under:(z,H,P,p)=>{const c=p.c||'#e0344a',x=z?50:36,y=z?200:194;return `<defs><radialGradient id="${P}bl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${C(c,.35)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${C(c,-.38)}"/></radialGradient></defs>
-  <path d="M${x+5},${y+106} C${x+14},${y+262} ${H[0]-30},${H[1]-200} ${H[0]},${H[1]-10}" fill="none" stroke="#efebe0" stroke-width="2.4"/>
+  balloon:{pose:[30,.97],  /* the hand a little away from the body, so the string goes straight up beside the arm */
+  under:(z,H,P,p)=>{const c=p.c||'#e0344a',x=Math.round(H[0])-10,y=z?200:194;return `<defs><radialGradient id="${P}bl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${C(c,.35)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${C(c,-.38)}"/></radialGradient></defs>
+  <path d="M${x+5},${y+106} C${x+12},${y+240} ${H[0]-10},${H[1]-200} ${H[0]-2},${H[1]-12}" fill="none" stroke="#efebe0" stroke-width="2.4"/>
   <path d="M${x-4},${y+108} L${x+14},${y+108} L${x+5},${y+94} Z" fill="${C(c,-.38)}"/>
   <ellipse cx="${x+5}" cy="${y}" rx="76" ry="90" fill="url(#${P}bl)"/><ellipse cx="${x-20}" cy="${y-34}" rx="11" ry="20" transform="rotate(25 ${x-20} ${y-34})" fill="#fff" opacity=".55"/>`},
     top:(z,H)=>fist(H[0],H[1],0)},
@@ -5052,6 +5093,9 @@ function profDraw(){
     /* the developer account can give a gift (SHOP_GIFT); the player gets a message the next time they are in the game */
     if(isDev())SHOP_GIFT.filter(r=>(r[6].to||[]).includes(name.toLowerCase())).forEach(r=>{if(sh.o.includes(r[0])){acts.append(el('p','pfnote',name+' već ima poklon: '+r[4]+'.'));return}
       const b=mkBtn('🎁 Pošalji poklon: '+r[4],'btn pfgift');b.onclick=()=>sendGift(id,r,b);acts.append(b)});
+    /* a shop thing with a message (ITEM_GIFTS) */
+    if(isDev())ITEM_GIFTS.filter(g=>g.to.includes(name.toLowerCase())).forEach(g=>{const r=SHX.item(g.id);if(!r)return;if(sh.o.includes(r[0])){acts.append(el('p','pfnote',name+' već ima: '+r[4]+'.'));return}
+      const b=mkBtn('❤️ Pošalji s porukom: '+r[4],'btn pfgift');b.onclick=()=>sendGift(id,r,b,g.msg);acts.append(b)});
     /* a money gift already taken (bg = the last one taken) shows no button, so it is not sent twice */
     if(isDev())MONEY_GIFTS.filter(g=>g.to.includes(name.toLowerCase())&&d.bg!==g.id).forEach(g=>{const b=mkBtn('💶 Pošalji: '+eur(moneyAmt(g.id))+' ('+g.lbl+')','btn pfgift');b.onclick=()=>sendMoney(id,g,b);acts.append(b)});
     acts.append(modRow(id,name));
@@ -5085,9 +5129,12 @@ function profDraw(){
 /* gifts: users/{uid}/gifts/{item id} = {from, at}, written only by a DEV_NAMES account (rules). The player sees a card
    when not in a game; Prihvati adds the thing to the wardrobe for free (the rules allow it while the gift note exists),
    puts it on and opens the wardrobe */
-async function sendGift(id,r,b){
+/* a thing from the shop sent with a message (user, 15 Dec): the same note with msg; the card shows a big heart.
+   The rules let the developer account send any thing whose id carries its price (idPrice) */
+const ITEM_GIFTS=[{id:'r-buket_9000',to:['weedrana'],msg:'vlady42 vam poručuje da mu falite i da jedva čeka da se vratite.'}];
+async function sendGift(id,r,b,msg){
   b.disabled=true;b.textContent='Šaljem…';
-  try{const {F,db}=await fbLoad();await F.setDoc(F.doc(db,'users',id,'gifts',r[0]),{from:ACCT.name,at:F.serverTimestamp()});b.textContent='🎁 Poklon poslan'}
+  try{const {F,db}=await fbLoad();await F.setDoc(F.doc(db,'users',id,'gifts',r[0]),Object.assign({from:ACCT.name,at:F.serverTimestamp()},msg?{msg}:{}));b.textContent='🎁 Poklon poslan'}
   catch(e){b.textContent=e&&e.code==='permission-denied'?'Poklon je već poslan, čeka da ga prihvati':'Nije poslano, provjeri internet';b.disabled=false}
 }
 /* money as a gift with a message (users/{uid}/gifts/novac-<word>_<amount>, {from, at, msg}); taking it adds the amount to bn
@@ -5103,19 +5150,25 @@ async function sendMoney(id,g,b){
 let GIFTS=[],GIFT_LATER=false;  /* „Kasnije”: not again until the game is opened next time */
 function gotGifts(docs){
   const own=myShop().o;
-  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&r[6].gift&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false});  /* unknown or already owned: drop */
+  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&(r[6].gift||ITEM_GIFTS.some(x=>x.id===d.id))&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false});  /* unknown or already owned: drop */
   showGift();
 }
 function showGift(){
   const box=$('giftBox'),g=GIFTS[0];
   if(!g){box.hidden=true;return}
   if(GIFT_LATER||!box.hidden||!invQuiet()||!$('invBox').hidden||onScr('s-shop'))return;
-  const v=g.data()||{},amt=moneyAmt(g.id);$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
+  const v=g.data()||{},amt=moneyAmt(g.id),love=!amt&&!!v.msg;$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
+  box.classList.toggle('love',love);$('giftH').textContent=love?'Poruka za vas':'Stigao ti je poklon!';
   if(amt){$('giftPic').innerHTML='';const p=document.createElement('span');p.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:64px';p.textContent='💶';$('giftPic').append(p);
     const n=document.createElement('b'),m=document.createElement('strong');n.textContent=cleanName(v.from)||'Netko';m.textContent=eur(amt);m.style.cssText='display:block;font-size:28px;color:var(--me);margin:2px 0 8px';
     $('giftText').replaceChildren(m,n,': '+String(v.msg||'Poklon za tebe!').slice(0,400));
     $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);return}
   const r=SHX.item(g.id),a=SHX.wear(myAv()||{},r);
+  if(love){  /* a big beating heart, the message, then what comes with it */
+    $('giftPic').innerHTML='<svg class="lheart" viewBox="0 0 100 92" aria-hidden="true"><defs><radialGradient id="lhg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8fa6"/><stop offset=".45" stop-color="#f0304f"/><stop offset="1" stop-color="#a50c2b"/></radialGradient></defs><path d="M50,88 C20,66 3,48 3,27 C3,12 15,2 28,2 C38,2 46,8 50,17 C54,8 62,2 72,2 C85,2 97,12 97,27 C97,48 80,66 50,88 Z" fill="url(#lhg)"/><ellipse cx="27" cy="22" rx="11" ry="7" fill="#fff" opacity=".35" transform="rotate(-30 27 22)"/></svg>';
+    const m=document.createElement('span');m.className='lmsg';m.textContent=String(v.msg).slice(0,400);
+    $('giftText').replaceChildren(m,'Na poklon vam šalje: ',Object.assign(document.createElement('strong'),{textContent:r[4]}));
+    $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);return}
   $('giftPic').innerHTML=avatarSVG(a,{head:1});
   const b=document.createElement('b');b.textContent=cleanName(v.from)||'Netko';$('giftText').replaceChildren(b,' vam je poslao poklon: ',Object.assign(document.createElement('strong'),{textContent:r[4]}));
   $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);
