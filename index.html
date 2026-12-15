@@ -694,7 +694,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">ccfd3986cb</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Prototip. Verzija <span id="ver">a9d1233f7f</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -3391,6 +3391,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cleanName=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,16);
 const netUpNow=()=>NET.conns.some(c=>c.up);
 const online=id=>id===NET.id||Date.now()-(NET.seenAt[id]||0)<25000;
+/* away: no signal for 25 s, or the game has been in the background for 15 s - a phone call or another app; such a phone
+   still sends its pings (with h:1), so without this the host never got „Nastavi bez” and the game stood still (user, 15 Dec) */
+const hidFor=id=>id!==NET.id&&NET.hid&&NET.hid[id]?Date.now()-NET.hid[id]:0;
+const away=id=>!online(id)||hidFor(id)>=15000;
 const nameOf=i=>T.players[i]?T.players[i].name:'';
 /* reactions: friends who are only watching (someone else's turn, or caught in the final) tap one;
    everyone in the room sees it for a few seconds with the sender's head and name. The one playing has no buttons. */
@@ -3465,6 +3469,7 @@ function netRecv(s){
   if(!m||typeof m!=='object'||m.f===NET.id)return;
   const k=m.f+':'+m.s;if(NET.seen.has(k))return;NET.seen.add(k);if(NET.seen.size>3000)NET.seen=new Set([...NET.seen].slice(-1500));
   NET.seenAt[m.f]=Date.now();
+  if(!NET.hid)NET.hid={};if(m.t==='ping'||m.t==='hi'){if(m.t==='ping'&&m.h){if(!NET.hid[m.f])NET.hid[m.f]=Date.now()}else delete NET.hid[m.f]}
   if(m.v!==NETV){if(m.t==='room'||m.t==='hi')netNote('Netko u sobi ima drugu verziju igre. Neka svi zatvore igru i ponovno je otvore.');return}
   if(m.to&&m.to!==NET.id)return;
   try{netOn(m)}catch(e){console.error(e)}
@@ -3487,12 +3492,13 @@ document.addEventListener('visibilitychange',()=>{
   NET.hidAt=0;
 });
 addEventListener('online',()=>{if(NET.on)NET.conns.forEach(c=>c.check())});
-setInterval(()=>{if(NET.on)netSend({t:'ping'})},10000);
+setInterval(()=>{if(NET.on)netSend({t:'ping',h:document.hidden?1:0})},10000);
+document.addEventListener('visibilitychange',()=>{if(NET.on)netSend({t:'ping',h:document.hidden?1:0})});  /* the others know at once */
 setInterval(()=>{if(NET.on)netRefresh()},2000);
 
 function netConnect(code){
   netClose(0);
-  Object.assign(NET,{hc:null,hcClk:null,on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null,hi:0,ht:0,byes:new Set(),hold:false,left:0,qmax:0,hidAt:0});
+  Object.assign(NET,{hc:null,hcClk:null,on:true,code,queue:[],seen:new Set(),seenAt:{},g:null,ph:'',last:null,lastQ:null,cs:[],mine:null,found:false,hiAt:0,syncAt:0,rs:null,hi:0,ht:0,byes:new Set(),hold:false,left:0,qmax:0,hidAt:0,hid:{}});
   NET.conns=BROKERS.map(b=>mqtt(b,'trkaznanja/v1/'+code,netRecv,netUp));
   netDot();wakeLock();
 }
@@ -3759,7 +3765,7 @@ function netTeam(){
     let st,cl='';
     if(p.hunter){st=p.gone?'lovac, nije više u igri':'lovac';cl='hunt'}
     else if(p.gone){st='nije više u igri';cl='out'}
-    else if(T.phase==='chase'&&!p.done){if(i===T.idx){st='na redu';cl='now'}else st='čeka'}
+    else if(T.phase==='chase'&&!p.done){if(i===T.idx){st=online(p.id)&&hidFor(p.id)>=15000?'izašao iz igre':'na redu';cl='now'}else st='čeka'}
     else{st=p.home?eur(p.amount)+' u banci':'izvan igre';cl=p.home?'home':'out'}
     if(!p.gone&&!online(p.id)){st+=' · nije spojen';cl='off'}
     n.textContent=p.name+(i===NET.me?' (ti)':'');s.textContent=st;li.className=cl;li.append(avHead(p.av),n,s);ul.appendChild(li)});
@@ -3773,7 +3779,8 @@ function netWait(){
   $('turnTitle').textContent=live?'Na redu: '+p.name:'Ekipa';
   $('turnText').textContent=live&&T.idx!==NET.me?(amHunter()?p.name+' igra brzu rundu, a zatim bježi tebi. Ti si lovac: u bijegu odgovaraš na svom mobitelu.':p.name+' igra brzu rundu, a zatim bježi lovcu. Gledaš uživo čim krene.'):'Čeka se sljedeći igrač.';
   netTeam();
-  const stuck=NET.host&&live&&T.idx!==NET.me&&!online(p.id);
+  const stuck=NET.host&&live&&T.idx!==NET.me&&away(p.id);
+  if(live&&T.idx!==NET.me&&online(p.id)&&hidFor(p.id)>=15000)$('turnText').textContent=p.name+' je izašao iz igre (možda poziv). '+(NET.host?'Možete ga pričekati ili nastaviti bez njega.':'Čeka se da se vrati ili da '+nameOf(NET.hi)+' nastavi bez njega.');
   go.hidden=!stuck;
   if(stuck){go.disabled=false;go.textContent='Nastavi bez: '+p.name;go.onclick=()=>netAll({t:'gone',i:T.idx})}
 }
@@ -3788,7 +3795,7 @@ function netRefresh(){
   }
   if(onScr('s-lobby'))netLobbyList();
   else if(NET.g&&NET.waiting&&onScr('s-turn'))netWait();
-  else if(NET.g&&NET.host&&T.phase==='chase'&&T.idx!==NET.me){const c=T.players[T.idx];if(c&&!c.done&&!online(c.id))netWait()}
+  else if(NET.g&&NET.host&&T.phase==='chase'&&T.idx!==NET.me){const c=T.players[T.idx];if(c&&!c.done&&away(c.id))netWait()}
 }
 function hostStep(){
   if(!NET.host||!NET.g||T.phase!=='chase')return;
