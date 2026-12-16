@@ -718,7 +718,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">13fb606653</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">5886d0fcdc</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -4718,15 +4718,17 @@ $('unameForm').onsubmit=async e=>{
   const nb=nameBad(name);if(nb){fb.className='fb no';fb.textContent=nb==='bad'?'To ime nije dopušteno (psovke, vrijeđanje i slično). Izaberi drugo.':'To ime je rezervirano za igru. Izaberi drugo.';return}
   fb.className='fb';fb.textContent='Provjeravam…';
   try{
-    const {F,db,auth}=await fbLoad(),uid=auth.currentUser.uid;
+    const {F,db,auth}=await fbLoad(),uid=auth.currentUser.uid;let fresh=false;
     await F.runTransaction(db,async tx=>{
       const ref=F.doc(db,'usernames',lower),me=F.doc(db,'users',uid);
       const s=await tx.get(ref),old=await tx.get(me);
       if(s.exists()&&s.data().uid!==uid)throw new Error('taken');
       if(old.exists()&&old.data().name)throw new Error('kept:'+old.data().name);  /* a name, once chosen, stays */
       tx.set(ref,{uid});
-      tx.set(me,{name,lower,seen:F.serverTimestamp()},{merge:true});
+      fresh=!old.exists();  /* a brand-new account gets the welcome gift in the same write (the rules allow exactly this set) */
+      tx.set(me,Object.assign({name,lower,seen:F.serverTimestamp()},fresh?{sh:{o:WELCOME.o.slice(),s:0},bn:WELCOME.bn}:{}),{merge:true});
     });
+    if(fresh)saveLS('tz-welcome:'+uid,'1');
     acctSet(uid,name);avOrHome();acctLive();refOffer();
   }catch(err){
     const k=err&&/^kept:/.test(err.message)&&err.message.slice(5);
@@ -5231,6 +5233,7 @@ function gotGifts(docs){
 }
 function showGift(){
   const box=$('giftBox'),g=GIFTS[0];
+  if(WEL.on)return;  /* the welcome card is using the box */
   if(!g){box.hidden=true;return}
   if(GIFT_LATER||!box.hidden||!invQuiet()||!$('invBox').hidden||onScr('s-shop'))return;
   const v=g.data()||{},amt=moneyAmt(g.id),app=!amt&&v.from===APP_FROM,love=!amt&&!app&&!!v.msg;$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
@@ -5261,6 +5264,7 @@ setInterval(()=>{if(GIFTS.length&&$('giftBox').hidden)showGift()},3000);
 const giftErr=e=>{const c=String(e&&(e.code||e.name+': '+e.message)||e||'?').replace(/^firestore\//,'').slice(0,90);try{console.error('gift',e)}catch(x){}
   $('giftMsg').textContent=(c==='permission-denied'?'Baza nije prihvatila poklon. Pošalji snimku zaslona vlady42.':'Nije uspjelo. Provjeri internet i pokušaj ponovno.')+' (kod: '+c+')'};
 $('giftYes').onclick=async()=>{
+  if(WEL.on){welcomeTake();return}
   const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id),amt=moneyAmt(g.id);
   $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
   if(!amt&&(g.data()||{}).from===APP_FROM){  /* the game's reward: one write per thing (the rules add one thing per write) */
@@ -5288,7 +5292,36 @@ $('giftYes').onclick=async()=>{
     SHV.cat=r[1];shopShow('ward');SHV.tr=r[0];SHV.msg='Poklon je u tvom ormaru i već ga nosiš!';SHV.mcls='ok';shopDraw();
   }catch(e){$('giftYes').disabled=false;giftErr(e)}
 };
-$('giftNo').onclick=()=>{$('giftBox').hidden=true;GIFT_LATER=true};  /* later: it comes back the next time the game is opened */
+$('giftNo').onclick=()=>{$('giftBox').hidden=true;if(WEL.on){WEL.on=false;WEL.later=true;return}GIFT_LATER=true};  /* later: it comes back the next time the game is opened */
+/* welcome gift (user, 16 Dec 2026): every new account gets 8.000 € (bn, the wallet, not the rankings) and two things,
+   written with the account (unameForm; rules: shOk/bnOk on create). The card shows once on the start screen after the
+   look editor; Prihvati puts both things on. „Kasnije”: again the next time the game is opened. */
+const WELCOME={o:['u-poz-bozic','r-krigla_2500'],bn:8000},WEL={on:false,later:false};
+function welcomeShow(){
+  if(WEL.on||WEL.later||!signedIn()||!onScr('s-start')||!$('giftBox').hidden||!$('xmasBox').hidden||!$('invBox').hidden||!$('popW').hidden)return;
+  try{if(localStorage.getItem('tz-welcome:'+ACCT.uid)!=='1')return}catch(e){return}
+  const box=$('giftBox');let a=myAv()||{s:'m'};WELCOME.o.forEach(id=>{const r=SHX.item(id);if(r)a=appWear(a,r)});
+  WEL.on=true;box.classList.remove('love');box.classList.add('app');
+  $('giftI').textContent='🎁';$('giftH').textContent='Dobro došli u Trku znanja!';  /* the figure with the krigla in front of „Božićna noć” */
+  $('giftPic').innerHTML=`<div style="position:relative;width:100%;height:100%"><div style="position:absolute;inset:0">${SHX.bg(a)}</div><div style="position:absolute;inset:0">${avatarSVG(a,{vb:'-86 64 520 650'})}</div></div>`;
+  const m=document.createElement('span');m.className='lmsg';m.textContent='Za dobrodošlicu ti poklanjamo:';const ul=document.createElement('span');ul.className='gitems';
+  [eur(WELCOME.bn)+' za shop',...WELCOME.o.map(id=>(SHX.item(id)||[])[4]).filter(Boolean)].forEach(t=>ul.append(Object.assign(document.createElement('b'),{textContent:t})));
+  $('giftText').replaceChildren(m,ul);$('giftYes').textContent='Prihvati i probaj';$('giftYes').disabled=false;$('giftMsg').className='giftmsg';$('giftMsg').textContent='';
+  box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);
+}
+setInterval(welcomeShow,2000);
+async function welcomeTake(){
+  const own=myOwn(),items=WELCOME.o.map(id=>SHX.item(id)).filter(r=>r&&own.includes(r[0]));
+  $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
+  try{
+    if(items.length){let a=myAv()||{};items.forEach(r=>{a=appWear(a,r)});const av=avClean(a);
+      const {F,db}=await fbLoad();await F.updateDoc(F.doc(db,'users',ACCT.uid),{av});ACCT.av=av;saveLS('tz-av:'+ACCT.uid,JSON.stringify(av))}
+    try{localStorage.removeItem('tz-welcome:'+ACCT.uid)}catch(e){}
+    WEL.on=false;$('giftBox').hidden=true;setMoney();
+    const f=items[0];if(f)SHV.cat=f[1];shopShow('ward');if(f)SHV.tr=f[0];SHV.msg=eur(WELCOME.bn)+' je u tvom novčaniku, a pokloni su u ormaru i već ih nosiš!';SHV.mcls='ok';shopDraw();
+    if(GIFTS.length)later(showGift,800);
+  }catch(e){$('giftYes').disabled=false;giftErr(e)}
+}
 /* Christmas gift message: once per account on this phone, on the start screen, for the accounts in XMAS_NAMES */
 function xmasShow(){
   if(!xmasGift()||!onScr('s-start')||!$('xmasBox').hidden||!$('giftBox').hidden||!$('invBox').hidden||!$('popW').hidden)return;
