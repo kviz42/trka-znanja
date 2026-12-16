@@ -394,6 +394,18 @@ table.lb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
 .sharebox{margin:12px 0 0;padding:14px;border-radius:14px;border:2px solid var(--edge);background:var(--card)}
 .sharebox .hint{margin:0 0 10px}
 .shareb{display:flex;flex-wrap:wrap;gap:8px}.shareb .btn{flex:1 1 40%}
+#shNative{min-height:58px;font-size:20px}
+/* friend reward: the box at the top of the share box, the line under the share button, the field on the user name screen */
+.refrw{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid var(--me);background:rgba(214,245,59,.08);text-align:left}
+.refrw b{display:block;font-size:19px;color:var(--me);margin-bottom:4px}
+.refrw span{display:block;font-size:15px;line-height:1.35;color:var(--ink)}.refrw span strong{color:var(--me)}
+.refdots{display:flex;align-items:center;gap:8px;margin-top:10px}
+.refdots i{width:30px;height:30px;border-radius:50%;border:2px solid var(--edge);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--meInk)}
+.refdots i.on{background:var(--me);border-color:var(--me)}
+.refdots em{font-style:normal;font-weight:700;margin-left:4px}
+.refnote{margin:8px 0 0;text-align:center;font-size:16px;line-height:1.3;color:var(--mute)}.refnote b{color:var(--me)}
+.refhint{font-size:14px;color:var(--mute);margin:-2px 0 0;text-align:left}
+.reflbl{font-size:14px;margin:4px 0 -4px;color:var(--ink);font-weight:700;text-align:left}
 .sharebox .raw{font-family:inherit;font-size:14px;line-height:1.45;min-height:230px;color:var(--mute)}
 .hero{align-items:stretch}.herol{display:flex;flex-direction:column;justify-content:center}.herol .lede{margin:6px 0 2px;font-size:14px;line-height:1.4;color:#fff}
 .heroshare{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin:8px 0 -10px;padding:4px 6px;border:2px solid var(--me);border-radius:12px;background:transparent;color:var(--me);font:800 18px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;cursor:pointer}.heroshare[hidden]{display:none}
@@ -662,6 +674,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
         <button class="pb" id="pbOne" data-k="one" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>Igraj offline<small>Na jednom mobitelu, 1–4 igrača</small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="pb" id="pbDn" data-k="dn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.5 15l2 2 3.5-4"/></svg><span><span id="dnTitle">Dnevni izazov</span><small id="dnSub"></small></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button type="button" class="heroshare setshare" id="setShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli s prijateljima</button>
+        <p class="refnote" id="refNote" hidden></p>
         <div class="acc dnacc" id="dnAcc" hidden>
           <p class="hint" id="dnText"></p>
           <div class="dnsq" id="dnSq"></div>
@@ -700,6 +713,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </div>
       <nav class="homebar" aria-label="Još"><button class="hbtn" id="shareBtn" hidden aria-expanded="false" aria-controls="shareBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>Podijeli igru</button><button class="hbtn" id="privBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>Privatnost</button><button class="hbtn" id="statsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Statistika</button><button class="hbtn" id="howBtn" aria-expanded="false" aria-controls="howList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r=".6"/></svg>Kako se igra</button></nav>
       <div class="sharebox" id="shareBox" hidden>
+        <div class="refrw" id="refBox" hidden></div>
         <p class="hint">Pošalji prijatelju link i upute kako instalirati igru. Kad otvori tvoj link i napravi račun, igra mu odmah ponudi da te doda za prijatelja.</p>
         <div class="shareb">
           <button class="btn pri" id="shNative" hidden>Podijeli…</button>
@@ -718,7 +732,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">5886d0fcdc</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">a37738503e</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -803,6 +817,9 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       <p class="lede">Izaberi ime po kojem će te prijatelji naći i dodati. Ono se vidi i u igri na više mobitela. <b>Ime se poslije ne može mijenjati</b>, pa ga dobro izaberi.</p>
       <form class="authf" id="unameForm" autocomplete="off">
         <input type="text" id="unameIn" maxlength="16" placeholder="npr. kviz.majstor" aria-label="Korisničko ime" autocapitalize="none" spellcheck="false" required>
+        <label class="reflbl" for="refIn">Tko te pozvao? (nije obavezno)</label>
+        <input type="text" id="refIn" maxlength="16" placeholder="korisničko ime prijatelja" autocapitalize="none" spellcheck="false">
+        <p class="refhint">Ako te pozvao prijatelj, upiši njegovo korisničko ime. Kad odigraš prvu igru, on dobiva 5.000 €.</p>
         <button class="go" type="submit">Spremi</button>
       </form>
       <p class="fb no" id="unameFb" aria-live="polite"></p>
@@ -3022,7 +3039,7 @@ function drawHunters(){
   document.querySelectorAll('.hn').forEach(b=>b.onclick=()=>{sel=b.dataset.id;saveLS('tz-hunter',sel);if(S.hp){S.hp=false;saveSet()}drawHunters();drawTrack($('demoTrack'),4,1,{amount:6000})});
 }
 $('hpBtn').onclick=()=>{S.hp=true;saveSet();drawHunters()};
-function home(){clearTimers();show('s-start','Postavke igre');[setMoney,drawStreak,drawDaily,drawSetup,drawFriends,drawHunters,()=>drawTrack($('demoTrack'),4,1,{amount:6000}),badLogin].forEach(f=>{try{f()}catch(e){errNote(e,'home')}})}
+function home(){clearTimers();show('s-start','Postavke igre');[setMoney,drawStreak,drawDaily,drawSetup,drawFriends,drawHunters,()=>drawTrack($('demoTrack'),4,1,{amount:6000}),badLogin,refDraw].forEach(f=>{try{f()}catch(e){errNote(e,'home')}})}
 
 /* team flow */
 function newGame(){
@@ -4710,30 +4727,35 @@ function nameBad(n){
   const r=n.toLowerCase().replace(/[._-]/g,''),a=r.replace(/[0134578@$]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b','@':'a','$':'s'})[c]),b=a.replace(/(.)\1+/g,'$1');
   return BADN.some(w=>a.includes(w)||b.includes(w))?'bad':RESN.some(w=>r.includes(w))?'res':'';
 }
-function unameShow(){clearTimers();show('s-uname','Korisničko ime');$('unameIn').value=ACCT&&ACCT.name||'';$('unameFb').textContent=''}
+function unameShow(){clearTimers();show('s-uname','Korisničko ime');$('unameIn').value=ACCT&&ACCT.name||'';$('unameFb').textContent='';let r='';try{r=localStorage.getItem('tz-ref')||''}catch(e){}$('refIn').value=r}
 $('unameForm').onsubmit=async e=>{
   e.preventDefault();
   const fb=$('unameFb'),name=$('unameIn').value.trim(),lower=name.toLowerCase();
   if(!/^[a-zA-Z0-9._-]{3,16}$/.test(name)){fb.className='fb no';fb.textContent='Od 3 do 16 znakova: slova bez kvačica, brojke te . _ -';return}
   const nb=nameBad(name);if(nb){fb.className='fb no';fb.textContent=nb==='bad'?'To ime nije dopušteno (psovke, vrijeđanje i slično). Izaberi drugo.':'To ime je rezervirano za igru. Izaberi drugo.';return}
+  /* who invited this player (friend reward): an existing user name, not one's own; written once with the name (rules: refOk) */
+  const rf=$('refIn').value.trim().toLowerCase();
+  if(rf&&(rf===lower||!/^[a-z0-9._-]{3,16}$/.test(rf))){fb.className='fb no';fb.textContent=rf===lower?'Pod „Tko te pozvao?” ne možeš upisati svoje ime.':'Pod „Tko te pozvao?” upiši korisničko ime prijatelja ili ostavi prazno.';return}
   fb.className='fb';fb.textContent='Provjeravam…';
   try{
     const {F,db,auth}=await fbLoad(),uid=auth.currentUser.uid;let fresh=false;
     await F.runTransaction(db,async tx=>{
       const ref=F.doc(db,'usernames',lower),me=F.doc(db,'users',uid);
-      const s=await tx.get(ref),old=await tx.get(me);
+      const s=await tx.get(ref),old=await tx.get(me),rs=rf?await tx.get(F.doc(db,'usernames',rf)):null;
       if(s.exists()&&s.data().uid!==uid)throw new Error('taken');
       if(old.exists()&&old.data().name)throw new Error('kept:'+old.data().name);  /* a name, once chosen, stays */
+      if(rf&&!(old.exists()&&old.data().ref)&&!rs.exists())throw new Error('noref');
       tx.set(ref,{uid});
       fresh=!old.exists();  /* a brand-new account gets the welcome gift in the same write (the rules allow exactly this set) */
-      tx.set(me,Object.assign({name,lower,seen:F.serverTimestamp()},fresh?{sh:{o:WELCOME.o.slice(),s:0},bn:WELCOME.bn}:{}),{merge:true});
+      tx.set(me,Object.assign({name,lower,seen:F.serverTimestamp()},fresh?{sh:{o:WELCOME.o.slice(),s:0},bn:WELCOME.bn}:{},rf&&!(old.exists()&&old.data().ref)?{ref:rf}:{}),{merge:true});
     });
     if(fresh)saveLS('tz-welcome:'+uid,'1');
-    acctSet(uid,name);avOrHome();acctLive();refOffer();
+    if(rf)saveLS('tz-ref',rf);else try{localStorage.removeItem('tz-ref')}catch(e){}  /* refOffer then offers the friend that was typed */
+    acctSet(uid,name);if(rf)ACCT.ref=rf;avOrHome();acctLive();refOffer();
   }catch(err){
     const k=err&&/^kept:/.test(err.message)&&err.message.slice(5);
     if(k){acctSet(FB.auth.currentUser.uid,k);avOrHome();acctLive();return}
-   fb.className='fb no';fb.textContent=err&&err.message==='taken'?'To ime je zauzeto. Probaj drugo.':'Ime nije spremljeno. Provjeri internet i pokušaj ponovno.'}
+   fb.className='fb no';fb.textContent=err&&err.message==='taken'?'To ime je zauzeto. Probaj drugo.':err&&err.message==='noref'?'Ne postoji igrač s imenom „'+rf+'”. Provjeri ime pod „Tko te pozvao?” ili ostavi polje prazno.':'Ime nije spremljeno. Provjeri internet i pokušaj ponovno.'}
 };
 function acctSet(uid,name){
   ACCT={uid,name,st:ACCT&&ACCT.uid===uid&&ACCT.st||{},av:ACCT&&ACCT.uid===uid&&ACCT.av||avLocal(uid),sh:ACCT&&ACCT.uid===uid&&ACCT.sh||shLocal(uid)};saveLS('tz-acct',JSON.stringify({uid,name}));
@@ -4754,7 +4776,7 @@ async function acctUser(u){
   try{const s=await F.getDoc(F.doc(db,'users',u.uid));d=s.exists()?s.data():null}
   catch(e){if(ACCT&&ACCT.uid===u.uid&&ACCT.name){acctLive()}return}  /* offline: keep playing with the saved account */
   if(!d||!d.name){ACCT={uid:u.uid,name:''};if(!NET.g)unameShow();return}
-  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.bn=+d.bn||0;ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}
+  acctSet(u.uid,d.name);ACCT.st=d.st||{};ACCT.bn=+d.bn||0;ACCT.ref=d.ref||'';ACCT.pz=Array.isArray(d.pz)?d.pz:[];try{refDraw();if((+ACCT.st.g||0)>=1)refSend()}catch(e){}ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+u.uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}
   const sv=avClean(d.av);
   const flat=x=>x&&typeof x==='object'?JSON.stringify(x,Object.keys(x).sort()):'';
   if(sv){ACCT.av=sv;saveLS('tz-av:'+u.uid,JSON.stringify(sv));if(flat(sv)!==flat(d.av))avPush(u.uid,sv)}  /* a look the game had to correct (e.g. loose komplet parts) is saved corrected, or the rules refuse every later write */
@@ -4777,7 +4799,7 @@ function acctLive(){
   seen();const t=setInterval(()=>{if(Date.now()-seenAt>=SEEN_MS-5000)seen()},30000);document.addEventListener('visibilitychange',seen);
   UNSUB.push(()=>{clearInterval(t);document.removeEventListener('visibilitychange',seen)});
   const err=()=>{};
-  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.bn=+d.bn||0;ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
+  UNSUB.push(F.onSnapshot(F.doc(db,'users',uid),s=>{const d=s.data();if(d){ACCT.st=d.st||{};ACCT.bn=+d.bn||0;ACCT.ref=d.ref||'';ACCT.pz=Array.isArray(d.pz)?d.pz:[];ACCT.sh=shClean(d.sh);saveLS('tz-sh:'+uid,JSON.stringify(ACCT.sh));try{badSeed();badLogin()}catch(e){errNote(e,'bad')}const v=avClean(d.av);if(v&&JSON.stringify(v)!==JSON.stringify(ACCT.av)){ACCT.av=v;saveLS('tz-av:'+uid,JSON.stringify(v))}drawFriends();try{refDraw()}catch(e){}if(preGame()||onScr('s-end')||onScr('s-lobby')||onScr('s-shop'))setMoney()}},err));
   UNSUB.push(F.onSnapshot(F.collection(db,'users',uid,'friends'),s=>{
     const ids=s.docs.map(d=>d.id);
     Object.keys(FR.watch).forEach(id=>{if(!ids.includes(id)){FR.watch[id]();delete FR.watch[id];delete FR.users[id]}});
@@ -5224,10 +5246,35 @@ const MONEY_RX=/^novac-[a-z0-9-]+_(\d{3,5})$/,moneyAmt=id=>+((MONEY_RX.exec(id)|
 const APP_FROM='Trka znanja';  /* gifts sent in the game's name (tools/poklon.py --app): one card for all of them */
 const appWear=(a,r)=>r[2]==='ruka'&&a.ruka?a:SHX.wear(a,r);  /* the reward does not take away a thing already in the hand */
 const appSet=()=>{const g=GIFTS[0],v=g&&g.data()||{};return GIFTS.filter(d=>!moneyAmt(d.id)&&(d.data()||{}).from===APP_FROM&&(d.data()||{}).msg===v.msg)};
+/* friend reward (user, 16 Dec 2026): a new player may name who invited them (unameForm → users/{uid}.ref, set once with
+   the name). After their first game their phone leaves users/{inviter}/gifts/pozvan-<their uid> {from, at}; the inviter
+   takes REF_EUR (into bn, the wallet) and that uid goes into users/{inviter}.pz, at most REF_MAX (rules: gifts create, pzOk, bnOk) */
+const REF_EUR=5000,REF_MAX=3,PZ_RX=/^pozvan-([A-Za-z0-9]{10,40})$/,pzUid=id=>(PZ_RX.exec(id)||[])[1]||'',PZAV={};
+const myPz=()=>signedIn()&&Array.isArray(ACCT.pz)?ACCT.pz:[];
+async function refSend(after){
+  if(!signedIn()||!ACCT.ref||!FB||(!after&&(+((ACCT.st||{}).g)||0)<1))return;
+  const k='tz-refsent:'+ACCT.uid;try{if(localStorage.getItem(k))return}catch(e){return}
+  const {F,db}=FB;
+  try{
+    const s=await F.getDoc(F.doc(db,'usernames',ACCT.ref)),to=s.exists()&&s.data().uid;
+    if(to&&to!==ACCT.uid)await F.setDoc(F.doc(db,'users',to,'gifts','pozvan-'+ACCT.uid),{from:ACCT.name,at:F.serverTimestamp()});
+    saveLS(k,'1');
+  }catch(e){if(e&&e.code==='permission-denied')saveLS(k,'1')}  /* refused: already sent, or the inviter has brought 3; anything else: again after the next game */
+}
+/* the line under „Podijeli s prijateljima” and the box at the top of the share box */
+function refDraw(){
+  const note=$('refNote'),box=$('refBox'),on=signedIn()&&!!ACCT.name,n=Math.min(REF_MAX,myPz().length),z=(myAv()||{}).s==='z',dov=z?'Dovela':'Doveo';
+  note.hidden=!on||n>=REF_MAX;if(!note.hidden)note.innerHTML=`💶 <b>${eur(REF_EUR)}</b> po prijatelju koji dođe · ${n}/${REF_MAX}`;
+  box.hidden=!on;if(!on)return;
+  const dots='<div class="refdots">'+Array.from({length:REF_MAX},(_,i)=>i<n?'<i class="on">✓</i>':'<i></i>').join('')+`<em>${dov} si ${n}/${REF_MAX}</em></div>`;
+  box.innerHTML=(n>=REF_MAX?`<b>Hvala!</b><span>${dov} si ${REF_MAX} prijatelja i ${z?'dobila':'dobio'} ${eur(REF_EUR*REF_MAX)}.</span>`
+    :`<b>Dovedi prijatelja: ${eur(REF_EUR)}</b><span>Kad prijatelj s tvog linka napravi račun i odigra prvu igru, dobivaš <strong>${eur(REF_EUR)}</strong>. Vrijedi za ${REF_MAX} prijatelja, ukupno ${eur(REF_EUR*REF_MAX)}.</span>`)+dots;
+}
 let GIFTS=[],GIFT_LATER=false;  /* „Kasnije”: not again until the game is opened next time */
 function gotGifts(docs){
   const own=myShop().o;
-  GIFTS=docs.filter(d=>{const r=SHX.item(d.id);if(r&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false})
+  GIFTS=docs.filter(d=>{const pu=pzUid(d.id);if(pu){if(!myPz().includes(pu)&&myPz().length<REF_MAX)return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false}
+    const r=SHX.item(d.id);if(r&&!own.includes(d.id)||moneyAmt(d.id))return true;FB.F.deleteDoc(d.ref).catch(()=>{});return false})
     .sort((x,y)=>((x.data()||{}).from===APP_FROM)-((y.data()||{}).from===APP_FROM));  /* a personal gift first, the game's reward after it (user, 15 Dec) */  /* unknown or already owned: drop */
   showGift();
 }
@@ -5236,8 +5283,20 @@ function showGift(){
   if(WEL.on)return;  /* the welcome card is using the box */
   if(!g){box.hidden=true;return}
   if(GIFT_LATER||!box.hidden||!invQuiet()||!$('invBox').hidden||onScr('s-shop'))return;
+  $('giftNo').hidden=false;
   const v=g.data()||{},amt=moneyAmt(g.id),app=!amt&&v.from===APP_FROM,love=!amt&&!app&&!!v.msg;$('giftYes').textContent=amt?'Prihvati':'Prihvati i probaj';
   box.classList.toggle('love',love);box.classList.toggle('app',app);$('giftH').textContent=love?'Poruka za vas':'Stigao ti je poklon!';$('giftI').textContent='🎁';
+  const pu=pzUid(g.id);
+  if(pu){  /* a friend came: their look (one read), what happened, the money */
+    if(!(pu in PZAV)){PZAV[pu]=null;FB.F.getDoc(FB.F.doc(FB.db,'users',pu)).then(s=>{PZAV[pu]=avClean((s.data()||{}).av)||{s:'m'}},()=>{PZAV[pu]={s:'m'}}).then(showGift);return}
+    if(!PZAV[pu])return;
+    const a=PZAV[pu],fz=a.s==='z',n=Math.min(REF_MAX,myPz().length+1),z=(myAv()||{}).s==='z';
+    box.classList.remove('love');box.classList.add('app');$('giftI').textContent='🎉';$('giftH').textContent='Prijatelj je stigao!';
+    $('giftPic').innerHTML=avatarSVG(a,{vb:'-86 64 520 650'});
+    const b=document.createElement('b'),m=document.createElement('span'),br=()=>document.createElement('br');
+    b.textContent=cleanName(v.from)||'Prijatelj';m.style.color='var(--mute)';m.textContent=`${z?'Dovela':'Doveo'} si ${n}/${REF_MAX} prijatelja.`;
+    $('giftText').replaceChildren(b,` je preko tvog poziva ${fz?'napravila':'napravio'} račun i ${fz?'odigrala':'odigrao'} prvu igru.`,br(),'Dobivaš ',Object.assign(document.createElement('b'),{textContent:eur(REF_EUR)}),'!',br(),m);
+    $('giftYes').textContent='Uzmi '+eur(REF_EUR);$('giftNo').hidden=true;$('giftMsg').className='giftmsg';$('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);return}
   if(app){  /* a reward from the game itself: all its things in one card (msg: first line = heading, the rest = text) */
     const set=appSet(),[h,...rest]=String(v.msg||'').slice(0,400).split('\n');let a=myAv()||{};set.forEach(d=>{const r=SHX.item(d.id);if(r)a=appWear(a,r)});
     $('giftH').textContent=h||'Stigao ti je poklon!';if(/Božić/.test(h))$('giftI').textContent='🎄';
@@ -5267,6 +5326,13 @@ $('giftYes').onclick=async()=>{
   if(WEL.on){welcomeTake();return}
   const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id),amt=moneyAmt(g.id);
   $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
+  const pu=pzUid(g.id);
+  if(pu){try{const {F,db}=await fbLoad(),w=F.writeBatch(db);  /* one write: the money, the friend into pz, the note away (rules: pzOk, bnOk) */
+      w.update(F.doc(db,'users',ACCT.uid),{bn:F.increment(REF_EUR),bg:g.id,pz:F.arrayUnion(pu)});w.delete(g.ref);await w.commit();
+      ACCT.bn=(+ACCT.bn||0)+REF_EUR;ACCT.pz=myPz().concat([pu]);GIFTS.shift();setMoney();refDraw();$('giftMsg').className='giftmsg';$('giftMsg').textContent=eur(REF_EUR)+' je u tvom novčaniku!';
+      setTimeout(()=>{$('giftBox').hidden=true;if(GIFTS.length)showGift()},2200);
+    }catch(e){$('giftYes').disabled=false;giftErr(e)}
+    return}
   if(!amt&&(g.data()||{}).from===APP_FROM){  /* the game's reward: one write per thing (the rules add one thing per write) */
     const set=appSet();let first=null;
     try{const {F,db}=await fbLoad();
@@ -5301,7 +5367,7 @@ function welcomeShow(){
   if(WEL.on||WEL.later||!signedIn()||!onScr('s-start')||!$('giftBox').hidden||!$('xmasBox').hidden||!$('invBox').hidden||!$('popW').hidden)return;
   try{if(localStorage.getItem('tz-welcome:'+ACCT.uid)!=='1')return}catch(e){return}
   const box=$('giftBox');let a=myAv()||{s:'m'};WELCOME.o.forEach(id=>{const r=SHX.item(id);if(r)a=appWear(a,r)});
-  WEL.on=true;box.classList.remove('love');box.classList.add('app');
+  WEL.on=true;$('giftNo').hidden=false;box.classList.remove('love');box.classList.add('app');
   $('giftI').textContent='🎁';$('giftH').textContent='Dobro došli u Trku znanja!';  /* the figure with the krigla in front of „Božićna noć” */
   $('giftPic').innerHTML=`<div style="position:relative;width:100%;height:100%"><div style="position:absolute;inset:0">${SHX.bg(a)}</div><div style="position:absolute;inset:0">${avatarSVG(a,{vb:'-86 64 520 650'})}</div></div>`;
   const m=document.createElement('span');m.className='lmsg';m.textContent='Za dobrodošlicu ti poklanjamo:';const ul=document.createElement('span');ul.className='gitems';
@@ -5418,7 +5484,7 @@ function acctGame(win,prize){
   const {F,db}=FB,st=ACCT.st||{},p=Math.max(0,Math.round(+prize||0));
   const u={'st.g':F.increment(1),'st.w':F.increment(win?1:0),'st.e':F.increment(p),'st.t':F.serverTimestamp()};
   if(p>(st.b||0))u['st.b']=p;
-  F.updateDoc(F.doc(db,'users',ACCT.uid),u).catch(e=>errNote(e,'novac'));
+  F.updateDoc(F.doc(db,'users',ACCT.uid),u).then(()=>{try{refSend(1)}catch(e){}}).catch(e=>errNote(e,'novac'));
   try{badCheck(win,p)}catch(e){errNote(e,'bad')}
 }
 
@@ -5433,7 +5499,7 @@ Android: kad otvoriš link u Chromeu, igra će ti ponuditi da je dodaš na mobit
 iPhone: otvori link u Safariju, dodirni Dijeli (kvadratić sa strelicom; na novijem iPhoneu prvo ••• dolje desno), pa „Dodaj na početni zaslon”. Igru otvaraj s nove ikone i tamo se prijavi.
 Ako se link otvori unutar WhatsAppa, Messengera ili Instagrama, prvo ga otvori u Chromeu ili Safariju.
 
-Napravi račun i dodaj me za prijatelja: ${ACCT.name}`;
+Kad praviš račun, pod „Tko te pozvao?” upiši moje ime i dodaj me za prijatelja: ${ACCT.name}`;
 }
 function shSay(t,ok){$('shFb').className='fb '+(ok?'ok':'no');$('shFb').textContent=t}
 /* copies the message; then() runs either way, with true when it worked */
@@ -5449,7 +5515,7 @@ $('shareBtn').onclick=()=>{
   if(!$('howList').hidden)$('howBtn').click();
   setTimeout(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
   $('shText').value=shareText();$('shFb').textContent='';
-  $('shNative').hidden=!(navigator.share&&window.isSecureContext);
+  const nat=!!(navigator.share&&window.isSecureContext);$('shNative').hidden=!nat;['shWa','shMsg','shIg','shCopy'].forEach(id=>{$(id).hidden=nat});refDraw();
 };
 $('shNative').onclick=()=>navigator.share({title:'Kviz: Trka znanja',text:shareText()}).catch(()=>{});
 $('shWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(shareText()),'_blank','noopener');
