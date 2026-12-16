@@ -718,7 +718,7 @@ body.rxon #rxFeed{bottom:calc(84px + env(safe-area-inset-bottom))}
       </ol>
       <div class="install" id="install" hidden><p id="installText"></p><button class="btn pri" id="installBtn" hidden>Instaliraj</button></div>
       <p class="memwarn" id="memWarn" hidden><b>Ovako otvorena igra ništa ne pamti nakon zatvaranja</b> (statistika, odigrana pitanja, rekord). Igraj radije s adrese <a href="https://kviz42.github.io/trka-znanja/" target="_blank" rel="noopener">kviz42.github.io/trka-znanja</a> i instaliraj je: tamo se sve pamti. Inače na kraju igre dodirni „Pošalji statistiku”.</p>
-      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">f6cecd29a2</span>.</p>
+      <p class="note" id="srcNote">Pitanja: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) i <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia DB</a> (CC BY-SA 4.0, prijevod na hrvatski pod istom licencom). Verzija <span id="ver">13fb606653</span>.</p>
     </section>
 
     <section class="scr" id="s-turn">
@@ -5257,6 +5257,9 @@ function showGift(){
   $('giftMsg').textContent='';$('giftYes').disabled=false;box.hidden=false;beep(988,.08);later(()=>beep(1319,.14),120);
 }
 setInterval(()=>{if(GIFTS.length&&$('giftBox').hidden)showGift()},3000);
+/* the real reason under the card (16 Dec: Weedrana got „Provjeri internet” with a working internet) */
+const giftErr=e=>{const c=String(e&&(e.code||e.name+': '+e.message)||e||'?').replace(/^firestore\//,'').slice(0,90);try{console.error('gift',e)}catch(x){}
+  $('giftMsg').textContent=(c==='permission-denied'?'Baza nije prihvatila poklon. Pošalji snimku zaslona vlady42.':'Nije uspjelo. Provjeri internet i pokušaj ponovno.')+' (kod: '+c+')'};
 $('giftYes').onclick=async()=>{
   const g=GIFTS[0];if(!g)return;const r=SHX.item(g.id),amt=moneyAmt(g.id);
   $('giftYes').disabled=true;$('giftMsg').textContent='Spremam…';
@@ -5268,13 +5271,13 @@ $('giftYes').onclick=async()=>{
         ACCT.sh=sh;ACCT.av=av;saveLS('tz-sh:'+ACCT.uid,JSON.stringify(sh));saveLS('tz-av:'+ACCT.uid,JSON.stringify(av));GIFTS=GIFTS.filter(y=>y!==d);first=first||x}
       $('giftBox').hidden=true;
       if(first){SHV.cat=first[1];shopShow('ward');SHV.tr=first[0];SHV.msg='Pokloni su u tvom ormaru i već ih nosiš!';SHV.mcls='ok';shopDraw()}
-    }catch(e){$('giftYes').disabled=false;$('giftMsg').textContent='Nije uspjelo. Provjeri internet i pokušaj ponovno.'}
+    }catch(e){$('giftYes').disabled=false;giftErr(e)}
     return}
   if(amt){try{const {F,db}=await fbLoad(),w=F.writeBatch(db);
       w.update(F.doc(db,'users',ACCT.uid),{bn:F.increment(amt),bg:g.id});w.delete(g.ref);await w.commit();
       ACCT.bn=(+ACCT.bn||0)+amt;GIFTS.shift();setMoney();$('giftMsg').className='giftmsg';$('giftMsg').textContent=eur(amt)+' je u tvom novčaniku!';
       setTimeout(()=>{$('giftBox').hidden=true;if(GIFTS.length)showGift()},2200);
-    }catch(e){$('giftYes').disabled=false;$('giftMsg').textContent='Nije uspjelo. Provjeri internet i pokušaj ponovno.'}
+    }catch(e){$('giftYes').disabled=false;giftErr(e)}
     return}
   const sh={o:myShop().o.concat([r[0]]),s:myShop().s},av=avClean(SHX.wear(myAv(),r));
   try{
@@ -5283,7 +5286,7 @@ $('giftYes').onclick=async()=>{
     ACCT.sh=sh;ACCT.av=av;saveLS('tz-sh:'+ACCT.uid,JSON.stringify(sh));saveLS('tz-av:'+ACCT.uid,JSON.stringify(av));
     GIFTS.shift();$('giftBox').hidden=true;
     SHV.cat=r[1];shopShow('ward');SHV.tr=r[0];SHV.msg='Poklon je u tvom ormaru i već ga nosiš!';SHV.mcls='ok';shopDraw();
-  }catch(e){$('giftYes').disabled=false;$('giftMsg').textContent='Nije uspjelo. Provjeri internet i pokušaj ponovno.'}
+  }catch(e){$('giftYes').disabled=false;giftErr(e)}
 };
 $('giftNo').onclick=()=>{$('giftBox').hidden=true;GIFT_LATER=true};  /* later: it comes back the next time the game is opened */
 /* Christmas gift message: once per account on this phone, on the start screen, for the accounts in XMAS_NAMES */
